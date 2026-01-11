@@ -1,0 +1,41 @@
+{
+    "flutter": {
+        "platforms": {
+            "android": {
+                "default": {
+                    "projectId": "subslife-app",
+                    "appId": "1:1057092985114:android:1d4dc02978ab736bed0ca3",
+                    "fileOutput": "android/app/google-services.json"
+                }
+            },
+            "ios": {
+                "default": {
+                    "projectId": "subslife-app",
+                    "appId": "1:1057092985114:ios:006cebe2112b2f2eed0ca3",
+                    "uploadDebugSymbols": false,
+                    "fileOutput": "ios/Runner/GoogleService-Info.plist"
+                }
+            },
+            "macos": {
+                "default": {
+                    "projectId": "subslife-app",
+                    "appId": "1:1057092985114:ios:006cebe2112b2f2eed0ca3",
+                    "uploadDebugSymbols": false,
+                    "fileOutput": "macos/Runner/GoogleService-Info.plist"
+                }
+            },
+            "dart": {
+                "lib/firebase_options.dart": {
+                    "projectId": "subslife-app",
+                    "configurations": {
+                        "android": "1:1057092985114:android:1d4dc02978ab736bed0ca3",
+                        "ios": "1:1057092985114:ios:006cebe2112b2f2eed0ca3",
+                        "macos": "1:1057092985114:ios:006cebe2112b2f2eed0ca3",
+                        "web": "1:1057092985114:web:cd6b5f7c73295acded0ca3",
+                        "windows": "1:1057092985114:web:f4ba07ee32e0499aed0ca3"
+                    }
+                }
+            }
+        }
+    }
+}

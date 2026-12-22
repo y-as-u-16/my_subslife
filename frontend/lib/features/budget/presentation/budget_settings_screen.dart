@@ -27,22 +27,30 @@ class _BudgetSettingsView extends StatefulWidget {
   State<_BudgetSettingsView> createState() => _BudgetSettingsViewState();
 }
 
-class _BudgetSettingsViewState extends State<_BudgetSettingsView> {
+class _BudgetSettingsViewState extends State<_BudgetSettingsView>
+    with SingleTickerProviderStateMixin {
   final _budgetInput = TextEditingController();
+  late final AnimationController _entrance;
 
   @override
   void initState() {
     super.initState();
+    _entrance = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final viewModel = context.read<BudgetSettingsViewModel>();
       _budgetInput.text = formatAmount(viewModel.monthlyBudget);
       viewModel.restoreWarningThreshold();
+      unawaited(_entrance.forward());
     });
   }
 
   @override
   void dispose() {
+    _entrance.dispose();
     _budgetInput.dispose();
     super.dispose();
   }
@@ -90,7 +98,10 @@ class _BudgetSettingsViewState extends State<_BudgetSettingsView> {
             padding: const EdgeInsets.all(16),
             sliver: SliverList.list(
               children: [
-                _RiseIn(child: _buildAmountCard(viewModel)),
+                _RiseIn(
+                  entrance: _entrance,
+                  child: _buildAmountCard(viewModel),
+                ),
                 const SizedBox(height: 24),
                 BudgetAlertCard(
                   isNotificationEnabled: viewModel.isNotificationEnabled,
@@ -149,23 +160,25 @@ class _BudgetAppBar extends StatelessWidget {
   );
 }
 
-/// 下から浮かび上がらせる。
+/// 下から浮かび上がらせる。スクロールで作り直されても再生し直さないよう、進み具合は画面が持つ。
 class _RiseIn extends StatelessWidget {
-  const _RiseIn({required this.child});
+  const _RiseIn({required this.entrance, required this.child});
 
   static const _distance = 50.0;
 
+  final Animation<double> entrance;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: const Duration(milliseconds: 800),
-    curve: Curves.easeOutCubic,
-    builder: (_, progress, child) => Transform.translate(
-      offset: Offset(0, _distance * (1 - progress)),
-      child: Opacity(opacity: progress, child: child),
-    ),
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: entrance,
+    builder: (_, child) {
+      final progress = Curves.easeOutCubic.transform(entrance.value);
+      return Transform.translate(
+        offset: Offset(0, _distance * (1 - progress)),
+        child: Opacity(opacity: progress, child: child),
+      );
+    },
     child: child,
   );
 }

@@ -95,81 +95,82 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Consumer3<SubscriptionProvider, ExpenseProvider, BudgetProvider>(
-        builder: (
-          context,
-          subscriptionProvider,
-          expenseProvider,
-          budgetProvider,
-          child,
-        ) {
-          if (subscriptionProvider.isLoading ||
-              expenseProvider.isLoading ||
-              budgetProvider.isLoading) {
-            return _buildLoadingState();
-          }
+        builder:
+            (
+              context,
+              subscriptionProvider,
+              expenseProvider,
+              budgetProvider,
+              child,
+            ) {
+              if (subscriptionProvider.isLoading ||
+                  expenseProvider.isLoading ||
+                  budgetProvider.isLoading) {
+                return _buildLoadingState();
+              }
 
-          final totalAmount =
-              subscriptionProvider.totalMonthlyAmount +
-              expenseProvider.monthlyTotal;
+              final totalAmount =
+                  subscriptionProvider.totalMonthlyAmount +
+                  expenseProvider.monthlyTotal;
 
-          return FadeTransition(
-            opacity: _fadeAnimation,
-            child: SlideTransition(
-              position: _slideAnimation,
-              child: CustomScrollView(
-                controller: _scrollController,
-                physics: const BouncingScrollPhysics(),
-                slivers: [
-                  // ヘッダー
-                  SliverToBoxAdapter(
-                    child: _buildHeader(
-                      totalAmount,
-                      budgetProvider,
-                      subscriptionProvider,
-                      expenseProvider,
-                    ),
-                  ),
-
-                  // メインコンテンツ
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 24),
-
-                          // 統計カード
-                          _buildStatsSection(
-                            subscriptionProvider,
-                            expenseProvider,
-                          ),
-
-                          const SizedBox(height: 32),
-
-                          // 今週の予定
-                          _buildScheduleSection(subscriptionProvider),
-
-                          const SizedBox(height: 32),
-
-                          // カテゴリ別
-                          _buildCategorySection(expenseProvider),
-
-                          const SizedBox(height: 32),
-
-                          // 最近のアクティビティ
-                          _buildRecentSection(expenseProvider),
-
-                          const SizedBox(height: 100),
-                        ],
+              return FadeTransition(
+                opacity: _fadeAnimation,
+                child: SlideTransition(
+                  position: _slideAnimation,
+                  child: CustomScrollView(
+                    controller: _scrollController,
+                    physics: const BouncingScrollPhysics(),
+                    slivers: [
+                      // ヘッダー
+                      SliverToBoxAdapter(
+                        child: _buildHeader(
+                          totalAmount,
+                          budgetProvider,
+                          subscriptionProvider,
+                          expenseProvider,
+                        ),
                       ),
-                    ),
+
+                      // メインコンテンツ
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 24),
+
+                              // 統計カード
+                              _buildStatsSection(
+                                subscriptionProvider,
+                                expenseProvider,
+                              ),
+
+                              const SizedBox(height: 32),
+
+                              // 今週の予定
+                              _buildScheduleSection(subscriptionProvider),
+
+                              const SizedBox(height: 32),
+
+                              // カテゴリ別
+                              _buildCategorySection(expenseProvider),
+
+                              const SizedBox(height: 32),
+
+                              // 最近のアクティビティ
+                              _buildRecentSection(expenseProvider),
+
+                              const SizedBox(height: 100),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-          );
-        },
+                ),
+              );
+            },
       ),
       floatingActionButton: _buildFAB(),
     );
@@ -262,22 +263,22 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           color: isOverBudget
                               ? AppColors.errorContainer
                               : isWarning
-                                  ? AppColors.warningContainer
-                                  : AppColors.successContainer,
+                              ? AppColors.warningContainer
+                              : AppColors.successContainer,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           isOverBudget
                               ? '予算超過'
                               : isWarning
-                                  ? '注意'
-                                  : '順調',
+                              ? '注意'
+                              : '順調',
                           style: TextStyle(
                             color: isOverBudget
                                 ? AppColors.error
                                 : isWarning
-                                    ? AppColors.warning
-                                    : AppColors.success,
+                                ? AppColors.warning
+                                : AppColors.success,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -343,8 +344,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         progressColor: isOverBudget
                             ? AppColors.error
                             : isWarning
-                                ? AppColors.warning
-                                : AppColors.primary,
+                            ? AppColors.warning
+                            : AppColors.primary,
                       ),
                     ],
                   ),
@@ -450,7 +451,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             Expanded(
               child: _buildStatCard(
                 title: '月額サブスク',
-                value: '¥${_currencyFormat.format(subscriptionProvider.totalMonthlyAmount.round())}',
+                value:
+                    '¥${_currencyFormat.format(subscriptionProvider.totalMonthlyAmount.round())}',
                 icon: Icons.subscriptions_outlined,
                 color: AppColors.primary,
               ),
@@ -459,7 +461,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             Expanded(
               child: _buildStatCard(
                 title: '手入力支出',
-                value: '¥${_currencyFormat.format(expenseProvider.monthlyTotal.round())}',
+                value:
+                    '¥${_currencyFormat.format(expenseProvider.monthlyTotal.round())}',
                 icon: Icons.receipt_long_outlined,
                 color: AppColors.accent,
               ),

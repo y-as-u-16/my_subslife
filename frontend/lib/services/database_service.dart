@@ -23,11 +23,7 @@ class DatabaseService {
     final databasesPath = await getDatabasesPath();
     final path = join(databasesPath, 'subslife.db');
 
-    return await openDatabase(
-      path,
-      version: 1,
-      onCreate: _onCreate,
-    );
+    return await openDatabase(path, version: 1, onCreate: _onCreate);
   }
 
   /// データベーステーブルを作成
@@ -122,11 +118,7 @@ class DatabaseService {
   /// サブスクリプションを削除
   Future<int> deleteSubscription(String id) async {
     final db = await database;
-    return await db.delete(
-      'subscriptions',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('subscriptions', where: 'id = ?', whereArgs: [id]);
   }
 
   /// 特定の日付範囲のサブスクリプション請求を取得
@@ -153,7 +145,7 @@ class DatabaseService {
   Future<int> insertExpenseEntry(ExpenseEntry entry) async {
     final db = await database;
     final map = entry.toMap();
-    
+
     return await db.insert('expense_entries', map);
   }
 
@@ -173,10 +165,7 @@ class DatabaseService {
     final maps = await db.query(
       'expense_entries',
       where: 'date >= ? AND date <= ?',
-      whereArgs: [
-        startDate.toIso8601String(),
-        endDate.toIso8601String(),
-      ],
+      whereArgs: [startDate.toIso8601String(), endDate.toIso8601String()],
       orderBy: 'date DESC',
     );
     return maps.map((map) => ExpenseEntry.fromJson(map)).toList();
@@ -210,28 +199,27 @@ class DatabaseService {
   /// 家計簿エントリーを削除
   Future<int> deleteExpenseEntry(String id) async {
     final db = await database;
-    return await db.delete(
-      'expense_entries',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('expense_entries', where: 'id = ?', whereArgs: [id]);
   }
 
   /// 月別の支出合計を取得
-  Future<Map<String, double>> getMonthlyExpenseTotal(int year, int month) async {
+  Future<Map<String, double>> getMonthlyExpenseTotal(
+    int year,
+    int month,
+  ) async {
     final db = await database;
     final startDate = DateTime(year, month, 1);
     final endDate = DateTime(year, month + 1, 0);
-    
-    final maps = await db.rawQuery('''
+
+    final maps = await db.rawQuery(
+      '''
       SELECT category, SUM(amount) as total
       FROM expense_entries
       WHERE date >= ? AND date <= ?
       GROUP BY category
-    ''', [
-      startDate.toIso8601String(),
-      endDate.toIso8601String(),
-    ]);
+    ''',
+      [startDate.toIso8601String(), endDate.toIso8601String()],
+    );
 
     final result = <String, double>{};
     for (final map in maps) {

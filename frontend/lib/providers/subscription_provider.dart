@@ -162,8 +162,10 @@ class SubscriptionProvider with ChangeNotifier {
       );
 
       await _databaseService.updateSubscription(subscription);
-      
-      final index = _subscriptions.indexWhere((sub) => sub.id == subscription.id);
+
+      final index = _subscriptions.indexWhere(
+        (sub) => sub.id == subscription.id,
+      );
       if (index != -1) {
         _subscriptions[index] = subscription;
         notifyListeners();
@@ -195,9 +197,7 @@ class SubscriptionProvider with ChangeNotifier {
         ? SubscriptionStatus.cancelled
         : SubscriptionStatus.active;
 
-    await updateSubscription(
-      subscription.copyWith(status: newStatus),
-    );
+    await updateSubscription(subscription.copyWith(status: newStatus));
   }
 
   /// 特定の期間のサブスクリプション支払いを取得
@@ -229,18 +229,10 @@ class SubscriptionProvider with ChangeNotifier {
     while (nextDate.isBefore(now)) {
       switch (billingCycle) {
         case BillingCycle.monthly:
-          nextDate = DateTime(
-            nextDate.year,
-            nextDate.month + 1,
-            nextDate.day,
-          );
+          nextDate = DateTime(nextDate.year, nextDate.month + 1, nextDate.day);
           break;
         case BillingCycle.yearly:
-          nextDate = DateTime(
-            nextDate.year + 1,
-            nextDate.month,
-            nextDate.day,
-          );
+          nextDate = DateTime(nextDate.year + 1, nextDate.month, nextDate.day);
           break;
         case BillingCycle.custom:
           if (customCycleDays != null) {

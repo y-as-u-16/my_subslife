@@ -19,30 +19,32 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
     with TickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
-  
+
   final TextEditingController _budgetController = TextEditingController();
   final NumberFormat _currencyFormat = NumberFormat('#,###');
-  
+
   bool _isEditing = false;
   double _tempWarningThreshold = 0.8;
 
   @override
   void initState() {
     super.initState();
-    
+
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 800),
       vsync: this,
     );
-    
+
     _fadeAnimation = CurvedAnimation(
       parent: _animationController,
       curve: Curves.easeOutCubic,
     );
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final budgetProvider = context.read<BudgetProvider>();
-      _budgetController.text = _currencyFormat.format(budgetProvider.monthlyBudget);
+      _budgetController.text = _currencyFormat.format(
+        budgetProvider.monthlyBudget,
+      );
       _tempWarningThreshold = budgetProvider.warningThreshold;
       _animationController.forward();
     });
@@ -95,15 +97,10 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
       flexibleSpace: FlexibleSpaceBar(
         title: const Text(
           '予算設定',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         background: Container(
-          decoration: BoxDecoration(
-            gradient: AppColors.primaryLinearGradient,
-          ),
+          decoration: BoxDecoration(gradient: AppColors.primaryLinearGradient),
         ),
       ),
       leading: IconButton(
@@ -156,7 +153,9 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                                 borderRadius: BorderRadius.circular(16),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppColors.primary.withValues(alpha: 0.3),
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.3,
+                                    ),
                                     blurRadius: 8,
                                     offset: const Offset(0, 2),
                                   ),
@@ -175,25 +174,34 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                                 children: [
                                   Text(
                                     '月間予算',
-                                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.primary,
-                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.primary,
+                                        ),
                                   ),
                                   Text(
                                     '毎月の支出上限を設定',
-                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface
+                                              .withValues(alpha: 0.7),
+                                        ),
                                   ),
                                 ],
                               ),
                             ),
                           ],
                         ),
-                        
+
                         const SizedBox(height: 32),
-                        
+
                         // 予算入力フィールド
                         if (_isEditing) ...[
                           _buildBudgetInputField(budgetProvider),
@@ -205,7 +213,8 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                                   onPressed: () {
                                     setState(() {
                                       _isEditing = false;
-                                      _budgetController.text = _currencyFormat.format(budgetProvider.monthlyBudget);
+                                      _budgetController.text = _currencyFormat
+                                          .format(budgetProvider.monthlyBudget);
                                     });
                                   },
                                   style: OutlinedButton.styleFrom(
@@ -247,7 +256,9 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary,
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16),
                                 ),
@@ -280,10 +291,8 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.1),
-        ),
-      ),  
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.1)),
+      ),
       child: Column(
         children: [
           Text(
@@ -321,7 +330,9 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
         suffixText: '円',
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
+          borderSide: BorderSide(
+            color: AppColors.primary.withValues(alpha: 0.3),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -387,25 +398,29 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                       children: [
                         Text(
                           '詳細設定',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.secondary,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.secondary,
+                              ),
                         ),
                         Text(
                           '通知と警告の設定',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withValues(alpha: 0.7),
+                              ),
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 24),
-              
+
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -436,15 +451,17 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                             children: [
                               Text(
                                 '予算通知',
-                                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: Theme.of(context).textTheme.titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w600),
                               ),
                               Text(
                                 '予算に近づいた時に通知',
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
+                                    ),
                               ),
                             ],
                           ),
@@ -458,9 +475,9 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                         ),
                       ],
                     ),
-                    
+
                     const SizedBox(height: 20),
-                    
+
                     // 警告閾値設定
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,15 +503,19 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                                 children: [
                                   Text(
                                     '警告タイミング',
-                                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(fontWeight: FontWeight.w600),
                                   ),
                                   Text(
                                     '予算の${(_tempWarningThreshold * 100).round()}%で警告',
-                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                    ),
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
+                                        ),
                                   ),
                                 ],
                               ),
@@ -506,7 +527,9 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                           data: SliderTheme.of(context).copyWith(
                             activeTrackColor: AppColors.warning,
                             thumbColor: AppColors.warning,
-                            overlayColor: AppColors.warning.withValues(alpha: 0.2),
+                            overlayColor: AppColors.warning.withValues(
+                              alpha: 0.2,
+                            ),
                           ),
                           child: Slider(
                             value: _tempWarningThreshold,
@@ -528,15 +551,21 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                           children: [
                             Text(
                               '50%',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                              ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
                             ),
                             Text(
                               '100%',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                              ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
                             ),
                           ],
                         ),
@@ -608,25 +637,29 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                       children: [
                         Text(
                           'クイック設定',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.accent,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.accent,
+                              ),
                         ),
                         Text(
                           'よく使われる予算額',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withValues(alpha: 0.7),
+                              ),
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 20),
-              
+
               GridView.count(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -635,7 +668,8 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                 mainAxisSpacing: 12,
                 childAspectRatio: 1.5,
                 children: presets.map((preset) {
-                  final isSelected = budgetProvider.monthlyBudget == preset['amount'];
+                  final isSelected =
+                      budgetProvider.monthlyBudget == preset['amount'];
                   return _buildPresetCard(
                     preset['label'] as String,
                     preset['amount'] as double,
@@ -669,12 +703,12 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
       },
       child: Container(
         decoration: BoxDecoration(
-          color: isSelected 
+          color: isSelected
               ? AppColors.accent.withValues(alpha: 0.15)
               : Colors.white.withValues(alpha: 0.8),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected 
+            color: isSelected
                 ? AppColors.accent
                 : AppColors.accent.withValues(alpha: 0.1),
             width: isSelected ? 2 : 1,
@@ -687,7 +721,9 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
             children: [
               Icon(
                 icon,
-                color: isSelected ? AppColors.accent : AppColors.accent.withValues(alpha: 0.7),
+                color: isSelected
+                    ? AppColors.accent
+                    : AppColors.accent.withValues(alpha: 0.7),
                 size: 24,
               ),
               const SizedBox(height: 8),
@@ -695,14 +731,18 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
                 label,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: isSelected ? AppColors.accent : Theme.of(context).colorScheme.onSurface,
+                  color: isSelected
+                      ? AppColors.accent
+                      : Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 '¥${_currencyFormat.format(amount)}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: isSelected ? AppColors.accent : Theme.of(context).colorScheme.onSurfaceVariant,
+                  color: isSelected
+                      ? AppColors.accent
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -717,18 +757,18 @@ class _BudgetSettingsScreenState extends State<BudgetSettingsScreen>
     try {
       final inputText = _budgetController.text.replaceAll(',', '');
       final budget = double.tryParse(inputText);
-      
+
       if (budget == null || budget < 0) {
         _showErrorSnackBar('有効な金額を入力してください');
         return;
       }
-      
+
       await budgetProvider.setMonthlyBudget(budget);
-      
+
       setState(() {
         _isEditing = false;
       });
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

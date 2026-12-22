@@ -14,10 +14,10 @@ class AdService {
     // デバッグモード時はテスト広告IDを使用
     if (kDebugMode) {
       return Platform.isAndroid
-          ? 'ca-app-pub-3940256099942544/6300978111'  // Android用テストID
+          ? 'ca-app-pub-3940256099942544/6300978111' // Android用テストID
           : 'ca-app-pub-3940256099942544/2934735716'; // iOS用テストID
     }
-    
+
     // リリースモード時は環境変数から本番広告IDを取得
     final adUnitId = dotenv.env['ADMOB_BANNER_AD_UNIT_ID'] ?? '';
     if (adUnitId.isEmpty) {
@@ -50,13 +50,13 @@ class _AdBannerState extends State<AdBanner> {
 
   void _loadBannerAd() {
     final adUnitId = AdService.bannerAdUnitId;
-    
+
     // 広告IDが空の場合は広告を読み込まない
     if (adUnitId.isEmpty) {
       debugPrint('広告IDが設定されていないため、広告を表示しません');
       return;
     }
-    
+
     _bannerAd = BannerAd(
       adUnitId: adUnitId,
       size: AdSize.banner,
@@ -73,7 +73,7 @@ class _AdBannerState extends State<AdBanner> {
           debugPrint('  エラーコード: ${error.code}');
           debugPrint('  メッセージ: ${error.message}');
           debugPrint('  ドメイン: ${error.domain}');
-          
+
           // 開発モードの場合は詳細なヒントを表示
           if (kDebugMode && error.message.contains('No ad to show')) {
             debugPrint('\n💡 ヒント: テスト広告IDを使用中ですが、広告が表示されない場合:');
@@ -81,7 +81,7 @@ class _AdBannerState extends State<AdBanner> {
             debugPrint('  2. AdMobの初期化が完了しているか確認してください');
             debugPrint('  3. エミュレータを再起動してみてください\n');
           }
-          
+
           ad.dispose();
         },
         onAdOpened: (ad) => debugPrint('バナー広告が開かれました'),

@@ -19,24 +19,22 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('ja_JP', null);
   await initializeDateFormatting('en_US', null);
-  
+
   // 環境変数の読み込み
   await dotenv.load(fileName: ".env");
-  
+
   // Firebase初期化（設定完了後にコメントアウト解除）
-  await Firebase.initializeApp(
-    options: FirebaseConfig.currentPlatform,
-  );
-  
+  await Firebase.initializeApp(options: FirebaseConfig.currentPlatform);
+
   // データベースサービス初期化
   await HybridDatabaseService().initialize();
-  
+
   // AdMob初期化
   await AdService().initialize();
-  
+
   // 開発中のため、データベースをリセット（本番では削除）
   // await DatabaseService().deleteDatabase();
-  
+
   runApp(const SubsLifeApp());
 }
 
@@ -60,10 +58,7 @@ class SubsLifeApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        supportedLocales: const [
-          Locale('ja', 'JP'),
-          Locale('en', 'US'),
-        ],
+        supportedLocales: const [Locale('ja', 'JP'), Locale('en', 'US')],
         home: const MainScreen(),
         routes: {
           '/subscription-form': (context) => const SubscriptionFormScreen(),

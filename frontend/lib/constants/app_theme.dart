@@ -68,10 +68,7 @@ class AppTheme {
           letterSpacing: -0.3,
         ),
         iconTheme: IconThemeData(color: AppColors.textPrimary, size: 24),
-        actionsIconTheme: IconThemeData(
-          color: AppColors.textPrimary,
-          size: 24,
-        ),
+        actionsIconTheme: IconThemeData(color: AppColors.textPrimary, size: 24),
       ),
 
       // === カードテーマ（ニューモーフィズム用） ===
@@ -80,9 +77,7 @@ class AppTheme {
         elevation: 0,
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
       ),
 
@@ -140,7 +135,9 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           textStyle: const TextStyle(
             fontSize: 15,
@@ -221,9 +218,7 @@ class AppTheme {
         brightness: Brightness.light,
         elevation: 0,
         pressElevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
 
       // === リストタイルテーマ ===
@@ -247,9 +242,7 @@ class AppTheme {
         textColor: AppColors.textPrimary,
         tileColor: Colors.transparent,
         selectedTileColor: AppColors.primaryContainer,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
 
       // === ダイアログテーマ ===
@@ -258,9 +251,7 @@ class AppTheme {
         elevation: 0,
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         titleTextStyle: const TextStyle(
           color: AppColors.textPrimary,
           fontSize: 20,
@@ -401,10 +392,7 @@ class AppTheme {
           fontWeight: FontWeight.w600,
           letterSpacing: -0.3,
         ),
-        iconTheme: IconThemeData(
-          color: AppColors.textPrimaryDark,
-          size: 24,
-        ),
+        iconTheme: IconThemeData(color: AppColors.textPrimaryDark, size: 24),
       ),
 
       // === カードテーマ ===
@@ -413,9 +401,7 @@ class AppTheme {
         elevation: 0,
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
       ),
     );

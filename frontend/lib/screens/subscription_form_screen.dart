@@ -12,10 +12,7 @@ import '../widgets/neumorphic_container.dart';
 class SubscriptionFormScreen extends StatefulWidget {
   final Subscription? subscription; // null の場合は新規追加
 
-  const SubscriptionFormScreen({
-    super.key,
-    this.subscription,
-  });
+  const SubscriptionFormScreen({super.key, this.subscription});
 
   @override
   State<SubscriptionFormScreen> createState() => _SubscriptionFormScreenState();
@@ -616,7 +613,10 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
                 }
                 return AppColors.primary;
               }),
-              todayBorder: const BorderSide(color: AppColors.primary, width: 1.5),
+              todayBorder: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(24),
               ),
@@ -681,7 +681,9 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
         ),
         category: _selectedCategory,
         status: _selectedStatus,
-        memo: _memoController.text.trim().isEmpty ? null : _memoController.text.trim(),
+        memo: _memoController.text.trim().isEmpty
+            ? null
+            : _memoController.text.trim(),
         createdAt: widget.subscription?.createdAt ?? DateTime.now(),
         updatedAt: DateTime.now(),
       );
@@ -739,9 +741,7 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text(
           '削除確認',
           style: TextStyle(
@@ -782,7 +782,9 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
   /// サブスクリプション削除
   Future<void> _deleteSubscription() async {
     try {
-      await context.read<SubscriptionProvider>().deleteSubscription(widget.subscription!.id);
+      await context.read<SubscriptionProvider>().deleteSubscription(
+        widget.subscription!.id,
+      );
 
       if (mounted) {
         Navigator.of(context).pop();
@@ -814,7 +816,11 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
   }
 
   /// 次回請求日を計算
-  DateTime _calculateNextBillingDate(DateTime startDate, BillingCycle cycle, [int? customCycleDays]) {
+  DateTime _calculateNextBillingDate(
+    DateTime startDate,
+    BillingCycle cycle, [
+    int? customCycleDays,
+  ]) {
     final now = DateTime.now();
     DateTime nextBilling = startDate;
 
@@ -956,10 +962,7 @@ class _NeumorphicTextFormField extends StatelessWidget {
         textInputAction: textInputAction,
         maxLines: maxLines,
         maxLength: maxLength,
-        style: const TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 16,
-        ),
+        style: const TextStyle(color: AppColors.textPrimary, fontSize: 16),
         decoration: InputDecoration(
           hintText: hintText,
           hintStyle: const TextStyle(
@@ -983,10 +986,7 @@ class _NeumorphicTextFormField extends StatelessWidget {
             color: AppColors.textTertiary,
             fontSize: 12,
           ),
-          errorStyle: const TextStyle(
-            color: AppColors.error,
-            fontSize: 12,
-          ),
+          errorStyle: const TextStyle(color: AppColors.error, fontSize: 12),
         ),
       ),
     );

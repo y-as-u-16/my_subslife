@@ -11,7 +11,7 @@ enum ExpenseCategory {
   other('other', 'その他');
 
   const ExpenseCategory(this.value, this.displayName);
-  
+
   final String value;
   final String displayName;
 }
@@ -51,13 +51,17 @@ class ExpenseEntry {
       ),
       description: json['description'] as String,
       date: DateTime.parse(json['date'] as String),
-      isSubscription: (json['isSubscription'] is int 
-          ? json['isSubscription'] == 1 
-          : json['isSubscription'] as bool?) ?? false,
+      isSubscription:
+          (json['isSubscription'] is int
+              ? json['isSubscription'] == 1
+              : json['isSubscription'] as bool?) ??
+          false,
       subscriptionId: json['subscriptionId'] as String?,
-      aiSuggested: (json['aiSuggested'] is int 
-          ? json['aiSuggested'] == 1 
-          : json['aiSuggested'] as bool?) ?? false,
+      aiSuggested:
+          (json['aiSuggested'] is int
+              ? json['aiSuggested'] == 1
+              : json['aiSuggested'] as bool?) ??
+          false,
       createdAt: DateTime.parse(json['createdAt'] as String),
     );
   }
@@ -120,7 +124,7 @@ class ExpenseEntry {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    
+
     return other is ExpenseEntry && other.id == id;
   }
 

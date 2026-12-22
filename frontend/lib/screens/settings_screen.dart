@@ -37,15 +37,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() {
         _isCloudSyncEnabled = value;
       });
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              value 
-                ? 'クラウド同期が有効になりました' 
-                : 'クラウド同期が無効になりました',
-            ),
+            content: Text(value ? 'クラウド同期が有効になりました' : 'クラウド同期が無効になりました'),
             backgroundColor: AppColors.success,
           ),
         );
@@ -116,10 +112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   const Text(
                     'クラウド同期',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -130,9 +123,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SwitchListTile(
                     title: const Text('クラウド同期を有効にする'),
                     subtitle: Text(
-                      _isCloudSyncEnabled 
-                        ? 'データはクラウドに保存されます' 
-                        : 'データはローカルのみに保存されます',
+                      _isCloudSyncEnabled
+                          ? 'データはクラウドに保存されます'
+                          : 'データはローカルのみに保存されます',
                     ),
                     value: _isCloudSyncEnabled,
                     onChanged: _isLoading ? null : _toggleCloudSync,
@@ -145,22 +138,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: const Text('今すぐ同期'),
                       subtitle: const Text('ローカルデータをクラウドに同期します'),
                       onTap: _isLoading ? null : _syncData,
-                      trailing: _isLoading 
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.arrow_forward_ios),
+                      trailing: _isLoading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.arrow_forward_ios),
                     ),
                   ],
                 ],
               ),
             ),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // 同期状態
           Card(
             child: Padding(
@@ -170,31 +163,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   const Text(
                     '同期状態',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
                       Icon(
-                        _dbService.isSyncAvailable 
-                          ? Icons.cloud_done 
-                          : Icons.cloud_off,
-                        color: _dbService.isSyncAvailable 
-                          ? AppColors.success 
-                          : Colors.grey,
+                        _dbService.isSyncAvailable
+                            ? Icons.cloud_done
+                            : Icons.cloud_off,
+                        color: _dbService.isSyncAvailable
+                            ? AppColors.success
+                            : Colors.grey,
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        _dbService.isSyncAvailable 
-                          ? 'クラウド同期利用可能' 
-                          : 'オフライン',
+                        _dbService.isSyncAvailable ? 'クラウド同期利用可能' : 'オフライン',
                         style: TextStyle(
-                          color: _dbService.isSyncAvailable 
-                            ? AppColors.success 
-                            : Colors.grey,
+                          color: _dbService.isSyncAvailable
+                              ? AppColors.success
+                              : Colors.grey,
                         ),
                       ),
                     ],
@@ -215,10 +203,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   const Text(
                     'Firebase設定',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   const Text(

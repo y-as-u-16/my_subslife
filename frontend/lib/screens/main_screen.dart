@@ -23,8 +23,7 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen>
-    with TickerProviderStateMixin {
+class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   int _currentIndex = 0;
   late PageController _pageController;
   late List<AnimationController> _tabAnimationControllers;
@@ -200,7 +199,9 @@ class _MainScreenState extends State<MainScreen>
                     item.label,
                     style: TextStyle(
                       fontSize: 11,
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w400,
                       color: isSelected
                           ? AppColors.primary
                           : AppColors.textSecondary,
@@ -248,26 +249,19 @@ class _MainScreenState extends State<MainScreen>
     }
 
     // 広告バナーの高さ（50px）+ 余白（16px）分だけ上に移動
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 66),
-      child: fab,
-    );
+    return Padding(padding: const EdgeInsets.only(bottom: 66), child: fab);
   }
 
   void _navigateToSubscriptionForm() async {
     await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const SubscriptionFormScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const SubscriptionFormScreen()),
     );
   }
 
   void _navigateToExpenseForm() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const ExpenseFormScreen(),
-      ),
-    );
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const ExpenseFormScreen()));
   }
 }
 

@@ -6,7 +6,7 @@ class BudgetProvider with ChangeNotifier {
   static const String _budgetKey = 'monthly_budget';
   static const String _budgetNotificationKey = 'budget_notification_enabled';
   static const String _budgetWarningThresholdKey = 'budget_warning_threshold';
-  
+
   double _monthlyBudget = 100000.0; // デフォルト予算: 10万円
   bool _notificationEnabled = true;
   double _warningThreshold = 0.8; // 80%で警告
@@ -62,7 +62,7 @@ class BudgetProvider with ChangeNotifier {
     if (budget < 0) {
       throw ArgumentError('予算は0以上である必要があります');
     }
-    
+
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setDouble(_budgetKey, budget);
@@ -92,7 +92,7 @@ class BudgetProvider with ChangeNotifier {
     if (threshold < 0.0 || threshold > 1.0) {
       throw ArgumentError('警告閾値は0.0〜1.0の範囲である必要があります');
     }
-    
+
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setDouble(_budgetWarningThresholdKey, threshold);
@@ -111,11 +111,11 @@ class BudgetProvider with ChangeNotifier {
       await prefs.remove(_budgetKey);
       await prefs.remove(_budgetNotificationKey);
       await prefs.remove(_budgetWarningThresholdKey);
-      
+
       _monthlyBudget = 100000.0;
       _notificationEnabled = true;
       _warningThreshold = 0.8;
-      
+
       notifyListeners();
     } catch (e) {
       debugPrint('設定リセットエラー: $e');

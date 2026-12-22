@@ -23,10 +23,12 @@ class ExpenseProvider with ChangeNotifier {
   List<ExpenseEntry> get monthlyExpenses {
     final startDate = DateTime(_selectedMonth.year, _selectedMonth.month, 1);
     final endDate = DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0);
-    
+
     return _expenses.where((expense) {
-      return expense.date.isAfter(startDate.subtract(const Duration(days: 1))) &&
-             expense.date.isBefore(endDate.add(const Duration(days: 1)));
+      return expense.date.isAfter(
+            startDate.subtract(const Duration(days: 1)),
+          ) &&
+          expense.date.isBefore(endDate.add(const Duration(days: 1)));
     }).toList();
   }
 
@@ -58,22 +60,30 @@ class ExpenseProvider with ChangeNotifier {
 
   /// 手入力支出の合計
   double get manualExpenseTotal {
-    return nonSubscriptionExpenses.fold(0.0, (sum, expense) => sum + expense.amount);
+    return nonSubscriptionExpenses.fold(
+      0.0,
+      (sum, expense) => sum + expense.amount,
+    );
   }
 
   /// サブスク支出の合計
   double get subscriptionExpenseTotal {
-    return subscriptionExpenses.fold(0.0, (sum, expense) => sum + expense.amount);
+    return subscriptionExpenses.fold(
+      0.0,
+      (sum, expense) => sum + expense.amount,
+    );
   }
 
   /// 指定された月の支出を取得（analytics_screenで使用）
   List<ExpenseEntry> getExpensesForMonth(DateTime month) {
     final startDate = DateTime(month.year, month.month, 1);
     final endDate = DateTime(month.year, month.month + 1, 0);
-    
+
     return _expenses.where((expense) {
-      return expense.date.isAfter(startDate.subtract(const Duration(days: 1))) &&
-             expense.date.isBefore(endDate.add(const Duration(days: 1)));
+      return expense.date.isAfter(
+            startDate.subtract(const Duration(days: 1)),
+          ) &&
+          expense.date.isBefore(endDate.add(const Duration(days: 1)));
     }).toList();
   }
 
@@ -81,22 +91,27 @@ class ExpenseProvider with ChangeNotifier {
   List<ExpenseEntry> getExpensesForYear(int year) {
     final startDate = DateTime(year, 1, 1);
     final endDate = DateTime(year, 12, 31);
-    
+
     return _expenses.where((expense) {
-      return expense.date.isAfter(startDate.subtract(const Duration(days: 1))) &&
-             expense.date.isBefore(endDate.add(const Duration(days: 1)));
+      return expense.date.isAfter(
+            startDate.subtract(const Duration(days: 1)),
+          ) &&
+          expense.date.isBefore(endDate.add(const Duration(days: 1)));
     }).toList();
   }
 
   /// 指定された年の月別支出合計を取得
   Map<int, double> getMonthlyTotalsForYear(int year) {
     final result = <int, double>{};
-    
+
     for (int month = 1; month <= 12; month++) {
       final monthlyExpenses = getExpensesForMonth(DateTime(year, month));
-      result[month] = monthlyExpenses.fold(0.0, (sum, expense) => sum + expense.amount);
+      result[month] = monthlyExpenses.fold(
+        0.0,
+        (sum, expense) => sum + expense.amount,
+      );
     }
-    
+
     return result;
   }
 
@@ -110,7 +125,7 @@ class ExpenseProvider with ChangeNotifier {
   Map<ExpenseCategory, double> getYearlyAmountByCategory(int year) {
     final result = <ExpenseCategory, double>{};
     final yearlyExpenses = getExpensesForYear(year);
-    
+
     for (final category in ExpenseCategory.values) {
       result[category] = yearlyExpenses
           .where((expense) => expense.category == category)
@@ -147,20 +162,24 @@ class ExpenseProvider with ChangeNotifier {
 
     try {
       final startDate = DateTime(_selectedMonth.year, _selectedMonth.month, 1);
-      final endDate = DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0);
-      
+      final endDate = DateTime(
+        _selectedMonth.year,
+        _selectedMonth.month + 1,
+        0,
+      );
+
       final monthlyData = await _databaseService.getExpenseEntriesInDateRange(
         startDate,
         endDate,
       );
-      
+
       // 既存のデータと統合（重複を避けて）
       for (final entry in monthlyData) {
         if (!_expenses.any((existing) => existing.id == entry.id)) {
           _expenses.add(entry);
         }
       }
-      
+
       notifyListeners();
     } catch (e) {
       _setError('月間支出データの読み込みに失敗しました: $e');
@@ -227,8 +246,10 @@ class ExpenseProvider with ChangeNotifier {
 
     try {
       await _databaseService.updateExpenseEntry(updatedExpense);
-      
-      final index = _expenses.indexWhere((expense) => expense.id == updatedExpense.id);
+
+      final index = _expenses.indexWhere(
+        (expense) => expense.id == updatedExpense.id,
+      );
       if (index != -1) {
         _expenses[index] = updatedExpense;
         notifyListeners();
@@ -265,13 +286,21 @@ class ExpenseProvider with ChangeNotifier {
 
   /// 次の月に移動
   void nextMonth() {
-    final nextMonth = DateTime(_selectedMonth.year, _selectedMonth.month + 1, 1);
+    final nextMonth = DateTime(
+      _selectedMonth.year,
+      _selectedMonth.month + 1,
+      1,
+    );
     changeSelectedMonth(nextMonth);
   }
 
   /// 前の月に移動
   void previousMonth() {
-    final previousMonth = DateTime(_selectedMonth.year, _selectedMonth.month - 1, 1);
+    final previousMonth = DateTime(
+      _selectedMonth.year,
+      _selectedMonth.month - 1,
+      1,
+    );
     changeSelectedMonth(previousMonth);
   }
 

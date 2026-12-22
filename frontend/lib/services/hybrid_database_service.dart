@@ -8,7 +8,8 @@ import 'cloud_database_service.dart';
 
 /// ローカルとクラウドの両方に対応した統合データベースサービス
 class HybridDatabaseService {
-  static final HybridDatabaseService _instance = HybridDatabaseService._internal();
+  static final HybridDatabaseService _instance =
+      HybridDatabaseService._internal();
   factory HybridDatabaseService() => _instance;
   HybridDatabaseService._internal();
 
@@ -89,7 +90,7 @@ class HybridDatabaseService {
   /// サブスクリプションを挿入
   Future<void> insertSubscription(Subscription subscription) async {
     await _localDb.insertSubscription(subscription);
-    
+
     if (_isCloudSyncEnabled && _cloudDb.isLoggedIn) {
       try {
         await _cloudDb.insertSubscription(subscription);
@@ -146,7 +147,7 @@ class HybridDatabaseService {
   /// サブスクリプションを更新
   Future<void> updateSubscription(Subscription subscription) async {
     await _localDb.updateSubscription(subscription);
-    
+
     if (_isCloudSyncEnabled && _cloudDb.isLoggedIn) {
       try {
         await _cloudDb.updateSubscription(subscription);
@@ -161,7 +162,7 @@ class HybridDatabaseService {
   /// サブスクリプションを削除
   Future<void> deleteSubscription(String id) async {
     await _localDb.deleteSubscription(id);
-    
+
     if (_isCloudSyncEnabled && _cloudDb.isLoggedIn) {
       try {
         await _cloudDb.deleteSubscription(id);
@@ -196,7 +197,9 @@ class HybridDatabaseService {
       return _cloudDb.watchSubscriptions();
     }
     // ローカルDBの場合は定期的に更新をチェック
-    return Stream.periodic(Duration(seconds: 1)).asyncMap((_) => getAllSubscriptions());
+    return Stream.periodic(
+      Duration(seconds: 1),
+    ).asyncMap((_) => getAllSubscriptions());
   }
 
   // ================== 家計簿エントリー関連 ==================
@@ -204,7 +207,7 @@ class HybridDatabaseService {
   /// 家計簿エントリーを挿入
   Future<void> insertExpenseEntry(ExpenseEntry entry) async {
     await _localDb.insertExpenseEntry(entry);
-    
+
     if (_isCloudSyncEnabled && _cloudDb.isLoggedIn) {
       try {
         await _cloudDb.insertExpenseEntry(entry);
@@ -264,7 +267,7 @@ class HybridDatabaseService {
   /// 家計簿エントリーを更新
   Future<void> updateExpenseEntry(ExpenseEntry entry) async {
     await _localDb.updateExpenseEntry(entry);
-    
+
     if (_isCloudSyncEnabled && _cloudDb.isLoggedIn) {
       try {
         await _cloudDb.updateExpenseEntry(entry);
@@ -279,7 +282,7 @@ class HybridDatabaseService {
   /// 家計簿エントリーを削除
   Future<void> deleteExpenseEntry(String id) async {
     await _localDb.deleteExpenseEntry(id);
-    
+
     if (_isCloudSyncEnabled && _cloudDb.isLoggedIn) {
       try {
         await _cloudDb.deleteExpenseEntry(id);
@@ -292,7 +295,10 @@ class HybridDatabaseService {
   }
 
   /// 月別の支出合計を取得
-  Future<Map<String, double>> getMonthlyExpenseTotal(int year, int month) async {
+  Future<Map<String, double>> getMonthlyExpenseTotal(
+    int year,
+    int month,
+  ) async {
     if (_isCloudSyncEnabled && _cloudDb.isLoggedIn) {
       try {
         return await _cloudDb.getMonthlyExpenseTotal(year, month);
@@ -311,7 +317,9 @@ class HybridDatabaseService {
       return _cloudDb.watchExpenseEntries();
     }
     // ローカルDBの場合は定期的に更新をチェック
-    return Stream.periodic(Duration(seconds: 1)).asyncMap((_) => getAllExpenseEntries());
+    return Stream.periodic(
+      Duration(seconds: 1),
+    ).asyncMap((_) => getAllExpenseEntries());
   }
 
   // ================== ユーティリティ ==================

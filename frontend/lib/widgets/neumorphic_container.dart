@@ -5,10 +5,10 @@ import '../constants/app_colors.dart';
 ///
 /// 浮き出し（凸）またはへこみ（凹）効果を持つコンテナ
 enum NeumorphicType {
-  convex,   // 浮き出し
-  concave,  // へこみ
-  flat,     // フラット（影のみ）
-  pressed,  // 押された状態
+  convex, // 浮き出し
+  concave, // へこみ
+  flat, // フラット（影のみ）
+  pressed, // 押された状態
 }
 
 class NeumorphicContainer extends StatelessWidget {
@@ -77,10 +77,7 @@ class NeumorphicContainer extends StatelessWidget {
     );
 
     if (onTap != null) {
-      return GestureDetector(
-        onTap: onTap,
-        child: container,
-      );
+      return GestureDetector(onTap: onTap, child: container);
     }
 
     return container;
@@ -135,9 +132,13 @@ class _NeumorphicButtonState extends State<NeumorphicButton> {
         height: widget.height,
         padding: widget.padding,
         decoration: BoxDecoration(
-          color: widget.gradient == null ? (widget.color ?? AppColors.surface) : null,
+          color: widget.gradient == null
+              ? (widget.color ?? AppColors.surface)
+              : null,
           gradient: widget.gradient,
-          borderRadius: widget.isCircle ? null : BorderRadius.circular(widget.borderRadius),
+          borderRadius: widget.isCircle
+              ? null
+              : BorderRadius.circular(widget.borderRadius),
           shape: widget.isCircle ? BoxShape.circle : BoxShape.rectangle,
           boxShadow: _isPressed
               ? AppColors.neumorphicPressed
@@ -285,11 +286,7 @@ class NeumorphicSwitch extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
 
-  const NeumorphicSwitch({
-    super.key,
-    required this.value,
-    this.onChanged,
-  });
+  const NeumorphicSwitch({super.key, required this.value, this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -366,10 +363,7 @@ class NeumorphicTextField extends StatelessWidget {
         keyboardType: keyboardType,
         onChanged: onChanged,
         maxLines: maxLines,
-        style: const TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 16,
-        ),
+        style: const TextStyle(color: AppColors.textPrimary, fontSize: 16),
         decoration: InputDecoration(
           hintText: hintText,
           labelText: labelText,

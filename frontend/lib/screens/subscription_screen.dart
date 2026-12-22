@@ -126,15 +126,15 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                       : SliverPadding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           sliver: SliverList(
-                            delegate: SliverChildBuilderDelegate(
-                              (context, index) {
-                                return _buildSubscriptionCard(
-                                  filteredSubscriptions[index],
-                                  index,
-                                );
-                              },
-                              childCount: filteredSubscriptions.length,
-                            ),
+                            delegate: SliverChildBuilderDelegate((
+                              context,
+                              index,
+                            ) {
+                              return _buildSubscriptionCard(
+                                filteredSubscriptions[index],
+                                index,
+                              );
+                            }, childCount: filteredSubscriptions.length),
                           ),
                         ),
 
@@ -251,7 +251,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              _currencyFormat.format(provider.totalMonthlyAmount.round()),
+                              _currencyFormat.format(
+                                provider.totalMonthlyAmount.round(),
+                              ),
                               style: const TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 36,
@@ -372,7 +374,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
-                                  color: AppColors.primary.withValues(alpha: 0.3),
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.3,
+                                  ),
                                   blurRadius: 8,
                                   offset: const Offset(0, 2),
                                 ),
@@ -424,7 +428,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                 child: _buildStatCard(
                   icon: Icons.trending_up_outlined,
                   title: '年額合計',
-                  value: '¥${_currencyFormat.format(provider.totalYearlyAmount.round())}',
+                  value:
+                      '¥${_currencyFormat.format(provider.totalYearlyAmount.round())}',
                   color: AppColors.accent,
                 ),
               ),
@@ -518,7 +523,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: _getCategoryColor(subscription.category).withValues(alpha: 0.15),
+                color: _getCategoryColor(
+                  subscription.category,
+                ).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Icon(
@@ -826,9 +833,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
   void _editSubscription(Subscription subscription) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => SubscriptionFormScreen(
-          subscription: subscription,
-        ),
+        builder: (context) =>
+            SubscriptionFormScreen(subscription: subscription),
       ),
     );
   }

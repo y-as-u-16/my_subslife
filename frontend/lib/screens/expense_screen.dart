@@ -83,9 +83,7 @@ class _ExpenseScreenState extends State<ExpenseScreen>
                 SliverToBoxAdapter(child: _buildHeader()),
 
                 // 月次サマリーカード
-                SliverToBoxAdapter(
-                  child: _buildMonthlySummaryCard(provider),
-                ),
+                SliverToBoxAdapter(child: _buildMonthlySummaryCard(provider)),
 
                 // 支出リスト
                 SliverToBoxAdapter(
@@ -132,12 +130,12 @@ class _ExpenseScreenState extends State<ExpenseScreen>
                     : SliverPadding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         sliver: SliverList(
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              return _buildExpenseCard(monthlyExpenses[index]);
-                            },
-                            childCount: monthlyExpenses.length,
-                          ),
+                          delegate: SliverChildBuilderDelegate((
+                            context,
+                            index,
+                          ) {
+                            return _buildExpenseCard(monthlyExpenses[index]);
+                          }, childCount: monthlyExpenses.length),
                         ),
                       ),
 
@@ -195,10 +193,13 @@ class _ExpenseScreenState extends State<ExpenseScreen>
   /// 月次サマリーカード
   Widget _buildMonthlySummaryCard(ExpenseProvider provider) {
     final monthlyExpenses = provider.getExpensesForMonth(_selectedMonth);
-    final totalAmount =
-        monthlyExpenses.fold(0.0, (sum, expense) => sum + expense.amount);
-    final subscriptionExpenses =
-        monthlyExpenses.where((e) => e.isSubscription).length;
+    final totalAmount = monthlyExpenses.fold(
+      0.0,
+      (sum, expense) => sum + expense.amount,
+    );
+    final subscriptionExpenses = monthlyExpenses
+        .where((e) => e.isSubscription)
+        .length;
     final manualExpenses = monthlyExpenses.length - subscriptionExpenses;
 
     return Padding(
@@ -299,11 +300,7 @@ class _ExpenseScreenState extends State<ExpenseScreen>
                       AppColors.primary,
                       Icons.subscriptions_outlined,
                     ),
-                    Container(
-                      width: 1,
-                      height: 40,
-                      color: AppColors.border,
-                    ),
+                    Container(width: 1, height: 40, color: AppColors.border),
                     _buildSummaryItem(
                       '手入力',
                       '$manualExpenses件',
@@ -381,7 +378,9 @@ class _ExpenseScreenState extends State<ExpenseScreen>
               decoration: BoxDecoration(
                 color: expense.isSubscription
                     ? AppColors.primary.withValues(alpha: 0.15)
-                    : _getCategoryColor(expense.category).withValues(alpha: 0.15),
+                    : _getCategoryColor(
+                        expense.category,
+                      ).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
@@ -514,10 +513,7 @@ class _ExpenseScreenState extends State<ExpenseScreen>
             const Text(
               'ホーム画面から支出を追加してください',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -649,7 +645,9 @@ class _ExpenseScreenState extends State<ExpenseScreen>
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: _getCategoryColor(expense.category).withValues(alpha: 0.15),
+                  color: _getCategoryColor(
+                    expense.category,
+                  ).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Icon(
@@ -682,10 +680,7 @@ class _ExpenseScreenState extends State<ExpenseScreen>
                 borderRadius: 20,
                 child: Column(
                   children: [
-                    _buildDetailRow(
-                      'カテゴリ',
-                      expense.category.displayName,
-                    ),
+                    _buildDetailRow('カテゴリ', expense.category.displayName),
                     const Divider(height: 24, color: AppColors.border),
                     _buildDetailRow(
                       '日時',
@@ -783,9 +778,7 @@ class _ExpenseScreenState extends State<ExpenseScreen>
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.background,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Text(
           '削除確認',
           style: TextStyle(
@@ -807,10 +800,7 @@ class _ExpenseScreenState extends State<ExpenseScreen>
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(
-              '削除',
-              style: TextStyle(color: AppColors.error),
-            ),
+            child: Text('削除', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),

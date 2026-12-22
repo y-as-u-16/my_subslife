@@ -82,33 +82,38 @@ class _CalendarScreenState extends State<CalendarScreen>
   List<CalendarEvent> _getEventsForDay(DateTime day) {
     final events = <CalendarEvent>[];
 
-    final subscriptions =
-        context.read<SubscriptionProvider>().activeSubscriptions;
+    final subscriptions = context
+        .read<SubscriptionProvider>()
+        .activeSubscriptions;
     for (final subscription in subscriptions) {
       if (isSameDay(subscription.nextBillingDate, day) ||
           _isRecurringPaymentDay(subscription, day)) {
-        events.add(CalendarEvent(
-          id: subscription.id,
-          title: subscription.name,
-          amount: subscription.price,
-          date: day,
-          type: EventType.subscription,
-          data: subscription,
-        ));
+        events.add(
+          CalendarEvent(
+            id: subscription.id,
+            title: subscription.name,
+            amount: subscription.price,
+            date: day,
+            type: EventType.subscription,
+            data: subscription,
+          ),
+        );
       }
     }
 
     final expenses = context.read<ExpenseProvider>().expenses;
     for (final expense in expenses) {
       if (isSameDay(expense.date, day)) {
-        events.add(CalendarEvent(
-          id: expense.id,
-          title: expense.description,
-          amount: expense.amount,
-          date: expense.date,
-          type: EventType.expense,
-          data: expense,
-        ));
+        events.add(
+          CalendarEvent(
+            id: expense.id,
+            title: expense.description,
+            amount: expense.amount,
+            date: expense.date,
+            type: EventType.expense,
+            data: expense,
+          ),
+        );
       }
     }
 
@@ -249,9 +254,11 @@ class _CalendarScreenState extends State<CalendarScreen>
     final nextMonth = DateTime(today.year, today.month + 1);
 
     final thisMonthSubscriptions = subscriptionProvider.activeSubscriptions
-        .where((sub) =>
-            sub.nextBillingDate.isAfter(thisMonth) &&
-            sub.nextBillingDate.isBefore(nextMonth))
+        .where(
+          (sub) =>
+              sub.nextBillingDate.isAfter(thisMonth) &&
+              sub.nextBillingDate.isBefore(nextMonth),
+        )
         .toList();
 
     final thisMonthExpenses = expenseProvider.getExpensesForMonth(thisMonth);
@@ -260,7 +267,7 @@ class _CalendarScreenState extends State<CalendarScreen>
         thisMonthSubscriptions.length + thisMonthExpenses.length;
     final totalAmount =
         thisMonthSubscriptions.fold(0.0, (sum, sub) => sum + sub.price) +
-            thisMonthExpenses.fold(0.0, (sum, exp) => sum + exp.amount);
+        thisMonthExpenses.fold(0.0, (sum, exp) => sum + exp.amount);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -276,22 +283,14 @@ class _CalendarScreenState extends State<CalendarScreen>
               AppColors.primary,
               Icons.receipt_long_outlined,
             ),
-            Container(
-              width: 1,
-              height: 40,
-              color: AppColors.border,
-            ),
+            Container(width: 1, height: 40, color: AppColors.border),
             _buildSummaryItem(
               '今月の金額',
               '¥${_currencyFormat.format(totalAmount.round())}',
               AppColors.accent,
               Icons.payments_outlined,
             ),
-            Container(
-              width: 1,
-              height: 40,
-              color: AppColors.border,
-            ),
+            Container(width: 1, height: 40, color: AppColors.border),
             _buildSummaryItem(
               '選択日',
               DateFormat('M/d').format(_selectedDay ?? DateTime.now()),
@@ -506,8 +505,10 @@ class _CalendarScreenState extends State<CalendarScreen>
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
@@ -768,10 +769,7 @@ class _CalendarScreenState extends State<CalendarScreen>
                 borderRadius: 20,
                 child: Column(
                   children: [
-                    _buildDetailRow(
-                      'カテゴリ',
-                      _getEventCategoryName(event),
-                    ),
+                    _buildDetailRow('カテゴリ', _getEventCategoryName(event)),
                     const Divider(height: 24, color: AppColors.border),
                     _buildDetailRow(
                       '種類',

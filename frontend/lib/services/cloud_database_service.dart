@@ -7,7 +7,8 @@ import '../models/expense_entry.dart';
 
 /// Firestore クラウドデータベースサービス
 class CloudDatabaseService {
-  static final CloudDatabaseService _instance = CloudDatabaseService._internal();
+  static final CloudDatabaseService _instance =
+      CloudDatabaseService._internal();
   factory CloudDatabaseService() => _instance;
   CloudDatabaseService._internal();
 
@@ -61,7 +62,9 @@ class CloudDatabaseService {
   /// サブスクリプションを挿入
   Future<void> insertSubscription(Subscription subscription) async {
     try {
-      await _subscriptionsCollection.doc(subscription.id).set(subscription.toMap());
+      await _subscriptionsCollection
+          .doc(subscription.id)
+          .set(subscription.toMap());
     } catch (e) {
       throw Exception('サブスクリプションの保存に失敗しました: $e');
     }
@@ -72,7 +75,9 @@ class CloudDatabaseService {
     try {
       final querySnapshot = await _subscriptionsCollection.get();
       return querySnapshot.docs
-          .map((doc) => Subscription.fromJson(doc.data() as Map<String, dynamic>))
+          .map(
+            (doc) => Subscription.fromJson(doc.data() as Map<String, dynamic>),
+          )
           .toList();
     } catch (e) {
       throw Exception('サブスクリプションの取得に失敗しました: $e');
@@ -86,7 +91,9 @@ class CloudDatabaseService {
           .where('status', isEqualTo: 'active')
           .get();
       return querySnapshot.docs
-          .map((doc) => Subscription.fromJson(doc.data() as Map<String, dynamic>))
+          .map(
+            (doc) => Subscription.fromJson(doc.data() as Map<String, dynamic>),
+          )
           .toList();
     } catch (e) {
       throw Exception('アクティブなサブスクリプションの取得に失敗しました: $e');
@@ -109,7 +116,9 @@ class CloudDatabaseService {
   /// サブスクリプションを更新
   Future<void> updateSubscription(Subscription subscription) async {
     try {
-      await _subscriptionsCollection.doc(subscription.id).update(subscription.toMap());
+      await _subscriptionsCollection
+          .doc(subscription.id)
+          .update(subscription.toMap());
     } catch (e) {
       throw Exception('サブスクリプションの更新に失敗しました: $e');
     }
@@ -131,12 +140,20 @@ class CloudDatabaseService {
   ) async {
     try {
       final querySnapshot = await _subscriptionsCollection
-          .where('nextBillingDate', isGreaterThanOrEqualTo: startDate.toIso8601String())
-          .where('nextBillingDate', isLessThanOrEqualTo: endDate.toIso8601String())
+          .where(
+            'nextBillingDate',
+            isGreaterThanOrEqualTo: startDate.toIso8601String(),
+          )
+          .where(
+            'nextBillingDate',
+            isLessThanOrEqualTo: endDate.toIso8601String(),
+          )
           .where('status', isEqualTo: 'active')
           .get();
       return querySnapshot.docs
-          .map((doc) => Subscription.fromJson(doc.data() as Map<String, dynamic>))
+          .map(
+            (doc) => Subscription.fromJson(doc.data() as Map<String, dynamic>),
+          )
           .toList();
     } catch (e) {
       throw Exception('日付範囲のサブスクリプション取得に失敗しました: $e');
@@ -147,7 +164,9 @@ class CloudDatabaseService {
   Stream<List<Subscription>> watchSubscriptions() {
     return _subscriptionsCollection.snapshots().map(
       (snapshot) => snapshot.docs
-          .map((doc) => Subscription.fromJson(doc.data() as Map<String, dynamic>))
+          .map(
+            (doc) => Subscription.fromJson(doc.data() as Map<String, dynamic>),
+          )
           .toList(),
     );
   }
@@ -170,7 +189,9 @@ class CloudDatabaseService {
           .orderBy('date', descending: true)
           .get();
       return querySnapshot.docs
-          .map((doc) => ExpenseEntry.fromJson(doc.data() as Map<String, dynamic>))
+          .map(
+            (doc) => ExpenseEntry.fromJson(doc.data() as Map<String, dynamic>),
+          )
           .toList();
     } catch (e) {
       throw Exception('家計簿エントリーの取得に失敗しました: $e');
@@ -189,7 +210,9 @@ class CloudDatabaseService {
           .orderBy('date', descending: true)
           .get();
       return querySnapshot.docs
-          .map((doc) => ExpenseEntry.fromJson(doc.data() as Map<String, dynamic>))
+          .map(
+            (doc) => ExpenseEntry.fromJson(doc.data() as Map<String, dynamic>),
+          )
           .toList();
     } catch (e) {
       throw Exception('日付範囲の家計簿エントリー取得に失敗しました: $e');
@@ -228,11 +251,14 @@ class CloudDatabaseService {
   }
 
   /// 月別の支出合計を取得
-  Future<Map<String, double>> getMonthlyExpenseTotal(int year, int month) async {
+  Future<Map<String, double>> getMonthlyExpenseTotal(
+    int year,
+    int month,
+  ) async {
     try {
       final startDate = DateTime(year, month, 1);
       final endDate = DateTime(year, month + 1, 0);
-      
+
       final querySnapshot = await _expensesCollection
           .where('date', isGreaterThanOrEqualTo: startDate.toIso8601String())
           .where('date', isLessThanOrEqualTo: endDate.toIso8601String())
@@ -258,7 +284,10 @@ class CloudDatabaseService {
         .snapshots()
         .map(
           (snapshot) => snapshot.docs
-              .map((doc) => ExpenseEntry.fromJson(doc.data() as Map<String, dynamic>))
+              .map(
+                (doc) =>
+                    ExpenseEntry.fromJson(doc.data() as Map<String, dynamic>),
+              )
               .toList(),
         );
   }

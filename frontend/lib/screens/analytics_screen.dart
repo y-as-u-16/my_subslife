@@ -158,8 +158,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
     final now = DateTime.now();
     final thisMonth = DateTime(now.year, now.month);
     final monthlyExpenses = expenseProvider.getExpensesForMonth(thisMonth);
-    final totalExpenses =
-        monthlyExpenses.fold(0.0, (sum, expense) => sum + expense.amount);
+    final totalExpenses = monthlyExpenses.fold(
+      0.0,
+      (sum, expense) => sum + expense.amount,
+    );
     final totalSubscriptions = subscriptionProvider.totalMonthlyAmount;
 
     return Padding(
@@ -192,7 +194,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  _currencyFormat.format((totalExpenses + totalSubscriptions).round()),
+                  _currencyFormat.format(
+                    (totalExpenses + totalSubscriptions).round(),
+                  ),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 42,
@@ -213,11 +217,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                   AppColors.primary,
                   Icons.subscriptions_outlined,
                 ),
-                Container(
-                  width: 1,
-                  height: 40,
-                  color: AppColors.border,
-                ),
+                Container(width: 1, height: 40, color: AppColors.border),
                 _buildSummaryItem(
                   'その他支出',
                   '¥${_currencyFormat.format(totalExpenses.round())}',
@@ -435,7 +435,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                           return;
                         }
                         _touchedIndex = pieTouchResponse
-                            .touchedSection!.touchedSectionIndex;
+                            .touchedSection!
+                            .touchedSectionIndex;
                       });
                     },
                   ),
@@ -535,7 +536,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
   }
 
   List<PieChartSectionData> _buildPieSections(
-      Map<SubscriptionCategory, double> categoryData) {
+    Map<SubscriptionCategory, double> categoryData,
+  ) {
     final totalAmount = categoryData.values.fold(0.0, (a, b) => a + b);
     int index = 0;
 
@@ -578,7 +580,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
   }
 
   List<PieChartSectionData> _buildExpensePieSections(
-      Map<ExpenseCategory, double> categoryData) {
+    Map<ExpenseCategory, double> categoryData,
+  ) {
     final totalAmount = categoryData.values.fold(0.0, (a, b) => a + b);
 
     return categoryData.entries.map((entry) {
@@ -638,7 +641,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: _getCategoryColor(entry.key).withValues(alpha: 0.15),
+                        color: _getCategoryColor(
+                          entry.key,
+                        ).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -691,7 +696,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                                     gradient: LinearGradient(
                                       colors: [
                                         _getCategoryColor(entry.key),
-                                        _getCategoryColor(entry.key).withValues(alpha: 0.7),
+                                        _getCategoryColor(
+                                          entry.key,
+                                        ).withValues(alpha: 0.7),
                                       ],
                                     ),
                                     borderRadius: BorderRadius.circular(3),
@@ -769,7 +776,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: _getExpenseCategoryColor(entry.key).withValues(alpha: 0.15),
+                        color: _getExpenseCategoryColor(
+                          entry.key,
+                        ).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -822,7 +831,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                                     gradient: LinearGradient(
                                       colors: [
                                         _getExpenseCategoryColor(entry.key),
-                                        _getExpenseCategoryColor(entry.key).withValues(alpha: 0.7),
+                                        _getExpenseCategoryColor(
+                                          entry.key,
+                                        ).withValues(alpha: 0.7),
                                       ],
                                     ),
                                     borderRadius: BorderRadius.circular(3),
@@ -885,12 +896,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                   alignment: BarChartAlignment.spaceAround,
                   maxY: monthlyData.values.isEmpty
                       ? 100000
-                      : monthlyData.values.reduce((a, b) => a > b ? a : b) * 1.2,
+                      : monthlyData.values.reduce((a, b) => a > b ? a : b) *
+                            1.2,
                   barTouchData: BarTouchData(
                     touchTooltipData: BarTouchTooltipData(
                       getTooltipColor: (group) => AppColors.surface,
                       getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                        final month = monthlyData.keys.elementAt(group.x.toInt());
+                        final month = monthlyData.keys.elementAt(
+                          group.x.toInt(),
+                        );
                         return BarTooltipItem(
                           '${DateFormat('M月').format(month)}\n¥${_currencyFormat.format(rod.toY.round())}',
                           const TextStyle(
@@ -956,11 +970,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                     drawVerticalLine: false,
                     horizontalInterval: monthlyData.values.isEmpty
                         ? 25000
-                        : monthlyData.values.reduce((a, b) => a > b ? a : b) / 4,
-                    getDrawingHorizontalLine: (value) => FlLine(
-                      color: AppColors.border,
-                      strokeWidth: 1,
-                    ),
+                        : monthlyData.values.reduce((a, b) => a > b ? a : b) /
+                              4,
+                    getDrawingHorizontalLine: (value) =>
+                        FlLine(color: AppColors.border, strokeWidth: 1),
                   ),
                   barGroups: _buildBarGroups(monthlyData),
                 ),
@@ -1006,7 +1019,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
 
   /// カテゴリ別データを取得
   Map<SubscriptionCategory, double> _getCategoryData(
-      SubscriptionProvider provider) {
+    SubscriptionProvider provider,
+  ) {
     final Map<SubscriptionCategory, double> data = {};
 
     for (final subscription in provider.activeSubscriptions) {

@@ -5,7 +5,7 @@ enum BillingCycle {
   custom('custom', 'カスタム', 0);
 
   const BillingCycle(this.value, this.displayName, this.months);
-  
+
   final String value;
   final String displayName;
   final int months; // 月数（カスタムの場合は0）
@@ -33,7 +33,7 @@ enum SubscriptionCategory {
   other('other', 'その他');
 
   const SubscriptionCategory(this.value, this.displayName);
-  
+
   final String value;
   final String displayName;
 }
@@ -45,7 +45,7 @@ enum SubscriptionStatus {
   trial('trial', '無料トライアル中');
 
   const SubscriptionStatus(this.value, this.displayName);
-  
+
   final String value;
   final String displayName;
 }
@@ -208,7 +208,7 @@ class Subscription {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    
+
     return other is Subscription && other.id == id;
   }
 

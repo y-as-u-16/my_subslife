@@ -12,10 +12,7 @@ import '../widgets/neumorphic_container.dart';
 class ExpenseFormScreen extends StatefulWidget {
   final ExpenseEntry? expense; // null の場合は新規追加
 
-  const ExpenseFormScreen({
-    super.key,
-    this.expense,
-  });
+  const ExpenseFormScreen({super.key, this.expense});
 
   @override
   State<ExpenseFormScreen> createState() => _ExpenseFormScreenState();
@@ -45,7 +42,9 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     _amountController = TextEditingController(
       text: expense?.amount != null ? expense!.amount.toString() : '',
     );
-    _descriptionController = TextEditingController(text: expense?.description ?? '');
+    _descriptionController = TextEditingController(
+      text: expense?.description ?? '',
+    );
 
     _selectedCategory = expense?.category ?? ExpenseCategory.other;
     _selectedDate = expense?.date ?? DateTime.now();
@@ -395,7 +394,10 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                 }
                 return AppColors.primary;
               }),
-              todayBorder: const BorderSide(color: AppColors.primary, width: 1.5),
+              todayBorder: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(24),
               ),
@@ -548,11 +550,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              widget.expense == null
-                  ? '支出を追加しました'
-                  : '支出を更新しました',
-            ),
+            content: Text(widget.expense == null ? '支出を追加しました' : '支出を更新しました'),
             backgroundColor: AppColors.success,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
@@ -675,10 +673,7 @@ class _NeumorphicTextFormField extends StatelessWidget {
         textInputAction: textInputAction,
         maxLines: 1,
         maxLength: maxLength,
-        style: const TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 16,
-        ),
+        style: const TextStyle(color: AppColors.textPrimary, fontSize: 16),
         decoration: InputDecoration(
           hintText: hintText,
           hintStyle: const TextStyle(
@@ -702,10 +697,7 @@ class _NeumorphicTextFormField extends StatelessWidget {
             color: AppColors.textTertiary,
             fontSize: 12,
           ),
-          errorStyle: const TextStyle(
-            color: AppColors.error,
-            fontSize: 12,
-          ),
+          errorStyle: const TextStyle(color: AppColors.error, fontSize: 12),
         ),
       ),
     );

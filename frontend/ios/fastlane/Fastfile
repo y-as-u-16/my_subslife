@@ -1,4 +1,4 @@
-require "stringio"
+require "fileutils"
 
 default_platform(:ios)
 skip_docs
@@ -29,12 +29,12 @@ def fetch_next_build_number(api_key)
   latest + 1
 end
 
-# match は証明書の氏名を標準出力へ表で出す。CI のログは公開されるため表示を捨て、
-# 後続のビルドログに出る分は GitHub のマスクで伏せる。
+# match は証明書の氏名を puts の表で出すため、公開される CI のログに残さない。
+# fastlane が $stdout.ioctl を呼ぶため、StringIO では代用できない。
 def fetch_signing_profile(api_key)
   original_stdout = $stdout
-  $stdout = StringIO.new
-  begin
+  File.open(File::NULL, "w") do |null_output|
+    $stdout = null_output
     match(type: "appstore", app_identifier: APP_IDENTIFIER, api_key: api_key, readonly: true)
   ensure
     $stdout = original_stdout
@@ -43,12 +43,19 @@ def fetch_signing_profile(api_key)
   certificate_name = ENV.fetch("sigh_#{APP_IDENTIFIER}_appstore_certificate-name")
   owner_name = certificate_name[/: (.+) \(/, 1]
   UI.user_error!("証明書の名義を読み取れず、ログで伏せられません") if owner_name.nil?
-  puts("::add-mask::#{owner_name}")
+  # Fastfile の puts は行頭に時刻が付き、GitHub が命令として読まない。
+  $stdout.puts("::add-mask::#{owner_name}")
   $stdout.flush
 
   profile_name = lane_context[SharedValues::MATCH_PROVISIONING_PROFILE_MAPPING][APP_IDENTIFIER]
   UI.user_error!("プロファイルを取得できませんでした: #{APP_IDENTIFIER}") if profile_name.to_s.empty?
   profile_name
+end
+
+# ビルド中は CocoaPods やプラグインのスクリプトも動くため、鍵を読める状態で残さない。
+def discard_signing_secrets
+  %w[APP_STORE_CONNECT_API_KEY MATCH_PASSWORD MATCH_GIT_URL].each { |name| ENV.delete(name) }
+  FileUtils.rm_f(File.expand_path("~/.ssh/match_deploy_key"))
 end
 
 platform :ios do
@@ -75,12 +82,14 @@ platform :ios do
     api_key = asc_api_key
     build_number = fetch_next_build_number(api_key)
 
+    profile_name = fetch_signing_profile(api_key)
+    discard_signing_secrets
+
     # バージョンは pubspec.yaml から採り、ビルド番号だけを上書きする。
     Dir.chdir(FLUTTER_APP_DIR) do
       sh("flutter", "build", "ios", "--release", "--config-only", "--no-codesign", "--build-number=#{build_number}")
     end
 
-    profile_name = fetch_signing_profile(api_key)
     update_code_signing_settings(
       use_automatic_signing: false,
       path: PROJECT,

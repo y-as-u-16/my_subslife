@@ -15,8 +15,11 @@ import 'legacy_database.dart';
 class TestApp {
   TestApp(this.database);
 
+  static final now = DateTime(2025, 6, 18, 10);
+
   final LegacyDatabase database;
   final _appDatabase = AppDatabase();
+  int _clockReads = 0;
 
   static Future<TestApp> prepare({
     Map<String, Object> preferences = const {},
@@ -44,11 +47,15 @@ class TestApp {
         dependencies: AppDependencies(
           database: _appDatabase,
           cloud: FakeCloud(),
+          clock: _tick,
         ),
       ),
     );
     await settle(tester);
   }
+
+  // 止まった時計だと、フォームを開いた時刻と保存した時刻が同じになってしまう。
+  DateTime _tick() => now.add(Duration(milliseconds: _clockReads++));
 
   Future<void> dispose() async {
     await _appDatabase.close();

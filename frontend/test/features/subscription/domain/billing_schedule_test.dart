@@ -39,6 +39,8 @@ void main() {
 
     test('年額は 1 年ずつ進める', () {
       expect(next(DateTime(2020, 3), BillingCycle.yearly), DateTime(2026, 3));
+      expect(next(DateTime(2023, 9), BillingCycle.yearly), DateTime(2025, 9));
+      expect(next(DateTime(2024, 9), BillingCycle.yearly), DateTime(2025, 9));
     });
 
     test('カスタムは日数ずつ進める', () {

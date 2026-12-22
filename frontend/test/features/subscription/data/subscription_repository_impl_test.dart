@@ -117,6 +117,31 @@ void main() {
     expect(row['updatedAt'], now.toIso8601String());
   });
 
+  test('更新すると、選んだものだけが変わる', () async {
+    await legacy.create(
+      subscriptions: [
+        subscriptionRow(),
+        subscriptionRow(id: 'sub-2', name: 'GitHub'),
+      ],
+    );
+    await repository.load();
+
+    await repository.update(
+      repository.snapshot.items.first,
+      subscriptionDraft(name: 'Hulu'),
+    );
+
+    final rows = await legacy.rows('subscriptions');
+    expect(
+      {for (final row in rows) row['id']: row['name']},
+      {'sub-1': 'Hulu', 'sub-2': 'GitHub'},
+    );
+    expect(repository.snapshot.items.map((item) => item.name), [
+      'Hulu',
+      'GitHub',
+    ]);
+  });
+
   test('削除すると、選んだものだけが消える', () async {
     await legacy.create(
       subscriptions: [

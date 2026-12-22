@@ -104,6 +104,31 @@ void main() {
     expect(row['createdAt'], '2025-01-20T12:00:00.000');
   });
 
+  test('更新すると、選んだものだけが変わる', () async {
+    await legacy.create(
+      expenses: [
+        expenseRow(),
+        expenseRow(id: 'exp-2', amount: 50),
+      ],
+    );
+    await repository.load();
+
+    await repository.update(
+      repository.snapshot.items.firstWhere((item) => item.id == 'exp-1'),
+      expenseDraft(amount: 999),
+    );
+
+    final rows = await legacy.rows('expense_entries');
+    expect(
+      {for (final row in rows) row['id']: row['amount']},
+      {'exp-1': 999, 'exp-2': 50},
+    );
+    expect(
+      {for (final item in repository.snapshot.items) item.id: item.amount},
+      {'exp-1': 999, 'exp-2': 50},
+    );
+  });
+
   test('削除すると、選んだものだけが消える', () async {
     await legacy.create(
       expenses: [

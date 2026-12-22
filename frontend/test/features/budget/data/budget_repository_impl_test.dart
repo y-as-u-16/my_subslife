@@ -49,6 +49,18 @@ void main() {
     expect(repository.settings.monthlyBudget, 0);
   });
 
+  test('続けて変えても、先に変えた設定が消えない', () async {
+    await Future.wait([
+      repository.setMonthlyBudget(50000),
+      repository.setNotificationEnabled(isEnabled: false),
+      repository.setWarningThreshold(0.5),
+    ]);
+
+    expect(repository.settings.monthlyBudget, 50000);
+    expect(repository.settings.isNotificationEnabled, isFalse);
+    expect(repository.settings.warningThreshold, 0.5);
+  });
+
   test('範囲外の値は受け付けず、今の設定を変えない', () async {
     await expectLater(repository.setMonthlyBudget(-1), throwsArgumentError);
     await expectLater(repository.setWarningThreshold(1.1), throwsArgumentError);

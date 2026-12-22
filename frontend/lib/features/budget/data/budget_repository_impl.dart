@@ -47,7 +47,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
   Future<void> setMonthlyBudget(double budget) async {
     if (budget < 0) throw ArgumentError('予算は0以上である必要があります');
     await _save(
-      _settings.copyWith(monthlyBudget: budget),
+      (settings) => settings.copyWith(monthlyBudget: budget),
       write: (prefs) => prefs.setDouble(_budgetKey, budget),
       failureMessage: '予算の設定に失敗しました',
     );
@@ -55,7 +55,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
   @override
   Future<void> setNotificationEnabled({required bool isEnabled}) => _save(
-    _settings.copyWith(isNotificationEnabled: isEnabled),
+    (settings) => settings.copyWith(isNotificationEnabled: isEnabled),
     write: (prefs) => prefs.setBool(_notificationKey, isEnabled),
     failureMessage: '通知設定の変更に失敗しました',
   );
@@ -66,14 +66,14 @@ class BudgetRepositoryImpl implements BudgetRepository {
       throw ArgumentError('警告閾値は0.0〜1.0の範囲である必要があります');
     }
     await _save(
-      _settings.copyWith(warningThreshold: threshold),
+      (settings) => settings.copyWith(warningThreshold: threshold),
       write: (prefs) => prefs.setDouble(_thresholdKey, threshold),
       failureMessage: '警告閾値の設定に失敗しました',
     );
   }
 
   Future<void> _save(
-    BudgetSettings updated, {
+    BudgetSettings Function(BudgetSettings settings) apply, {
     required Future<void> Function(SharedPreferences prefs) write,
     required String failureMessage,
   }) async {
@@ -83,7 +83,8 @@ class BudgetRepositoryImpl implements BudgetRepository {
       debugPrint('$failureMessage: $error');
       throw Exception(failureMessage);
     }
-    _settings = updated;
+    // 書き込みを待つ間に別の設定が変わることがあるので、最新の値に当てはめる。
+    _settings = apply(_settings);
     _changes.add(null);
   }
 }

@@ -4,16 +4,16 @@ import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:subslife/services/firebase_config.dart';
-import 'constants/app_theme.dart';
-import 'providers/subscription_provider.dart';
-import 'providers/expense_provider.dart';
-import 'providers/budget_provider.dart';
-import 'screens/main_screen.dart';
-import 'screens/subscription_form_screen.dart';
-import 'screens/expense_form_screen.dart';
-import 'services/hybrid_database_service.dart';
-import 'services/ad_service.dart';
+import 'package:subslife/core/firebase/firebase_config.dart';
+import 'package:subslife/core/theme/app_theme.dart';
+import 'package:subslife/features/subscription/presentation/subscription_provider.dart';
+import 'package:subslife/features/expense/presentation/expense_provider.dart';
+import 'package:subslife/features/budget/presentation/budget_provider.dart';
+import 'package:subslife/app/main_screen.dart';
+import 'package:subslife/features/subscription/presentation/subscription_form_screen.dart';
+import 'package:subslife/features/expense/presentation/expense_form_screen.dart';
+import 'package:subslife/features/settings/data/hybrid_database_service.dart';
+import 'package:subslife/core/ads/ad_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

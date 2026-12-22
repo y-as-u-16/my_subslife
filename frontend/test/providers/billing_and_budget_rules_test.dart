@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:subslife/models/expense_entry.dart';
-import 'package:subslife/models/subscription.dart';
-import 'package:subslife/providers/budget_provider.dart';
-import 'package:subslife/providers/expense_provider.dart';
-import 'package:subslife/providers/subscription_provider.dart';
-import 'package:subslife/services/database_service.dart';
+import 'package:subslife/features/expense/domain/expense_entry.dart';
+import 'package:subslife/features/subscription/domain/subscription.dart';
+import 'package:subslife/features/budget/presentation/budget_provider.dart';
+import 'package:subslife/features/expense/presentation/expense_provider.dart';
+import 'package:subslife/features/subscription/presentation/subscription_provider.dart';
+import 'package:subslife/core/database/database_service.dart';
 
 import '../support/legacy_database.dart';
 

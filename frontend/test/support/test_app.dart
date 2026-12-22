@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:subslife/main.dart';
-import 'package:subslife/services/database_service.dart';
+import 'package:subslife/core/database/database_service.dart';
 
 import 'legacy_database.dart';
 

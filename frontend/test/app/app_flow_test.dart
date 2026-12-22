@@ -49,10 +49,7 @@ void main() {
       expect(updated.single['price'], 1980.0);
       expect(updated.single['startDate'], '2025-01-15T10:20:30.123456');
       expect(updated.single['createdAt'], '2025-01-15T10:20:30.123456');
-      expect(
-        updated.single['updatedAt'],
-        isNot('2025-01-15T10:20:30.123456'),
-      );
+      expect(updated.single['updatedAt'], isNot('2025-01-15T10:20:30.123456'));
 
       await tapAndSettle(tester, find.text('Netflix'));
       await tapAndSettle(tester, find.byIcon(Icons.delete_outline_rounded));

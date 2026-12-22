@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:provider/provider.dart';
+import 'package:subslife/core/ads/ad_service.dart';
 
 /// 読み込めるまでと、読み込めなかったときは場所を取らない。
 class AdBanner extends StatefulWidget {
-  const AdBanner({required this.adUnitId, super.key});
-
-  final String adUnitId;
+  const AdBanner({super.key});
 
   @override
   State<AdBanner> createState() => _AdBannerState();
@@ -25,13 +25,14 @@ class _AdBannerState extends State<AdBanner> {
   }
 
   void _load() {
-    if (widget.adUnitId.isEmpty) {
+    final adUnitId = context.read<AdService>().bannerAdUnitId;
+    if (adUnitId.isEmpty) {
       debugPrint('広告IDが設定されていないため、広告を表示しません');
       return;
     }
 
     final bannerAd = BannerAd(
-      adUnitId: widget.adUnitId,
+      adUnitId: adUnitId,
       size: AdSize.banner,
       request: const AdRequest(),
       listener: BannerAdListener(

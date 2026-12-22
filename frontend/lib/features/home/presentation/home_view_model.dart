@@ -60,7 +60,7 @@ class HomeViewModel extends ViewModel {
   final BudgetRepository _budget;
   final Clock _clock;
 
-  // 組み替え前と同じく、起動した月のまま変わらない。直すのは別 Issue。
+  // 起動したまま月をまたいでも変わらないのは既知の不具合。直すまで動きを変えない。
   final DateTime _month;
 
   bool get isLoading =>

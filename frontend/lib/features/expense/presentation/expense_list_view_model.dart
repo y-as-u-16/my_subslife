@@ -67,7 +67,7 @@ class ExpenseListViewModel extends ViewModel {
       await _repository.delete(expense.id);
     } on Object {
       // 失敗は errorMessage で伝わるが、画面は「削除しました」とも表示する。
-      // 組み替え前からの不具合で、直すのは別 Issue。
+      // 既知の不具合で、直すまで動きを変えない。
     }
   }
 

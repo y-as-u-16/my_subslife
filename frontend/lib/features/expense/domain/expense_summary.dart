@@ -3,7 +3,7 @@ import 'package:subslife/features/expense/domain/expense_entry.dart';
 extension ExpenseSummary on Iterable<ExpenseEntry> {
   /// 前月末日の 0 時より後の支出も含まれる。
   ///
-  /// 組み替え前からの動きをそのまま残しているもので、直すのは別 Issue。
+  /// 既知の不具合で、直すまで動きを変えない。
   List<ExpenseEntry> inMonth(DateTime month) {
     final firstDay = DateTime(month.year, month.month);
     final lastDay = DateTime(month.year, month.month + 1, 0);

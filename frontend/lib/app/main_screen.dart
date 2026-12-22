@@ -2,10 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 import 'package:subslife/app/main_navigation_bar.dart';
 import 'package:subslife/core/ads/ad_banner.dart';
-import 'package:subslife/core/ads/ad_service.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/widgets/neumorphic_container.dart';
 import 'package:subslife/features/analytics/presentation/analytics_screen.dart';
@@ -65,7 +63,7 @@ class _MainScreenState extends State<MainScreen> {
             ],
           ),
         ),
-        AdBanner(adUnitId: context.read<AdService>().bannerAdUnitId),
+        const AdBanner(),
       ],
     ),
     bottomNavigationBar: MainNavigationBar(

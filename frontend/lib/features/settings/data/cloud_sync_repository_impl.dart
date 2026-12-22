@@ -56,7 +56,7 @@ class CloudSyncRepositoryImpl implements CloudSyncRepository {
     await syncNow();
   }
 
-  // 送信の失敗を画面に伝えないのは組み替え前からの動き。直すのは別 Issue。
+  // 送信の失敗を画面に伝えないのは既知の不具合。直すまで動きを変えない。
   @override
   Future<void> syncNow() async {
     if (!isSyncAvailable) return;

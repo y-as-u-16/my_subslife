@@ -33,7 +33,7 @@ class CalendarViewModel extends ViewModel {
   DateTime _selectedDay;
 
   // 日付を選んだときにだけ作り直す。データが変わっても追従しないのは
-  // 組み替え前からの動き。
+  // 既知の不具合で、直すまで動きを変えない。
   List<CalendarEvent> _selectedEvents = const [];
 
   bool get isLoading =>

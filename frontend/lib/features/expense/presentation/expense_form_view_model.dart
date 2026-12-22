@@ -99,7 +99,7 @@ class ExpenseFormViewModel extends ViewModel {
       }
     } on Object {
       // 失敗は家計簿画面に出るが、フォームは成功と表示して閉じる。
-      // 組み替え前からの不具合で、直すのは別 Issue。
+      // 既知の不具合で、直すまで動きを変えない。
     }
   }
 

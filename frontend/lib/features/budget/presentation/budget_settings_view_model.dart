@@ -24,7 +24,7 @@ class BudgetSettingsViewModel extends ViewModel {
 
   /// 保存した割合を取り込む。画面には伝えないので、次に描き直すまで 80% と出る。
   ///
-  /// 組み替え前からの動きをそのまま残しているもので、直すのは別 Issue。
+  /// 既知の不具合で、直すまで動きを変えない。
   void restoreWarningThreshold() =>
       _warningThreshold = _repository.settings.warningThreshold;
 

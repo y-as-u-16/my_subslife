@@ -1,0 +1,15 @@
+git_url(ENV.fetch("MATCH_GIT_URL"))
+storage_mode("git")
+
+# match の既定は master。証明書リポジトリのブランチが分かれないよう固定する。
+git_branch("main")
+
+type("appstore")
+app_identifier(["com.subslife.app"])
+team_id(ENV.fetch("DEVELOPMENT_TEAM"))
+
+# 証明書リポジトリを他のアプリと共有しているため、暗号化方式を揃える。
+force_legacy_encryption(true)
+
+# CI から書き込むと共有の証明書が作り直され、他のアプリの署名まで壊れる。
+readonly(ENV["CI"] == "true")

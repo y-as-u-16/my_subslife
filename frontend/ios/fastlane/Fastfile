@@ -1,0 +1,110 @@
+require "stringio"
+
+default_platform(:ios)
+skip_docs
+
+APP_IDENTIFIER = "com.subslife.app".freeze
+TARGET = "Runner".freeze
+PROJECT = "Runner.xcodeproj".freeze
+WORKSPACE = "Runner.xcworkspace".freeze
+FLUTTER_APP_DIR = File.expand_path("../..", __dir__).freeze
+
+def asc_api_key
+  app_store_connect_api_key(
+    key_id: ENV.fetch("APP_STORE_CONNECT_KEY_ID"),
+    issuer_id: ENV.fetch("APP_STORE_CONNECT_ISSUER_ID"),
+    key_content: ENV.fetch("APP_STORE_CONNECT_API_KEY"),
+    duration: 1200,
+  )
+end
+
+# CI の実行回数は re-run で変わらず同じ番号になるため、TestFlight の最新から決める。
+def fetch_next_build_number(api_key)
+  latest = latest_testflight_build_number(
+    api_key: api_key,
+    app_identifier: APP_IDENTIFIER,
+    initial_build_number: 0,
+  )
+  UI.user_error!("最新のビルド番号が整数ではありません: #{latest}") unless latest.is_a?(Integer)
+  latest + 1
+end
+
+# match は証明書の氏名を標準出力へ表で出す。CI のログは公開されるため表示を捨て、
+# 後続のビルドログに出る分は GitHub のマスクで伏せる。
+def fetch_signing_profile(api_key)
+  original_stdout = $stdout
+  $stdout = StringIO.new
+  begin
+    match(type: "appstore", app_identifier: APP_IDENTIFIER, api_key: api_key, readonly: true)
+  ensure
+    $stdout = original_stdout
+  end
+
+  certificate_name = ENV.fetch("sigh_#{APP_IDENTIFIER}_appstore_certificate-name")
+  owner_name = certificate_name[/: (.+) \(/, 1]
+  UI.user_error!("証明書の名義を読み取れず、ログで伏せられません") if owner_name.nil?
+  puts("::add-mask::#{owner_name}")
+  $stdout.flush
+
+  profile_name = lane_context[SharedValues::MATCH_PROVISIONING_PROFILE_MAPPING][APP_IDENTIFIER]
+  UI.user_error!("プロファイルを取得できませんでした: #{APP_IDENTIFIER}") if profile_name.to_s.empty?
+  profile_name
+end
+
+platform :ios do
+  desc "TestFlight の最新ビルド番号 + 1 を表示する（何も変更しない）"
+  lane :next_build_number do
+    UI.success("次のビルド番号: #{fetch_next_build_number(asc_api_key)}")
+  end
+
+  desc "証明書とプロファイルを作り、証明書リポジトリへ保存する（ローカルで一度だけ）"
+  lane :setup_certificates do
+    UI.user_error!("setup_certificates はローカル専用です") if is_ci
+
+    match(type: "appstore", app_identifier: APP_IDENTIFIER, api_key: asc_api_key, readonly: false)
+  end
+
+  desc "ビルドして TestFlight へ配信する（CI 専用）"
+  lane :beta do
+    # project.pbxproj に Team ID を書き込むため、手元で動かすとコミットに混ざりうる。
+    UI.user_error!("beta は CI 専用です") unless is_ci
+
+    # 一時キーチェーンが無いと、match がロック解除の確認を待って止まり続ける。
+    setup_ci
+
+    api_key = asc_api_key
+    build_number = fetch_next_build_number(api_key)
+
+    # バージョンは pubspec.yaml から採り、ビルド番号だけを上書きする。
+    Dir.chdir(FLUTTER_APP_DIR) do
+      sh("flutter", "build", "ios", "--release", "--config-only", "--no-codesign", "--build-number=#{build_number}")
+    end
+
+    profile_name = fetch_signing_profile(api_key)
+    update_code_signing_settings(
+      use_automatic_signing: false,
+      path: PROJECT,
+      targets: [TARGET],
+      build_configurations: ["Release"],
+      team_id: ENV.fetch("DEVELOPMENT_TEAM"),
+      code_sign_identity: "Apple Distribution",
+      profile_name: profile_name,
+    )
+
+    build_app(
+      workspace: WORKSPACE,
+      scheme: TARGET,
+      configuration: "Release",
+      export_method: "app-store",
+      export_team_id: ENV.fetch("DEVELOPMENT_TEAM"),
+      output_directory: File.join(FLUTTER_APP_DIR, "build/ipa"),
+    )
+
+    # 処理の完了を待たない。失敗したときは App Store Connect からメールで届く。
+    upload_to_testflight(
+      api_key: api_key,
+      app_identifier: APP_IDENTIFIER,
+      skip_waiting_for_build_processing: true,
+    )
+  end
+end

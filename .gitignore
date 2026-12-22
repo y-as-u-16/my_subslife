@@ -147,3 +147,7 @@ AGENTS.md
 CLAUDE.md
 .serena/
 .claude/
+
+# fastlane・fvm の生成物
+**/fastlane/report.xml
+.fvm/

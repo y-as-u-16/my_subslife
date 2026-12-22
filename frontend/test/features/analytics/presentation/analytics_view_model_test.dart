@@ -1,0 +1,100 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/features/analytics/presentation/analytics_view_model.dart';
+import 'package:subslife/features/expense/domain/expense_entry.dart';
+import 'package:subslife/features/subscription/domain/subscription.dart';
+
+import '../../../support/fake_repositories.dart';
+import '../../../support/samples.dart';
+
+void main() {
+  late FakeSubscriptionRepository subscriptions;
+  late FakeExpenseRepository expenses;
+  late AnalyticsViewModel viewModel;
+
+  setUp(() {
+    subscriptions = FakeSubscriptionRepository();
+    expenses = FakeExpenseRepository();
+    viewModel = AnalyticsViewModel(
+      subscriptions: subscriptions,
+      expenses: expenses,
+      clock: () => DateTime(2025, 3, 20),
+    );
+  });
+
+  test('合計は月額換算、カテゴリ別は登録した料金のまま足す', () {
+    subscriptions.emit(
+      items: [
+        subscription(price: 1000),
+        subscription(
+          id: 'yearly',
+          price: 12000,
+          billingCycle: BillingCycle.yearly,
+        ),
+        subscription(
+          id: 'work',
+          price: 500,
+          category: SubscriptionCategory.work,
+        ),
+        subscription(id: 'cancelled', status: SubscriptionStatus.cancelled),
+      ],
+    );
+    expenses.emit(items: [expense(amount: 300, date: DateTime(2025, 3, 5))]);
+
+    expect(viewModel.subscriptionTotal, 2500);
+    expect(viewModel.expenseTotal, 300);
+    expect(viewModel.total, 2800);
+    expect(viewModel.subscriptionAmounts, {
+      SubscriptionCategory.entertainment: 13000,
+      SubscriptionCategory.work: 500,
+    });
+  });
+
+  test('支出のカテゴリ別は、今月の分だけを足す', () {
+    expenses.emit(
+      items: [
+        expense(id: '1', amount: 100, date: DateTime(2025, 3, 5)),
+        expense(id: '2', amount: 200, date: DateTime(2025, 3, 6)),
+        expense(id: '3', amount: 999, date: DateTime(2025, 2, 5)),
+      ],
+    );
+
+    expect(viewModel.expenseAmounts, {ExpenseCategory.food: 300});
+  });
+
+  test('推移は年をまたいで 6 か月分を、支出のあった月だけ古い順に出す', () {
+    expenses.emit(
+      items: [
+        expense(id: '1', amount: 300, date: DateTime(2025, 3, 5)),
+        expense(id: '2', amount: 100, date: DateTime(2024, 10, 5)),
+        expense(id: '3', amount: 999, date: DateTime(2024, 9, 5)),
+      ],
+    );
+
+    final trend = viewModel.monthlyTrend;
+
+    expect(trend.map((item) => item.month), [
+      DateTime(2024, 10),
+      DateTime(2025, 3),
+    ]);
+    expect(trend.map((item) => item.amount), [100, 300]);
+  });
+
+  test('サブスクの分析から始まり、支出に切り替えられる', () {
+    var notifications = 0;
+    viewModel.addListener(() => notifications++);
+    expect(viewModel.selectedTab, AnalyticsTab.subscription);
+
+    viewModel.selectTab(AnalyticsTab.expense);
+
+    expect(viewModel.selectedTab, AnalyticsTab.expense);
+    expect(notifications, 1);
+  });
+
+  test('どちらかが読み込み中なら、読み込み中とする', () {
+    expect(viewModel.isLoading, isFalse);
+
+    expenses.emit(isLoading: true);
+
+    expect(viewModel.isLoading, isTrue);
+  });
+}

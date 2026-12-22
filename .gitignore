@@ -147,3 +147,13 @@ AGENTS.md
 CLAUDE.md
 .serena/
 .claude/
+
+# fastlane・fvm の生成物
+**/fastlane/report.xml
+.fvm/
+
+# 署名と配信の鍵
+*.p8
+*.p12
+*.cer
+*.mobileprovision

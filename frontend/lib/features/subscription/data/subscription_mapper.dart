@@ -1,0 +1,43 @@
+import 'package:subslife/features/subscription/domain/subscription.dart';
+
+/// SQLite の列と Firestore の項目は同じ名前・同じ形で保存している。
+Map<String, Object?> subscriptionToMap(Subscription subscription) => {
+  'id': subscription.id,
+  'name': subscription.name,
+  'price': subscription.price,
+  'currency': subscription.currency,
+  'billingCycle': subscription.billingCycle.value,
+  'customCycleDays': subscription.customCycleDays,
+  'startDate': subscription.startDate.toIso8601String(),
+  'nextBillingDate': subscription.nextBillingDate.toIso8601String(),
+  'category': subscription.category.value,
+  'status': subscription.status.value,
+  'memo': subscription.memo,
+  'createdAt': subscription.createdAt.toIso8601String(),
+  'updatedAt': subscription.updatedAt.toIso8601String(),
+};
+
+Subscription subscriptionFromMap(Map<String, Object?> map) => Subscription(
+  id: map['id'] as String,
+  name: map['name'] as String,
+  price: (map['price'] as num).toDouble(),
+  currency: map['currency'] as String? ?? 'JPY',
+  billingCycle: BillingCycle.values.firstWhere(
+    (cycle) => cycle.value == map['billingCycle'],
+    orElse: () => BillingCycle.monthly,
+  ),
+  customCycleDays: map['customCycleDays'] as int?,
+  startDate: DateTime.parse(map['startDate'] as String),
+  nextBillingDate: DateTime.parse(map['nextBillingDate'] as String),
+  category: SubscriptionCategory.values.firstWhere(
+    (category) => category.value == map['category'],
+    orElse: () => SubscriptionCategory.other,
+  ),
+  status: SubscriptionStatus.values.firstWhere(
+    (status) => status.value == map['status'],
+    orElse: () => SubscriptionStatus.active,
+  ),
+  memo: map['memo'] as String?,
+  createdAt: DateTime.parse(map['createdAt'] as String),
+  updatedAt: DateTime.parse(map['updatedAt'] as String),
+);

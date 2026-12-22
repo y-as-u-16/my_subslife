@@ -47,6 +47,7 @@ dev_dependencies:
   
   flutter_launcher_icons: ^0.14.1
   sqflite_common_ffi: ^2.4.8
+  shared_preferences_platform_interface: ^2.4.1
 
 flutter:
 

@@ -11,6 +11,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../frontend" || exit 1
 LIB=lib
 SELF='package:subslife'
 MAX_LINES=800
+STORAGE="package:(sqflite|sqflite_[a-z_]+|shared_preferences|cloud_firestore|firebase_[a-z_]+)/"
 violations=0
 
 if [ ! -d "$LIB/features" ]; then
@@ -61,7 +62,7 @@ done < <(directives '*/features/*/domain/*' |
 while read -r hit; do
   report "presentation は domain の抽象クラスだけを見ます（ルール 2）" <<<"$hit"
 done < <(directives '*/features/*/presentation/*' |
-  grep -E "/data/|$SELF/core/(database|firebase)/|package:(sqflite|sqflite_[a-z_]+|shared_preferences|cloud_firestore|firebase_[a-z_]+)/")
+  grep -E "/data/|$SELF/core/(database|firebase)/|$STORAGE")
 
 # ルール 3: ViewModel は画面の部品を知らない。使ってよいものだけを並べる。
 while read -r hit; do
@@ -96,13 +97,18 @@ for feature_dir in "$LIB"/features/*/; do
     grep -vE "$SELF/features/($allowed)/data/")
 done
 
-# ルール 6: core は機能を知らず、機能は app を知らない。
+# ルール 6: core は機能を知らず、機能は app を知らない。保存先に触れる core は 2 つだけ。
 while read -r hit; do
   report "core は features と app を参照できません（ルール 6）" <<<"$hit"
 done < <(directives "$LIB/core/*" | grep -E "$SELF/(features|app)/|$SELF/main\.dart")
 while read -r hit; do
   report "features は app を参照できません（ルール 6）" <<<"$hit"
 done < <(directives "$LIB/features/*" | grep -E "$SELF/app/|$SELF/main\.dart")
+while read -r hit; do
+  report "core で保存先に触れるのは database と firebase だけです（ルール 6）" <<<"$hit"
+done < <(directives "$LIB/core/*" |
+  grep -vE "^$LIB/core/(database|firebase)/" |
+  grep -E "$SELF/core/(database|firebase)/|$STORAGE")
 
 # ルール 7: 共有するものは app で組み立てて渡す。
 while read -r hit; do
@@ -121,7 +127,12 @@ while read -r hit; do
   report "import は package:subslife/ から書いてください（ルール 9）" <<<"$hit"
 done < <(directives "$LIB/*" | grep -vE "['\"](dart|package):")
 
-# ルール 10: 種類別のフォルダを作らず、1 ファイルは 800 行まで。
+# ルール 10: 決まった置き場所だけを使い、1 ファイルは 800 行まで。
+# 決まった場所の外に置くと、層ごとの検査（ルール 1〜5）をすり抜ける。
+while read -r file; do
+  fail "frontend/$file" "app・core・features/<機能>/{domain,data,presentation} のどこかに置いてください（ルール 10）"
+done < <(dart_files "$LIB/*" |
+  grep -vE "^$LIB/(main\.dart$|app/|core/[a-z_]+/|features/[a-z_]+/(domain|data|presentation)/)")
 while read -r folder; do
   fail "frontend/$folder" "機能別のフォルダに置いてください（ルール 10）"
 done < <(find "$LIB" -type d | grep -E "/(screens|providers|services|models|constants)$|^$LIB/widgets$")

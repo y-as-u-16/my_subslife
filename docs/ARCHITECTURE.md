@@ -63,11 +63,11 @@ frontend/lib/
 | 3 | ViewModel が使えるのは `core/presentation`・`core/repository`・`core/time`・`domain` だけ | 画面を起動せずにテストできる |
 | 4 | 画面と部品は Repository を参照しない。使うのは ViewModel | 保存の経路が画面ごとに増えない |
 | 5 | `data` は `presentation` と画面用の Flutter ライブラリを参照しない。ほかの機能の `data` も使わない | 機能どうしが実装で絡まない |
-| 6 | `core` は `features` と `app` を参照しない。`features` は `app` を参照しない | 共通の部品が特定の機能に引きずられない |
+| 6 | `core` は `features` と `app` を参照しない。`features` は `app` を参照しない。保存用のパッケージや保存先に触れる `core` は `database` と `firebase` だけ | 共通の部品が特定の機能に引きずられない。画面が共通部品を経由して保存先に触れない |
 | 7 | シングルトンを作らず、`app/app_dependencies.dart` で組み立てて渡す。Firebase の `instance` は `main.dart` だけで使う | テストで差し替えられる |
 | 8 | 現在時刻は `Clock` で受け取る。`DateTime.now` を書くのは `app/app_dependencies.dart` だけ | 月末や年末の計算を、日付を固定してテストできる |
 | 9 | import は `package:subslife/` から書く | 相対パスだと検査をすり抜ける |
-| 10 | `screens/` や `models/` のような種類別のフォルダを作らない（各機能の `presentation/widgets/` は可）。1 ファイルは 800 行まで | 1 つの機能の変更が 1 か所にまとまる |
+| 10 | コードは `app`・`core` のフォルダ・各機能の 3 層のどこかに置く。`screens/` や `models/` のような種類別のフォルダを作らない（各機能の `presentation/widgets/` は可）。1 ファイルは 800 行まで | 1 つの機能の変更が 1 か所にまとまる。決まった場所の外だと、ルール 1〜5 の検査をすり抜ける |
 
 ### 例外
 

@@ -37,20 +37,28 @@ hits=$(search "(team_id|TEAM_ID|DEVELOPMENT_TEAM)[^A-Za-z0-9_]{1,6}[A-Z0-9]{10}(
   -- '*file' '*.rb' '*.yml' '*.yaml' '*.sh' '*.md' '*.plist')
 report 'Team ID らしき値が直接書かれています。環境変数から読んでください' "$hits"
 
+hits=$(search '<string>[A-Z0-9]{10}</string>' -- '*.plist')
+report 'Team ID らしき値が plist に書かれています' "$hits"
+
 hits=$(search 'BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}')
 report '鍵やトークンらしき値が含まれています' "$hits"
 
+# grep も「一致なし」だけを許し、検査自体の失敗では止める。
+filter() {
+  grep -E "$@" || [ $? -eq 1 ]
+}
+
 # 画像名の「@2x.png」と SSH の「git@github.com」はメールアドレスと同じ形になる。
 hits=$(search '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
-hits=$(grep -vE '\.(png|jpe?g|svg|webp)$|:git@github\.com$|@users\.noreply\.github\.com$|@([a-z0-9-]+\.)*example\.(com|org|net)$' <<< "$hits" || true)
+hits=$(filter -v '\.(png|jpe?g|svg|webp)$|:git@github\.com$|@users\.noreply\.github\.com$|@([a-z0-9-]+\.)*example\.(com|org|net)$' <<< "$hits")
 report 'メールアドレスらしき値が含まれています' "$hits"
 
 hits=$(search '^// +Created by ' -- '*.swift')
 report 'Xcode が入れる作成者名のヘッダーが残っています。冒頭の // ブロックごと削除してください' "$hits"
 
-all_files=$(git ls-files --cached --others --exclude-standard)
-forbidden_files=$(grep -E '(^|/)(\.env(\.[^/]*)?|firebase_options\.dart|GoogleService-Info\.plist|google-services\.json|[^/]+\.(p8|p12|cer|mobileprovision|jks|keystore)|key\.properties)$' <<< "$all_files" \
-  | grep -vE '\.example$' || true)
+all_files=$(git -c core.quotepath=off ls-files --cached --others --exclude-standard)
+forbidden_files=$(filter '(^|/)(\.env(\.[^/]*)?|firebase_options\.dart|GoogleService-Info\.plist|google-services\.json|[^/]+\.(p8|p12|cer|mobileprovision|jks|keystore)|key\.properties)$' <<< "$all_files" \
+  | filter -v '\.example$')
 report '公開してはいけないファイルが git に入っています' "$(printf '%s' "$forbidden_files" | sed 's/$/:1:/')"
 
 if [ "$violations" -gt 0 ]; then

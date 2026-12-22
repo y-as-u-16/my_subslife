@@ -1,0 +1,50 @@
+name: CI
+
+# 「Flutter Test」は main の必須チェック。paths-ignore を付けると、飛ばされた PR で
+# チェックが「待ち」のまま残りマージできなくなるため付けない。
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Flutter Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version-file: frontend/.fvmrc
+          cache: true
+
+      # 広告 ID は Google が公開しているテスト用の値。
+      - name: git に入れていない設定ファイルをダミーで用意
+        run: |
+          echo 'ADMOB_BANNER_AD_UNIT_ID=ca-app-pub-3940256099942544/2934735716' > .env
+          cp lib/firebase_options.dart.example lib/firebase_options.dart
+
+      - name: 依存関係を取得
+        run: flutter pub get --enforce-lockfile
+
+      - name: 静的解析
+        run: flutter analyze
+
+      - name: テスト
+        run: flutter test

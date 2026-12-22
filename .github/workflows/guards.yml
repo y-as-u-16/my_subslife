@@ -1,0 +1,32 @@
+name: Guards
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guards-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Architecture & Secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 機密情報の混入を検査
+        run: ./scripts/check-no-secrets.sh
+
+      # 片方が落ちても、もう片方の違反まで一度に見えるようにする。
+      - name: 依存方向を検査
+        if: ${{ !cancelled() }}
+        run: ./scripts/check-architecture.sh

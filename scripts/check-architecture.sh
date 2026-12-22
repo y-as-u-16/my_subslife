@@ -67,11 +67,10 @@ done < <(directives '*/features/*/presentation/*' |
 while read -r hit; do
   report "ViewModel が使えるのは core/presentation・core/repository・core/time・domain だけです（ルール 3）" <<<"$hit"
 done < <(directives '*_view_model.dart' |
-  grep -v "^$LIB/core/" |
   grep -vE "'dart:(async|collection|convert|core|math)'" |
   grep -vE "'$SELF/core/(presentation|repository|time)/" |
   grep -vE "'$SELF/features/[a-z_]+/domain/" |
-  grep -vE "'$SELF/features/calendar/presentation/calendar_event\.dart'")
+  grep -vE "calendar_view_model\.dart:.*/calendar_event\.dart'")
 
 # ルール 4: 画面は Repository を直接呼ばず、ViewModel に渡すだけにする。
 while read -r hit; do
@@ -87,13 +86,14 @@ done < <(directives '*/features/*/data/*' | grep -E "/presentation/|package:flut
 
 for feature_dir in "$LIB"/features/*/; do
   feature=$(basename "$feature_dir")
-  # 設定のクラウド同期は、端末の全データをまとめて送るのが役目なので例外。
-  [ "$feature" = settings ] && continue
+  allowed=$feature
+  # クラウド同期は、端末にあるサブスクと支出をまとめて送るのが役目なので例外。
+  [ "$feature" = settings ] && allowed="settings|subscription|expense"
   while read -r hit; do
     report "ほかの機能の data は使えません。domain を通してください（ルール 5）" <<<"$hit"
   done < <(directives "*/features/$feature/*" |
     grep -E "$SELF/features/[a-z_]+/data/" |
-    grep -v "$SELF/features/$feature/data/")
+    grep -vE "$SELF/features/($allowed)/data/")
 done
 
 # ルール 6: core は機能を知らず、機能は app を知らない。
@@ -107,7 +107,7 @@ done < <(directives "$LIB/features/*" | grep -E "$SELF/app/|$SELF/main\.dart")
 # ルール 7: 共有するものは app で組み立てて渡す。
 while read -r hit; do
   report "シングルトンにせず、app/app_dependencies.dart で組み立てて渡してください（ルール 7）" <<<"$hit"
-done < <(code "$LIB/*" 'static (late )?final .*_?instance\b|Firebase[A-Za-z]*\.instance' |
+done < <(code "$LIB/*" 'static .*(_?instance\b|\b[A-Z][A-Za-z]*\._\()|static (late )?[A-Z][A-Za-z<>]*\? |Firebase[A-Za-z]*\.instance' |
   grep -v "^$LIB/main\.dart:")
 
 # ルール 8: 現在時刻は Clock で受け取る。
@@ -122,9 +122,9 @@ while read -r hit; do
 done < <(directives "$LIB/*" | grep -vE "['\"](dart|package):")
 
 # ルール 10: 種類別のフォルダを作らず、1 ファイルは 800 行まで。
-for folder in screens providers services models widgets constants; do
-  [ -e "$LIB/$folder" ] && fail "frontend/$LIB/$folder" "機能別のフォルダに置いてください（ルール 10）"
-done
+while read -r folder; do
+  fail "frontend/$folder" "機能別のフォルダに置いてください（ルール 10）"
+done < <(find "$LIB" -type d | grep -E "/(screens|providers|services|models|constants)$|^$LIB/widgets$")
 while read -r file; do
   lines=$(wc -l <"$file" | tr -d ' ')
   [ "$lines" -gt "$MAX_LINES" ] && fail "frontend/$file" "$lines 行あります。$MAX_LINES 行までに分けてください（ルール 10）"

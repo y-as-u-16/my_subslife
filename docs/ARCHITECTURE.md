@@ -16,7 +16,7 @@ frontend/lib/
 │   ├── firebase/      Firebase の設定値
 │   ├── format/        金額の表示
 │   ├── presentation/  ViewModel の土台
-│   ├── repository/    Repository が持つ状態の形
+│   ├── repository/    Repository が持つ状態の形と、それを配る仕組み
 │   ├── theme/         色とテーマ
 │   ├── time/          現在時刻の受け取り方
 │   └── widgets/       共通の部品
@@ -62,12 +62,12 @@ frontend/lib/
 | 2 | `presentation` は `data`、`core/database`、`core/firebase`、保存用のパッケージを参照しない | 画面がデータベースの形に縛られない |
 | 3 | ViewModel が使えるのは `core/presentation`・`core/repository`・`core/time`・`domain` だけ | 画面を起動せずにテストできる |
 | 4 | 画面と部品は Repository を参照しない。使うのは ViewModel | 保存の経路が画面ごとに増えない |
-| 5 | `data` は `presentation` を参照しない。ほかの機能の `data` も使わない | 機能どうしが実装で絡まない |
+| 5 | `data` は `presentation` と画面用の Flutter ライブラリを参照しない。ほかの機能の `data` も使わない | 機能どうしが実装で絡まない |
 | 6 | `core` は `features` と `app` を参照しない。`features` は `app` を参照しない | 共通の部品が特定の機能に引きずられない |
 | 7 | シングルトンを作らず、`app/app_dependencies.dart` で組み立てて渡す。Firebase の `instance` は `main.dart` だけで使う | テストで差し替えられる |
 | 8 | 現在時刻は `Clock` で受け取る。`DateTime.now` を書くのは `app/app_dependencies.dart` だけ | 月末や年末の計算を、日付を固定してテストできる |
 | 9 | import は `package:subslife/` から書く | 相対パスだと検査をすり抜ける |
-| 10 | `screens/` や `models/` のような種類別のフォルダを作らない。1 ファイルは 800 行まで | 1 つの機能の変更が 1 か所にまとまる |
+| 10 | `screens/` や `models/` のような種類別のフォルダを作らない（各機能の `presentation/widgets/` は可）。1 ファイルは 800 行まで | 1 つの機能の変更が 1 か所にまとまる |
 
 ### 例外
 

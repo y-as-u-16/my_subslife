@@ -52,19 +52,19 @@ SubsLifeは、サブスクリプションサービスの管理と日々の支出
 my_subslife/
 ├── frontend/           # Flutterアプリケーション
 │   ├── lib/
-│   │   ├── constants/  # アプリ定数・テーマ
-│   │   ├── models/     # データモデル
-│   │   ├── providers/  # 状態管理
-│   │   ├── screens/    # 画面
-│   │   ├── services/   # サービス層
-│   │   ├── widgets/    # 再利用可能なウィジェット
+│   │   ├── app/        # 起動・依存の組み立て・タブ
+│   │   ├── core/       # 機能をまたぐ共通部品
+│   │   ├── features/   # 機能ごとの画面・計算・保存
 │   │   └── main.dart   # エントリーポイント
+│   ├── test/           # テスト（lib と同じ構成）
 │   ├── android/        # Android固有設定
 │   ├── ios/           # iOS固有設定
 │   └── web/           # Web固有設定
-├── backend/           # バックエンド（将来的な拡張用）
-└── document/          # ドキュメント
+├── docs/               # ドキュメント
+└── scripts/            # 構成の検査
 ```
+
+層の分け方と依存のルールは [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) にあります。`./scripts/check-architecture.sh` で検査できます。
 
 ## セットアップ
 

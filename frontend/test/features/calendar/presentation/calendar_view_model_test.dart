@@ -132,4 +132,14 @@ void main() {
     expenses.emit(isLoading: true);
     expect(viewModel.isLoading, isTrue);
   });
+
+  test('どちらのデータが変わっても画面へ伝える', () {
+    var notifications = 0;
+    create().addListener(() => notifications++);
+
+    subscriptions.emit();
+    expect(notifications, 1);
+    expenses.emit();
+    expect(notifications, 2);
+  });
 }

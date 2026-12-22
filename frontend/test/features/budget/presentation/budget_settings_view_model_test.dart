@@ -90,4 +90,11 @@ void main() {
     await viewModel.saveWarningThreshold(0.9);
     expect(repository.settings.warningThreshold, 0.9);
   });
+
+  test('保存した設定が変わったら画面へ伝える', () async {
+    await repository.setNotificationEnabled(isEnabled: true);
+
+    expect(notifications, 1);
+    expect(viewModel.isNotificationEnabled, isTrue);
+  });
 }

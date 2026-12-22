@@ -97,4 +97,14 @@ void main() {
 
     expect(viewModel.isLoading, isTrue);
   });
+
+  test('どちらのデータが変わっても画面へ伝える', () {
+    var notifications = 0;
+    viewModel.addListener(() => notifications++);
+
+    subscriptions.emit();
+    expect(notifications, 1);
+    expenses.emit();
+    expect(notifications, 2);
+  });
 }

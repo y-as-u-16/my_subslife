@@ -57,6 +57,11 @@ class TestApp {
   // 止まった時計だと、フォームを開いた時刻と保存した時刻が同じになってしまう。
   DateTime _tick() => now.add(Duration(milliseconds: _clockReads++));
 
+  Future<List<Map<String, Object?>>> rows(
+    WidgetTester tester,
+    String table,
+  ) async => (await tester.runAsync(() => database.rows(table)))!;
+
   Future<void> dispose() async {
     await _appDatabase.close();
     database.dispose();

@@ -1,7 +1,7 @@
 name: subslife
 description: "完全無料のサブスク管理と手入力家計簿アプリ"
 
-version: 1.0.7+7
+version: 1.0.8+8
 
 environment:
   sdk: ^3.8.0
@@ -49,6 +49,9 @@ dev_dependencies:
   sqflite_common_ffi: ^2.4.8
 
 flutter:
+  # google_mobile_ads が Swift Package Manager に未対応で、有効のままだと pod install が失敗する。
+  config:
+    enable-swift-package-manager: false
 
   uses-material-design: true
 

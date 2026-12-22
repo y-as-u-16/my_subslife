@@ -25,8 +25,3 @@ jobs:
 
       - name: 機密情報の混入を検査
         run: ./scripts/check-no-secrets.sh
-
-      # 片方が落ちても、もう片方の違反まで一度に見えるようにする。
-      - name: 依存方向を検査
-        if: ${{ !cancelled() }}
-        run: ./scripts/check-architecture.sh

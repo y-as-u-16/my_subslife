@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'dart:ui';
+
+import 'package:flutter/material.dart';
 
 /// ガラスモーフィズム効果を提供するコンテナウィジェット
 /// 2025年のモダンUIトレンドに対応

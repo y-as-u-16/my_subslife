@@ -4,9 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:subslife/main.dart';
-import 'package:subslife/core/database/database_service.dart';
+import 'package:subslife/app/app.dart';
+import 'package:subslife/app/app_dependencies.dart';
+import 'package:subslife/core/database/app_database.dart';
 
+import 'fake_cloud.dart';
 import 'legacy_database.dart';
 
 /// 本物の SQLite につないだアプリ全体を起動する。
@@ -14,6 +16,7 @@ class TestApp {
   TestApp(this.database);
 
   final LegacyDatabase database;
+  final _appDatabase = AppDatabase();
 
   static Future<TestApp> prepare({
     Map<String, Object> preferences = const {},
@@ -34,12 +37,21 @@ class TestApp {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const SubsLifeApp());
+    // テスト用の時間の中で開いた接続は、テストが終わると閉じられなくなる。
+    await tester.runAsync(() => _appDatabase.connection);
+    await tester.pumpWidget(
+      SubsLifeApp(
+        dependencies: AppDependencies(
+          database: _appDatabase,
+          cloud: FakeCloud(),
+        ),
+      ),
+    );
     await settle(tester);
   }
 
   Future<void> dispose() async {
-    await DatabaseService().close();
+    await _appDatabase.close();
     database.dispose();
   }
 

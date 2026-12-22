@@ -2,42 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:subslife/core/database/app_database.dart';
 import 'package:subslife/features/expense/data/expense_sqlite_service.dart';
-import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/settings/data/cloud_sync_repository_impl.dart';
-import 'package:subslife/features/settings/data/cloud_sync_service.dart';
 import 'package:subslife/features/subscription/data/subscription_sqlite_service.dart';
-import 'package:subslife/features/subscription/domain/subscription.dart';
 
+import '../../../support/fake_cloud.dart';
 import '../../../support/legacy_database.dart';
-
-class _FakeCloud implements CloudSyncService {
-  bool canSignIn = true;
-  bool canUpload = true;
-  final uploads = <(List<Subscription>, List<ExpenseEntry>)>[];
-
-  @override
-  bool isSignedIn = false;
-
-  @override
-  Future<void> signIn() async {
-    if (!canSignIn) throw Exception('圏外');
-    isSignedIn = true;
-  }
-
-  @override
-  Future<void> upload({
-    required List<Subscription> subscriptions,
-    required List<ExpenseEntry> expenses,
-  }) async {
-    if (!canUpload) throw Exception('送れない');
-    uploads.add((subscriptions, expenses));
-  }
-}
 
 void main() {
   late LegacyDatabase legacy;
   late AppDatabase database;
-  late _FakeCloud cloud;
+  late FakeCloud cloud;
   late CloudSyncRepositoryImpl repository;
 
   setUp(() async {
@@ -48,7 +22,7 @@ void main() {
       expenses: [expenseRow()],
     );
     database = AppDatabase();
-    cloud = _FakeCloud();
+    cloud = FakeCloud();
     repository = CloudSyncRepositoryImpl(
       cloud: cloud,
       subscriptions: SubscriptionSqliteService(database),

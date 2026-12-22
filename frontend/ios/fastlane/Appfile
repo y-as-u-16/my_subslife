@@ -1,0 +1,2 @@
+app_identifier("com.subslife.app")
+team_id(ENV.fetch("DEVELOPMENT_TEAM"))

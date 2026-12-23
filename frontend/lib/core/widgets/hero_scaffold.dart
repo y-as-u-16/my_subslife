@@ -21,6 +21,10 @@ class HeroScaffold extends StatelessWidget {
 
   static const _toolbarHeight = 60.0;
   static const _actionGap = 10.0;
+  static const _cornerRadius = 32.0;
+  static const _corners = BorderRadius.vertical(
+    bottom: Radius.circular(_cornerRadius),
+  );
 
   final String title;
 
@@ -53,6 +57,7 @@ class HeroScaffold extends StatelessWidget {
           SliverAppBar(
             pinned: true,
             stretch: true,
+            shape: const RoundedRectangleBorder(borderRadius: _corners),
             toolbarHeight: _toolbarHeight,
             automaticallyImplyLeading: false,
             leading: canPop ? const BackButton() : null,
@@ -105,21 +110,28 @@ class HeroScaffold extends StatelessWidget {
 class _HeroPanel extends StatelessWidget {
   const _HeroPanel({required this.gutter, required this.child});
 
-  static const _radius = Radius.circular(32);
-
   final double gutter;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: context.colors.hero,
-      borderRadius: const BorderRadius.vertical(bottom: _radius),
-    ),
-    child: Padding(
-      padding: EdgeInsets.fromLTRB(gutter + 4, 4, gutter + 4, 24),
-      child: child,
-    ),
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      // 題名の帯の丸い角の下まで伸ばす。離れていると、スクロールの途中で角に段差が見える。
+      Positioned.fill(
+        top: -HeroScaffold._cornerRadius,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.colors.hero,
+            borderRadius: HeroScaffold._corners,
+          ),
+        ),
+      ),
+      Padding(
+        padding: EdgeInsets.fromLTRB(gutter + 4, 4, gutter + 4, 24),
+        child: child,
+      ),
+    ],
   );
 }
 

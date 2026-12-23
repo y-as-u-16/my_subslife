@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:subslife/core/widgets/form/category_chip.dart';
+import 'package:subslife/core/format/amount_format.dart';
+import 'package:subslife/core/widgets/choice_pills.dart';
 import 'package:subslife/core/widgets/form/form_date_field.dart';
 import 'package:subslife/core/widgets/form/form_scaffold.dart';
 import 'package:subslife/core/widgets/form/form_section.dart';
 import 'package:subslife/core/widgets/form/form_submit_button.dart';
 import 'package:subslife/core/widgets/form/form_text_field.dart';
-import 'package:subslife/core/widgets/form/picker_theme.dart';
 import 'package:subslife/core/widgets/result_snack_bar.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/presentation/expense_form_view_model.dart';
@@ -41,11 +41,9 @@ class _ExpenseFormView extends StatefulWidget {
 }
 
 class _ExpenseFormViewState extends State<_ExpenseFormView> {
-  static const _gap = SizedBox(height: 24);
-
   final _formKey = GlobalKey<FormState>();
   late final _amount = TextEditingController(
-    text: widget.original?.amount.toString(),
+    text: formatAmountInput(widget.original?.amount),
   );
   late final _description = TextEditingController(
     text: widget.original?.description,
@@ -65,14 +63,12 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
       firstDate: DateTime(2020),
       lastDate: viewModel.lastSelectableDate,
       locale: const Locale('ja', 'JP'),
-      builder: PickerTheme.wrap,
     );
     if (date == null || !mounted) return;
 
     final time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(viewModel.date),
-      builder: PickerTheme.wrap,
     );
     viewModel.selectDate(date, hour: time?.hour, minute: time?.minute);
   }
@@ -82,11 +78,10 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
     await viewModel.save(amount: _amount.text, description: _description.text);
     if (!mounted) return;
     Navigator.of(context).pop();
-    ScaffoldMessenger.of(context).showSnackBar(
-      resultSnackBar(
-        viewModel.isEditing ? '支出を更新しました' : '支出を追加しました',
-        isSuccess: true,
-      ),
+    showResult(
+      context,
+      viewModel.isEditing ? '支出を更新しました' : '支出を追加しました',
+      isSuccess: true,
     );
   }
 
@@ -99,11 +94,8 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
       title: viewModel.isEditing ? '支出編集' : '支出追加',
       children: [
         FormSection(title: '金額', child: _buildAmountField(viewModel)),
-        _gap,
         FormSection(title: '説明', child: _buildDescriptionField(viewModel)),
-        _gap,
         FormSection(title: 'カテゴリ', child: _buildCategoryField(viewModel)),
-        _gap,
         FormSection(
           title: '日時',
           child: FormDateField(
@@ -112,13 +104,12 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
             onTap: () => _selectDate(viewModel),
           ),
         ),
-        const SizedBox(height: 40),
+        const SizedBox(height: 8),
         FormSubmitButton(
           isEditing: viewModel.isEditing,
           isSaving: viewModel.isSaving,
           onPressed: () => _save(viewModel),
         ),
-        const SizedBox(height: 20),
       ],
     );
   }
@@ -146,18 +137,11 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
         textInputAction: TextInputAction.next,
       );
 
-  Widget _buildCategoryField(ExpenseFormViewModel viewModel) => Wrap(
-    spacing: 10,
-    runSpacing: 10,
-    children: [
-      for (final category in ExpenseCategory.values)
-        CategoryChip(
-          label: category.displayName,
-          icon: category.formIcon,
-          color: category.formColor,
-          isSelected: category == viewModel.category,
-          onTap: () => viewModel.selectCategory(category),
-        ),
-    ],
+  Widget _buildCategoryField(ExpenseFormViewModel viewModel) => ChoicePills(
+    values: ExpenseCategory.values,
+    selected: viewModel.category,
+    labelOf: (category) => category.displayName,
+    iconOf: (category) => category.icon,
+    onSelected: viewModel.selectCategory,
   );
 }

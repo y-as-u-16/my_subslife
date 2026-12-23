@@ -19,4 +19,6 @@ class RepositorySnapshot<T> {
   final List<T> items;
   final bool isLoading;
   final RepositoryFailure? failure;
+
+  bool get isLoadFailed => failure?.operation == RepositoryOperation.load;
 }

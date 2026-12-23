@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/time/clock.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
@@ -38,6 +40,9 @@ class AnalyticsViewModel extends ViewModel {
   bool get isLoading =>
       _subscriptions.snapshot.isLoading || _expenses.snapshot.isLoading;
 
+  bool get isLoadFailed =>
+      _subscriptions.snapshot.isLoadFailed || _expenses.snapshot.isLoadFailed;
+
   AnalyticsTab get selectedTab => _selectedTab;
 
   double get subscriptionTotal => _active.totalMonthlyPrice;
@@ -71,6 +76,11 @@ class AnalyticsViewModel extends ViewModel {
   void selectTab(AnalyticsTab tab) {
     _selectedTab = tab;
     notifyListeners();
+  }
+
+  void retry() {
+    unawaited(_subscriptions.load());
+    unawaited(_expenses.load());
   }
 
   MonthlyAmount _amountOf(DateTime month) => MonthlyAmount(

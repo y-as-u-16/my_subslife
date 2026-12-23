@@ -25,7 +25,8 @@ class SubsLifeApp extends StatelessWidget {
     ],
     child: MaterialApp(
       title: 'SubsLife',
-      theme: AppTheme.lightTheme,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       locale: const Locale('ja', 'JP'),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,

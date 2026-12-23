@@ -68,12 +68,11 @@ class HomeViewModel extends ViewModel {
       _expenses.snapshot.isLoading ||
       _budget.isLoading;
 
-  String get greeting {
-    final hour = _clock().hour;
-    if (hour < 12) return 'Good Morning';
-    if (hour < 18) return 'Good Afternoon';
-    return 'Good Evening';
-  }
+  /// 読めなかったまま 0 円と出すと誤解を招くので、画面に知らせる。
+  bool get isLoadFailed =>
+      _subscriptions.snapshot.isLoadFailed || _expenses.snapshot.isLoadFailed;
+
+  DateTime get month => _month;
 
   int get activeSubscriptionCount => _active.length;
 
@@ -81,13 +80,14 @@ class HomeViewModel extends ViewModel {
 
   double get subscriptionTotal => _active.totalMonthlyPrice;
 
-  double get yearlySubscriptionTotal => subscriptionTotal * 12;
-
   double get expenseTotal => _monthly.totalAmount;
 
   double get total => subscriptionTotal + expenseTotal;
 
   double get monthlyBudget => _budgetSettings.monthlyBudget;
+
+  /// 予算の残り。超えた分は負になる。
+  double get remainingBudget => monthlyBudget - total;
 
   double get budgetProgress => _budgetSettings.progressOf(total);
 

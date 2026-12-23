@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:subslife/core/theme/app_colors.dart';
-import 'package:subslife/core/widgets/neumorphic_container.dart';
 
+/// 入力欄と同じ見た目で、押すと日付の選択を開く。
 class FormDateField extends StatelessWidget {
   const FormDateField({
     required this.icon,
@@ -15,32 +14,18 @@ class FormDateField extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: GestureDetector(
       onTap: onTap,
-      child: NeumorphicContainer(
-        type: NeumorphicType.concave,
-        borderRadius: 16,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        child: Row(
-          children: [
-            Icon(icon, color: AppColors.textSecondary, size: 22),
-            const SizedBox(width: 12),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 16,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const Spacer(),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textTertiary,
-            ),
-          ],
+      behavior: HitTestBehavior.opaque,
+      child: InputDecorator(
+        decoration: InputDecoration(
+          prefixIcon: Icon(icon),
+          suffixIcon: const Icon(Icons.chevron_right_rounded),
         ),
+        child: Text(label, style: Theme.of(context).textTheme.bodyLarge),
       ),
-    );
-  }
+    ),
+  );
 }

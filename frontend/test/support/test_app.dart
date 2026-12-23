@@ -83,7 +83,7 @@ class TestApp {
       '$flutterRoot/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf',
     );
     final bytes = ByteData.sublistView(font.readAsBytesSync());
-    await (FontLoader('Hiragino Sans')..addFont(Future.value(bytes))).load();
+    await (FontLoader('Roboto')..addFont(Future.value(bytes))).load();
   }
 }
 

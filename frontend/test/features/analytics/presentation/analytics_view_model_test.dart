@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/repository/repository_snapshot.dart';
 import 'package:subslife/features/analytics/presentation/analytics_view_model.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
@@ -106,5 +107,18 @@ void main() {
     expect(notifications, 1);
     expenses.emit();
     expect(notifications, 2);
+  });
+
+  test('読み込みに失敗すると知らせ、やり直すと両方を読み直す', () {
+    expect(viewModel.isLoadFailed, isFalse);
+
+    subscriptions.emit(
+      failure: const RepositoryFailure(RepositoryOperation.load, '読めない'),
+    );
+    expect(viewModel.isLoadFailed, isTrue);
+
+    viewModel.retry();
+    expect(subscriptions.loadCount, 1);
+    expect(expenses.loadCount, 1);
   });
 }

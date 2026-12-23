@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/repository/repository_snapshot.dart';
 import 'package:subslife/features/budget/domain/budget_settings.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/home/presentation/home_view_model.dart';
@@ -47,17 +48,18 @@ void main() {
     expect(viewModel.isLoading, isTrue);
   });
 
-  test('挨拶は 12 時と 18 時で変わる', () {
-    String greetingAt(int hour) {
-      now = DateTime(2025, 1, 20, hour);
-      return viewModel.greeting;
-    }
+  test('支出かサブスクが読めないときだけ、読み込みの失敗とする', () {
+    expect(viewModel.isLoadFailed, isFalse);
 
-    expect(greetingAt(0), 'Good Morning');
-    expect(greetingAt(11), 'Good Morning');
-    expect(greetingAt(12), 'Good Afternoon');
-    expect(greetingAt(17), 'Good Afternoon');
-    expect(greetingAt(18), 'Good Evening');
+    expenses.emit(
+      failure: const RepositoryFailure(RepositoryOperation.add, '書けない'),
+    );
+    expect(viewModel.isLoadFailed, isFalse);
+
+    subscriptions.emit(
+      failure: const RepositoryFailure(RepositoryOperation.load, '読めない'),
+    );
+    expect(viewModel.isLoadFailed, isTrue);
   });
 
   test('契約中の月額換算と今月の支出を合計する', () {
@@ -82,7 +84,6 @@ void main() {
     expect(viewModel.activeSubscriptionCount, 2);
     expect(viewModel.expenseCount, 1);
     expect(viewModel.subscriptionTotal, 2000);
-    expect(viewModel.yearlySubscriptionTotal, 24000);
     expect(viewModel.expenseTotal, 500);
     expect(viewModel.total, 2500);
   });
@@ -101,6 +102,7 @@ void main() {
     expect(statusOf(1001), BudgetStatus.exceeded);
     expect(viewModel.budgetProgress, 1);
     expect(viewModel.monthlyBudget, 1000);
+    expect(viewModel.remainingBudget, -1);
   });
 
   test('今週の予定は近い順に 4 件まで出し、件数は全部を数える', () {

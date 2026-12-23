@@ -1,21 +1,16 @@
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/repository/repository_snapshot.dart';
-import 'package:subslife/core/time/clock.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/domain/subscription_repository.dart';
 import 'package:subslife/features/subscription/domain/subscription_summary.dart';
 
 class SubscriptionListViewModel extends ViewModel {
-  SubscriptionListViewModel({
-    required SubscriptionRepository repository,
-    required Clock clock,
-  }) : _repository = repository,
-       _clock = clock {
+  SubscriptionListViewModel({required SubscriptionRepository repository})
+    : _repository = repository {
     listenTo(repository.changes);
   }
 
   final SubscriptionRepository _repository;
-  final Clock _clock;
 
   String _searchQuery = '';
   SubscriptionStatus _selectedStatus = SubscriptionStatus.active;
@@ -53,12 +48,7 @@ class SubscriptionListViewModel extends ViewModel {
         .toList();
   }
 
-  int get activeCount => _items.active.length;
-
-  int get cancelledCount =>
-      _items.withStatus(SubscriptionStatus.cancelled).length;
-
-  int get upcomingCount => _items.billedWithinWeek(_clock()).length;
+  int countOf(SubscriptionStatus status) => _items.withStatus(status).length;
 
   double get monthlyTotal => _items.active.totalMonthlyPrice;
 

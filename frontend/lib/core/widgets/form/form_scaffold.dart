@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:subslife/core/theme/app_colors.dart';
-import 'package:subslife/core/widgets/form/form_app_bar.dart';
+import 'package:subslife/core/theme/app_layout.dart';
 
 /// 追加・編集フォームの土台。入力欄の外を押すとキーボードを閉じる。
 class FormScaffold extends StatelessWidget {
@@ -14,20 +13,44 @@ class FormScaffold extends StatelessWidget {
 
   final GlobalKey<FormState> formKey;
   final String title;
+
+  /// 渡したときだけ、右上に削除ボタンを出す。
   final VoidCallback? onDelete;
+
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: () => FocusScope.of(context).unfocus(),
-    behavior: HitTestBehavior.opaque,
-    child: Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: FormAppBar(title: title, onDelete: onDelete),
-      body: Form(
-        key: formKey,
-        child: ListView(padding: const EdgeInsets.all(20), children: children),
+  Widget build(BuildContext context) {
+    final onDelete = this.onDelete;
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      behavior: HitTestBehavior.opaque,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(title),
+          titleSpacing: 0,
+          actions: [
+            if (onDelete != null)
+              IconButton(
+                onPressed: onDelete,
+                tooltip: '削除',
+                icon: const Icon(Icons.delete_outline_rounded),
+              ),
+          ],
+        ),
+        body: Form(
+          key: formKey,
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              context.gutter,
+              24,
+              context.gutter,
+              24 + MediaQuery.viewPaddingOf(context).bottom,
+            ),
+            children: children,
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

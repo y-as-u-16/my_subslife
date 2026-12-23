@@ -1,148 +1,173 @@
 import 'package:flutter/material.dart';
 import 'package:subslife/core/theme/app_colors.dart';
-import 'package:subslife/core/widgets/neumorphic_container.dart';
+import 'package:subslife/core/theme/app_theme.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
 import 'package:table_calendar/table_calendar.dart';
 
-class PaymentCalendar extends StatefulWidget {
+/// 1 か月分の日付。引き落としの日はコイン、支出のある日は点で示す。
+class PaymentCalendar extends StatelessWidget {
   const PaymentCalendar({
+    required this.firstDay,
+    required this.lastDay,
     required this.focusedDay,
     required this.selectedDay,
-    required this.eventLoader,
+    required this.eventsOn,
     required this.onDaySelected,
     required this.onPageChanged,
     super.key,
   });
 
+  static const _rowHeight = 50.0;
+  static const _weekdayHeight = 28.0;
+  static const _maxTextScale = 1.3;
+
+  final DateTime firstDay;
+  final DateTime lastDay;
   final DateTime focusedDay;
   final DateTime selectedDay;
-  final List<CalendarEvent> Function(DateTime day) eventLoader;
+  final List<CalendarEvent> Function(DateTime day) eventsOn;
   final OnDaySelected onDaySelected;
   final ValueChanged<DateTime> onPageChanged;
 
   @override
-  State<PaymentCalendar> createState() => _PaymentCalendarState();
+  Widget build(BuildContext context) {
+    final weekdayStyle =
+        Theme.of(context).textTheme.bodySmall ?? const TextStyle();
+    return Material(
+      color: context.colors.surface,
+      borderRadius: AppTheme.cardRadius,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 12, 10, 14),
+        // 7 列の幅は変えられないので、日付だけは文字の拡大に上限を置く。
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: _maxTextScale,
+          child: Column(
+            children: [
+              TableCalendar<CalendarEvent>(
+                firstDay: firstDay,
+                lastDay: lastDay,
+                focusedDay: focusedDay,
+                locale: 'ja_JP',
+                headerVisible: false,
+                availableGestures: AvailableGestures.horizontalSwipe,
+                startingDayOfWeek: StartingDayOfWeek.monday,
+                rowHeight: _rowHeight,
+                daysOfWeekHeight: _weekdayHeight,
+                pageAnimationEnabled: !MediaQuery.disableAnimationsOf(context),
+                daysOfWeekStyle: DaysOfWeekStyle(
+                  weekdayStyle: weekdayStyle,
+                  weekendStyle: weekdayStyle,
+                ),
+                calendarStyle: const CalendarStyle(outsideDaysVisible: false),
+                calendarBuilders: CalendarBuilders(
+                  prioritizedBuilder: (_, day, _) => _buildDay(day),
+                ),
+                onDaySelected: onDaySelected,
+                onPageChanged: onPageChanged,
+              ),
+              const SizedBox(height: 8),
+              const _Legend(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDay(DateTime day) {
+    final events = eventsOn(day);
+    return _Day(
+      day: day.day,
+      isSelected: isSameDay(day, selectedDay),
+      hasBilling: events.any((event) => event is SubscriptionEvent),
+      hasExpense: events.any((event) => event is ExpenseEvent),
+    );
+  }
 }
 
-class _PaymentCalendarState extends State<PaymentCalendar> {
-  CalendarFormat _format = CalendarFormat.month;
+class _Day extends StatelessWidget {
+  const _Day({
+    required this.day,
+    required this.isSelected,
+    required this.hasBilling,
+    required this.hasExpense,
+  });
+
+  static const _circle = 36.0;
+  static const _dot = 6.0;
+
+  final int day;
+  final bool isSelected;
+  final bool hasBilling;
+  final bool hasExpense;
 
   @override
-  Widget build(BuildContext context) => NeumorphicContainer(
-    padding: const EdgeInsets.all(16),
-    borderRadius: 24,
-    child: TableCalendar<CalendarEvent>(
-      firstDay: DateTime.utc(2020),
-      lastDay: DateTime.utc(2030, 12, 31),
-      focusedDay: widget.focusedDay,
-      calendarFormat: _format,
-      eventLoader: widget.eventLoader,
-      startingDayOfWeek: StartingDayOfWeek.monday,
-      locale: 'ja_JP',
-      calendarStyle: _calendarStyle,
-      headerStyle: _headerStyle,
-      daysOfWeekStyle: _daysOfWeekStyle,
-      onDaySelected: widget.onDaySelected,
-      onFormatChanged: (format) => setState(() => _format = format),
-      onPageChanged: widget.onPageChanged,
-      selectedDayPredicate: (day) => isSameDay(widget.selectedDay, day),
-    ),
-  );
-
-  static final _calendarStyle = CalendarStyle(
-    outsideDaysVisible: false,
-    weekendTextStyle: const TextStyle(
-      color: AppColors.error,
-      fontWeight: FontWeight.w500,
-    ),
-    defaultTextStyle: const TextStyle(
-      color: AppColors.textPrimary,
-      fontWeight: FontWeight.w500,
-    ),
-    markerDecoration: BoxDecoration(
-      color: AppColors.accent,
-      shape: BoxShape.circle,
-    ),
-    markersMaxCount: 3,
-    selectedDecoration: BoxDecoration(
-      gradient: AppColors.primaryGradient,
-      shape: BoxShape.circle,
-      boxShadow: [
-        BoxShadow(
-          color: AppColors.primary.withValues(alpha: 0.3),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: _circle,
+          height: _circle,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: hasBilling ? colors.coin : null,
+            border: isSelected
+                ? Border.all(color: colors.key, width: 2.5)
+                : null,
+          ),
+          child: Text(
+            '$day',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: hasBilling ? colors.onCoin : colors.text,
+              fontWeight: hasBilling || isSelected
+                  ? FontWeight.w700
+                  : FontWeight.w400,
+            ),
+          ),
+        ),
+        const SizedBox(height: 3),
+        SizedBox.square(
+          dimension: _dot,
+          child: hasExpense ? _Mark(colors.key) : null,
         ),
       ],
-    ),
-    todayDecoration: BoxDecoration(
-      color: AppColors.primaryContainer,
-      shape: BoxShape.circle,
-    ),
-    todayTextStyle: TextStyle(
-      color: AppColors.primary,
-      fontWeight: FontWeight.w700,
-    ),
-    selectedTextStyle: const TextStyle(
-      color: Colors.white,
-      fontWeight: FontWeight.w700,
-    ),
-  );
-  static final _headerStyle = HeaderStyle(
-    formatButtonVisible: true,
-    titleCentered: true,
-    formatButtonShowsNext: false,
-    formatButtonDecoration: BoxDecoration(
-      gradient: AppColors.primaryGradient,
-      borderRadius: BorderRadius.circular(14),
-      boxShadow: [
-        BoxShadow(
-          color: AppColors.primary.withValues(alpha: 0.3),
-          blurRadius: 6,
-          offset: const Offset(0, 2),
-        ),
-      ],
-    ),
-    formatButtonTextStyle: const TextStyle(
-      color: Colors.white,
-      fontWeight: FontWeight.w600,
-      fontSize: 13,
-    ),
-    titleTextStyle: const TextStyle(
-      color: AppColors.textPrimary,
-      fontSize: 18,
-      fontWeight: FontWeight.w700,
-    ),
-    leftChevronIcon: const _Chevron(Icons.chevron_left),
-    rightChevronIcon: const _Chevron(Icons.chevron_right),
-  );
-  static const _daysOfWeekStyle = DaysOfWeekStyle(
-    weekdayStyle: TextStyle(
-      color: AppColors.textSecondary,
-      fontWeight: FontWeight.w600,
-      fontSize: 12,
-    ),
-    weekendStyle: TextStyle(
-      color: AppColors.error,
-      fontWeight: FontWeight.w600,
-      fontSize: 12,
-    ),
-  );
+    );
+  }
 }
 
-class _Chevron extends StatelessWidget {
-  const _Chevron(this.icon);
-
-  final IconData icon;
+class _Legend extends StatelessWidget {
+  const _Legend();
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(8),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      shape: BoxShape.circle,
-      boxShadow: AppColors.neumorphicSoft,
-    ),
-    child: Icon(icon, color: AppColors.textSecondary, size: 20),
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final style = Theme.of(context).textTheme.bodySmall;
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 6,
+        children: [
+          SizedBox.square(dimension: 12, child: _Mark(colors.coin)),
+          Text('引き落とし', style: style),
+          const SizedBox(width: 10),
+          SizedBox.square(dimension: 6, child: _Mark(colors.key)),
+          Text('支出', style: style),
+        ],
+      ),
+    );
+  }
+}
+
+class _Mark extends StatelessWidget {
+  const _Mark(this.color);
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
   );
 }

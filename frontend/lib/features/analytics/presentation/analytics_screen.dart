@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:subslife/core/theme/app_colors.dart';
-import 'package:subslife/core/widgets/empty_card.dart';
-import 'package:subslife/core/widgets/loading_card.dart';
-import 'package:subslife/core/widgets/screen_entrance.dart';
-import 'package:subslife/core/widgets/screen_title.dart';
-import 'package:subslife/core/widgets/section_heading.dart';
+import 'package:subslife/core/widgets/choice_pills.dart';
+import 'package:subslife/core/widgets/empty_state.dart';
+import 'package:subslife/core/widgets/hero_scaffold.dart';
+import 'package:subslife/core/widgets/hero_tiles.dart';
+import 'package:subslife/core/widgets/section_card.dart';
+import 'package:subslife/core/widgets/share_row.dart';
+import 'package:subslife/core/widgets/yen_text.dart';
 import 'package:subslife/features/analytics/presentation/analytics_view_model.dart';
 import 'package:subslife/features/analytics/presentation/category_amount.dart';
-import 'package:subslife/features/analytics/presentation/widgets/analysis_tabs.dart';
-import 'package:subslife/features/analytics/presentation/widgets/category_detail_card.dart';
-import 'package:subslife/features/analytics/presentation/widgets/category_pie_chart.dart';
 import 'package:subslife/features/analytics/presentation/widgets/monthly_trend_chart.dart';
-import 'package:subslife/features/analytics/presentation/widgets/total_summary_card.dart';
 
 class AnalyticsScreen extends StatelessWidget {
   const AnalyticsScreen({super.key});
@@ -34,79 +30,77 @@ class _AnalyticsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-      ),
-    );
     final viewModel = context.watch<AnalyticsViewModel>();
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: ScreenEntrance(
-        fadeDuration: const Duration(milliseconds: 600),
-        placeholder: viewModel.isLoading ? const LoadingCard() : null,
-        builder: (_) => _buildContent(viewModel),
-      ),
+    final trend = viewModel.monthlyTrend;
+    return HeroScaffold(
+      title: '分析',
+      isLoading: viewModel.isLoading,
+      errorMessage: viewModel.isLoadFailed ? '記録を読み込めませんでした' : null,
+      onRetry: viewModel.retry,
+      hero: _buildHero(context, viewModel),
+      slivers: [
+        SliverList.list(
+          children: [
+            const SectionTitle('カテゴリ別'),
+            ChoicePills(
+              values: AnalyticsTab.values,
+              selected: viewModel.selectedTab,
+              labelOf: (tab) => switch (tab) {
+                AnalyticsTab.subscription => 'サブスク',
+                AnalyticsTab.expense => '今月の支出',
+              },
+              onSelected: viewModel.selectTab,
+            ),
+            const SizedBox(height: 14),
+            _buildShares(viewModel),
+            if (trend.isNotEmpty) ...[
+              const SectionTitle('支出の推移'),
+              MonthlyTrendChart(trend: trend),
+            ],
+          ],
+        ),
+      ],
     );
   }
 
-  Widget _buildContent(AnalyticsViewModel viewModel) {
+  Widget _buildHero(BuildContext context, AnalyticsViewModel viewModel) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          HeroFigure(
+            label: '今月の合計',
+            value: YenText(viewModel.total, style: context.heroValueStyle),
+          ),
+          const SizedBox(height: 14),
+          HeroTiles([
+            (label: 'サブスク', amount: viewModel.subscriptionTotal),
+            (label: '支出', amount: viewModel.expenseTotal),
+          ]),
+        ],
+      );
+
+  Widget _buildShares(AnalyticsViewModel viewModel) {
     final amounts = _categoryAmounts(viewModel);
-    final trend = viewModel.monthlyTrend;
-    return CustomScrollView(
-      physics: const BouncingScrollPhysics(),
-      slivers: [
-        const SliverToBoxAdapter(
-          child: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.all(20),
-              child: ScreenTitle(title: '分析', subtitle: '支出パターンを可視化'),
-            ),
+    if (amounts.isEmpty) {
+      return EmptyState(
+        icon: Icons.bar_chart_rounded,
+        title: switch (viewModel.selectedTab) {
+          AnalyticsTab.subscription => 'サブスクリプションがありません',
+          AnalyticsTab.expense => '今月の支出データがありません',
+        },
+      );
+    }
+    final total = amounts.total;
+    final sorted = [...amounts]..sort((a, b) => b.amount.compareTo(a.amount));
+    return SectionCard(
+      children: [
+        for (final CategoryAmount(:icon, :label, :amount) in sorted)
+          ShareRow(
+            icon: icon,
+            label: label,
+            amount: amount,
+            ratio: total > 0 ? amount / total : 0,
           ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          sliver: SliverToBoxAdapter(
-            child: TotalSummaryCard(
-              total: viewModel.total,
-              subscriptionTotal: viewModel.subscriptionTotal,
-              expenseTotal: viewModel.expenseTotal,
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.all(20),
-          sliver: SliverToBoxAdapter(
-            child: AnalysisTabs(
-              selected: viewModel.selectedTab,
-              onSelected: viewModel.selectTab,
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          sliver: SliverToBoxAdapter(
-            child: _buildChart(amounts, viewModel.selectedTab),
-          ),
-        ),
-        if (amounts.isNotEmpty)
-          SliverPadding(
-            padding: const EdgeInsets.all(20),
-            sliver: SliverToBoxAdapter(child: _buildDetails(amounts)),
-          ),
-        if (trend.isNotEmpty)
-          SliverPadding(
-            padding: const EdgeInsets.all(20),
-            sliver: SliverToBoxAdapter(
-              child: _Section(
-                title: '月間推移',
-                children: [MonthlyTrendChart(trend: trend)],
-              ),
-            ),
-          ),
-        const SliverToBoxAdapter(child: SizedBox(height: 100)),
       ],
     );
   }
@@ -123,49 +117,4 @@ class _AnalyticsView extends StatelessWidget {
             CategoryAmount.ofExpense(key, value),
         ],
       };
-
-  Widget _buildChart(List<CategoryAmount> amounts, AnalyticsTab tab) {
-    final isSubscription = tab == AnalyticsTab.subscription;
-    if (amounts.isEmpty) {
-      return EmptyCard(
-        icon: Icons.pie_chart_outline,
-        message: isSubscription ? 'サブスクリプションがありません' : '今月の支出データがありません',
-        borderRadius: 24,
-      );
-    }
-    return _Section(
-      title: 'カテゴリ別支出',
-      children: [
-        CategoryPieChart(amounts: amounts, showsIcons: isSubscription),
-      ],
-    );
-  }
-
-  Widget _buildDetails(List<CategoryAmount> amounts) {
-    final total = amounts.total;
-    final sorted = [...amounts]..sort((a, b) => b.amount.compareTo(a.amount));
-    return _Section(
-      title: 'カテゴリ詳細',
-      children: [
-        for (final item in sorted)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: CategoryDetailCard(item: item, ratio: item.amount / total),
-          ),
-      ],
-    );
-  }
-}
-
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [SectionHeading(title), const SizedBox(height: 16), ...children],
-  );
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/time/clock.dart';
 import 'package:subslife/core/time/date_only.dart';
@@ -25,6 +27,10 @@ class CalendarViewModel extends ViewModel {
     listenTo(expenses.changes);
   }
 
+  /// カレンダーで開ける範囲。
+  static final firstDay = DateTime(2020);
+  static final lastDay = DateTime(2030, 12, 31);
+
   final SubscriptionRepository _subscriptions;
   final ExpenseRepository _expenses;
   final Clock _clock;
@@ -38,6 +44,9 @@ class CalendarViewModel extends ViewModel {
 
   bool get isLoading =>
       _subscriptions.snapshot.isLoading || _expenses.snapshot.isLoading;
+
+  bool get isLoadFailed =>
+      _subscriptions.snapshot.isLoadFailed || _expenses.snapshot.isLoadFailed;
 
   DateTime get focusedDay => _focusedDay;
 
@@ -66,8 +75,28 @@ class CalendarViewModel extends ViewModel {
 
   void selectToday() => _select(_clock(), focusedDay: _clock());
 
-  /// 月をめくっただけでは描き直さない。カレンダーの部品が自分で動かしている。
-  void rememberFocusedDay(DateTime day) => _focusedDay = day;
+  bool get canShowPreviousMonth => !_previousMonth.isBefore(firstDay);
+
+  bool get canShowNextMonth => _nextMonth.isBefore(lastDay);
+
+  void showPreviousMonth() => showMonth(_previousMonth);
+
+  void showNextMonth() => showMonth(_nextMonth);
+
+  void showMonth(DateTime day) {
+    _focusedDay = day;
+    notifyListeners();
+  }
+
+  void retry() {
+    unawaited(_subscriptions.load());
+    unawaited(_expenses.load());
+  }
+
+  DateTime get _previousMonth =>
+      DateTime(_focusedDay.year, _focusedDay.month - 1);
+
+  DateTime get _nextMonth => DateTime(_focusedDay.year, _focusedDay.month + 1);
 
   void _select(DateTime day, {required DateTime focusedDay}) {
     _selectedDay = day;

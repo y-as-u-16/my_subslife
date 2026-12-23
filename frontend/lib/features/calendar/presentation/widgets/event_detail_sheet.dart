@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:subslife/core/format/amount_format.dart';
-import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/widgets/detail_sheet.dart';
-import 'package:subslife/core/widgets/neumorphic_container.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event_style.dart';
 
@@ -15,9 +12,8 @@ class EventDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DetailSheet(
     icon: event.icon,
-    color: event.color,
     title: event.title,
-    amount: formatYen(event.amount),
+    amount: event.amount,
     details: [
       ('カテゴリ', event.categoryName),
       (
@@ -27,22 +23,11 @@ class EventDetailSheet extends StatelessWidget {
           ExpenseEvent() => '手入力支出',
         },
       ),
-      ('日付', DateFormat('yyyy/M/d').format(event.date)),
+      ('日付', DateFormat('yyyy年M月d日').format(event.date)),
     ],
-    footer: NeumorphicButton(
+    footer: FilledButton(
       onPressed: () => Navigator.pop(context),
-      width: double.infinity,
-      gradient: AppColors.primaryGradient,
-      child: const Center(
-        child: Text(
-          '閉じる',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
+      child: const Text('閉じる'),
     ),
   );
 }

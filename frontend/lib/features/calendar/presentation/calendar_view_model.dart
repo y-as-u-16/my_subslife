@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/time/clock.dart';
 import 'package:subslife/core/time/date_only.dart';
@@ -45,6 +43,8 @@ class CalendarViewModel extends ViewModel {
   bool get isLoadFailed =>
       _subscriptions.snapshot.isLoadFailed || _expenses.snapshot.isLoadFailed;
 
+  DateTime get today => _clock();
+
   DateTime get focusedDay => _focusedDay;
 
   DateTime get selectedDay => _selectedDay;
@@ -85,10 +85,8 @@ class CalendarViewModel extends ViewModel {
     notifyListeners();
   }
 
-  void retry() {
-    unawaited(_subscriptions.load());
-    unawaited(_expenses.load());
-  }
+  Future<void> retry() =>
+      Future.wait([_subscriptions.load(), _expenses.load()]);
 
   DateTime get _previousMonth =>
       DateTime(_focusedDay.year, _focusedDay.month - 1);

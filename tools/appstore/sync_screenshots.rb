@@ -1,8 +1,11 @@
-# App Store Connect の iPhone の掲載画像を、手元の画像に置き換える。公開前のバージョンだけが対象。
+# App Store Connect の iPhone（6.9 インチの枠）の掲載画像を、手元の画像に置き換える。公開前のバージョンだけが対象。
 #
 # fastlane の deliver は、削除が反映される前にアップロードして二重に登録することがあるため使わない。
 # 使い方は docs/SCREENSHOTS.md。
 require 'spaceship'
+
+# op run を通すと出力が端末につながらず、確認の文が入力のあとまで表示されない。
+$stdout.sync = true
 
 APP_IDENTIFIER = 'com.subslife.app'.freeze
 LOCALE = 'ja'.freeze

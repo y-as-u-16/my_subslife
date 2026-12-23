@@ -46,7 +46,7 @@ class HeroScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gutter = context.gutter;
-    final canPop = Navigator.canPop(context);
+    final canPop = ModalRoute.canPopOf(context) ?? false;
     return Scaffold(
       body: CustomScrollView(
         primary: false,

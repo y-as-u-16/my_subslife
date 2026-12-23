@@ -37,6 +37,7 @@ class _CalendarView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<CalendarViewModel>();
+    final today = viewModel.today;
     return HeroScaffold(
       title: DateFormat('yyyy年M月').format(viewModel.focusedDay),
       actions: [
@@ -66,7 +67,7 @@ class _CalendarView extends StatelessWidget {
       hero: SizedBox(
         width: double.infinity,
         child: HeroFigure(
-          label: '今月の支払い・${viewModel.monthlyPaymentCount}件',
+          label: '${today.month}月の支払い・${viewModel.monthlyPaymentCount}件',
           value: YenText(
             viewModel.monthlyPaymentTotal,
             style: context.heroValueStyle,
@@ -81,6 +82,7 @@ class _CalendarView extends StatelessWidget {
               firstDay: CalendarViewModel.firstDay,
               lastDay: CalendarViewModel.lastDay,
               focusedDay: viewModel.focusedDay,
+              today: today,
               selectedDay: viewModel.selectedDay,
               eventsOn: viewModel.eventsOn,
               onDaySelected: (day, focusedDay) =>

@@ -11,6 +11,7 @@ class PaymentCalendar extends StatelessWidget {
     required this.firstDay,
     required this.lastDay,
     required this.focusedDay,
+    required this.today,
     required this.selectedDay,
     required this.eventsOn,
     required this.onDaySelected,
@@ -25,6 +26,7 @@ class PaymentCalendar extends StatelessWidget {
   final DateTime firstDay;
   final DateTime lastDay;
   final DateTime focusedDay;
+  final DateTime today;
   final DateTime selectedDay;
   final List<CalendarEvent> Function(DateTime day) eventsOn;
   final OnDaySelected onDaySelected;
@@ -79,6 +81,7 @@ class PaymentCalendar extends StatelessWidget {
     final events = eventsOn(day);
     return _Day(
       day: day.day,
+      isToday: isSameDay(day, today),
       isSelected: isSameDay(day, selectedDay),
       hasBilling: events.any((event) => event is SubscriptionEvent),
       hasExpense: events.any((event) => event is ExpenseEvent),
@@ -89,6 +92,7 @@ class PaymentCalendar extends StatelessWidget {
 class _Day extends StatelessWidget {
   const _Day({
     required this.day,
+    required this.isToday,
     required this.isSelected,
     required this.hasBilling,
     required this.hasExpense,
@@ -98,6 +102,7 @@ class _Day extends StatelessWidget {
   static const _dot = 6.0;
 
   final int day;
+  final bool isToday;
   final bool isSelected;
   final bool hasBilling;
   final bool hasExpense;
@@ -123,9 +128,11 @@ class _Day extends StatelessWidget {
             '$day',
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
               color: hasBilling ? colors.onCoin : colors.text,
-              fontWeight: hasBilling || isSelected
+              fontWeight: hasBilling || isSelected || isToday
                   ? FontWeight.w700
                   : FontWeight.w400,
+              decoration: isToday ? TextDecoration.underline : null,
+              decorationThickness: 2,
             ),
           ),
         ),

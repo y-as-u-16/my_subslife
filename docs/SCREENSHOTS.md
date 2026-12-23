@@ -4,7 +4,7 @@
 
 ## 1. 画面を撮る
 
-[Maestro](https://docs.maestro.dev)（アプリを自動で操作する道具）が要る。
+先に要るもの: Xcode、`fvm`、[Maestro](https://docs.maestro.dev)（アプリを自動で操作する道具）、`frontend/.env` と `frontend/ios/Runner/GoogleService-Info.plist`（README の手順で作る）。
 
 ```bash
 tools/appstore/capture.sh /tmp/subslife-shots
@@ -15,6 +15,7 @@ tools/appstore/capture.sh /tmp/subslife-shots
 - 写す画面と順番は `tools/appstore/capture.yaml` で決める
 - 実在のサービスの名前やロゴは、架空のデータに入れない
 - `flutter build` が `frontend/ios` を書き換えるため、終わったら自動で戻す。未コミットの変更があると始めない
+- 撮ったあとに Xcode で直接ビルドするときは、先に `frontend` で `fvm flutter build ios --config-only` を実行する
 
 ## 2. 見出しを付ける
 
@@ -26,13 +27,21 @@ swift tools/appstore/compose-screenshots.swift /tmp/subslife-shots frontend/ios/
 
 ## 3. App Store Connect に登録する
 
-**必ず、できた画像を目で確かめてから実行する。** 公開前のバージョンの iPhone の画像を全部消して置き換える。始める前に、消す枚数と新しい画像を示して確認を求める。
+先に要るもの: `bundle install`（リポジトリ直下）、1Password の `op` コマンド。
+
+**必ず、できた画像を目で確かめてから実行する。** 公開前のバージョンの、6.9 インチの iPhone の画像を全部消して置き換える。ほかの大きさの枠に古い画像があれば、App Store Connect の画面で消す。始める前に、消す枚数と新しい画像を示して確認を求める。
 
 ```bash
 op run --env-file=frontend/ios/.env.fastlane -- bundle exec ruby tools/appstore/sync_screenshots.rb
 ```
 
-`.env.fastlane` には 1Password の参照（`op://`）だけを書き、鍵そのものは書かない。
+初めてのときは、`frontend/ios/.env.fastlane` を作る（git には入らない）。書くのは 1Password の参照だけで、鍵そのものは書かない。
+
+```
+APP_STORE_CONNECT_KEY_ID="op://<保管庫>/<項目>/<キー ID の欄>"
+APP_STORE_CONNECT_ISSUER_ID="op://<保管庫>/<項目>/<Issuer ID の欄>"
+APP_STORE_CONNECT_API_KEY="op://<保管庫>/<項目>/<秘密鍵の欄>"
+```
 
 ## 注意
 

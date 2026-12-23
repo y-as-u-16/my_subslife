@@ -21,7 +21,7 @@ appId: com.subslife.app
 - waitForAnimationToEnd
 - takeScreenshot: 02-subscriptions
 - tapOn: "カレンダー\\s+タブ: 3/5"
-- assertVisible: "[\\s\\S]*今月の支払い[\\s\\S]*"
+- assertVisible: "[\\s\\S]*月の支払い[\\s\\S]*"
 - waitForAnimationToEnd
 - takeScreenshot: 03-calendar
 - tapOn: "家計簿\\s+タブ: 4/5"

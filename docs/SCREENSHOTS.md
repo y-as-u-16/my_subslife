@@ -15,7 +15,7 @@ tools/appstore/capture.sh /tmp/subslife-shots
 - 写す画面と順番は `tools/appstore/capture.yaml` で決める
 - 実在のサービスの名前やロゴは、架空のデータに入れない
 - `flutter build` が `frontend/ios` を書き換えるため、終わったら自動で戻す。未コミットの変更があると始めない
-- 撮ったあとに Xcode で直接ビルドするときは、先に `frontend` で `fvm flutter build ios --config-only` を実行する
+- 撮ったあとに Xcode で直接ビルドするときは、先に `frontend` で `fvm flutter build ios --config-only --no-codesign` を実行する。`ios` の書き換えが残るので、終わったら自分の変更と混ざらないように戻す
 
 ## 2. 見出しを付ける
 

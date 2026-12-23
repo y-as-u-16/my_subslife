@@ -2,15 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/app/app_dependencies.dart';
+import 'package:subslife/app/launch_splash.dart';
 import 'package:subslife/app/main_screen.dart';
 import 'package:subslife/core/theme/app_theme.dart';
 import 'package:subslife/features/expense/presentation/expense_form_screen.dart';
 import 'package:subslife/features/subscription/presentation/subscription_form_screen.dart';
 
 class SubsLifeApp extends StatelessWidget {
-  const SubsLifeApp({required this.dependencies, super.key});
+  const SubsLifeApp({
+    required this.dependencies,
+    this.splashHold = Duration.zero,
+    super.key,
+  });
 
   final AppDependencies dependencies;
+
+  /// 起動画面の絵を、最初の描画のあとも見せておく長さ。
+  final Duration splashHold;
 
   @override
   Widget build(BuildContext context) => MultiProvider(
@@ -34,6 +42,10 @@ class SubsLifeApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [Locale('ja', 'JP'), Locale('en', 'US')],
+      builder: (_, child) => LaunchSplash(
+        hold: splashHold,
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: const MainScreen(),
       routes: {
         '/subscription-form': (_) => const SubscriptionFormScreen(),

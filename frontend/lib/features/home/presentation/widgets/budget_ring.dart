@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:subslife/core/format/amount_format.dart';
 import 'package:subslife/core/theme/app_colors.dart';
+import 'package:subslife/core/theme/reduced_motion.dart';
 import 'package:subslife/core/widgets/hero_scaffold.dart';
 import 'package:subslife/core/widgets/yen_text.dart';
 import 'package:subslife/features/home/presentation/home_view_model.dart';
@@ -34,9 +35,7 @@ class BudgetRing extends StatelessWidget {
     final colors = context.colors;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: progress),
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : _duration,
+      duration: context.reducesMotion ? Duration.zero : _duration,
       curve: Curves.easeOutCubic,
       builder: (_, value, child) => CustomPaint(
         painter: _RingPainter(

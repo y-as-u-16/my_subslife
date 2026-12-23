@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:subslife/core/format/amount_format.dart';
 import 'package:subslife/core/theme/app_colors.dart';
+import 'package:subslife/core/theme/reduced_motion.dart';
 import 'package:subslife/core/widgets/section_card.dart';
 import 'package:subslife/features/analytics/presentation/analytics_view_model.dart';
 
@@ -47,7 +48,7 @@ class MonthlyTrendChart extends StatelessWidget {
     final maxAmount = trend.map((item) => item.amount).reduce(max);
     final interval = _roundInterval(maxAmount);
     return BarChart(
-      duration: MediaQuery.disableAnimationsOf(context)
+      duration: context.reducesMotion
           ? Duration.zero
           : const Duration(milliseconds: 150),
       BarChartData(

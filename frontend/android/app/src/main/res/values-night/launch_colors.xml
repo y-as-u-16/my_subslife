@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 値は lib/core/theme/app_colors.dart とそろえる。 -->
+<resources>
+    <color name="launch_background">#12291E</color>
+    <color name="launch_track">#1E4030</color>
+    <color name="launch_arc">#7BD6A5</color>
+    <color name="launch_coin">#FFA032</color>
+    <color name="app_background">#0C1410</color>
+</resources>

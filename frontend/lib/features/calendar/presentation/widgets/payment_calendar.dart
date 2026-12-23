@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:subslife/core/theme/app_colors.dart';
+import 'package:subslife/core/theme/reduced_motion.dart';
 import 'package:subslife/core/theme/app_theme.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -53,7 +54,7 @@ class PaymentCalendar extends StatelessWidget {
                 startingDayOfWeek: StartingDayOfWeek.monday,
                 rowHeight: _rowHeight,
                 daysOfWeekHeight: _weekdayHeight,
-                pageAnimationEnabled: !MediaQuery.disableAnimationsOf(context),
+                pageAnimationEnabled: !context.reducesMotion,
                 daysOfWeekStyle: DaysOfWeekStyle(
                   weekdayStyle: weekdayStyle,
                   weekendStyle: weekdayStyle,

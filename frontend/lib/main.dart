@@ -6,11 +6,13 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:subslife/app/app.dart';
 import 'package:subslife/app/app_dependencies.dart';
+import 'package:subslife/app/launch_splash.dart';
 import 'package:subslife/core/database/app_database.dart';
 import 'package:subslife/core/firebase/firebase_config.dart';
 import 'package:subslife/features/settings/data/firebase_cloud_sync_service.dart';
 
 Future<void> main() async {
+  final launch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('ja_JP');
   await initializeDateFormatting('en_US');
@@ -29,5 +31,10 @@ Future<void> main() async {
   await dependencies.cloudSync.initialize();
   await dependencies.ads.initialize();
 
-  runApp(SubsLifeApp(dependencies: dependencies));
+  runApp(
+    SubsLifeApp(
+      dependencies: dependencies,
+      splashHold: LaunchSplash.holdAfter(launch.elapsed),
+    ),
+  );
 }

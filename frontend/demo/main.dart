@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:subslife/app/app.dart';
 import 'package:subslife/app/app_dependencies.dart';
+import 'package:subslife/app/launch_splash.dart';
 import 'package:subslife/core/database/app_database.dart';
 import 'package:subslife/features/expense/domain/expense_draft.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
@@ -11,6 +12,7 @@ import 'package:subslife/features/subscription/domain/subscription_draft.dart';
 
 /// 架空のデータだけで動かす、撮影用の入り口。Firebase と広告は使わない。
 Future<void> main() async {
+  final launch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('ja_JP');
   await initializeDateFormatting('en_US');
@@ -21,7 +23,12 @@ Future<void> main() async {
     clock: () => DateTime(2026, 12, 18, 10, 24),
   );
   await _seed(dependencies);
-  runApp(SubsLifeApp(dependencies: dependencies));
+  runApp(
+    SubsLifeApp(
+      dependencies: dependencies,
+      splashHold: LaunchSplash.holdAfter(launch.elapsed),
+    ),
+  );
 }
 
 Future<void> _seed(AppDependencies dependencies) async {

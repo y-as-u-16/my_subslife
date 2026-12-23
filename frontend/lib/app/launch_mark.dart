@@ -10,6 +10,13 @@ class LaunchMark extends StatelessWidget {
   const LaunchMark({super.key});
 
   static const _side = 160.0;
+  static const _trackOpacity = 0.16;
+
+  /// 輪の残りの部分の色。
+  static Color trackOf(AppColors colors) => Color.alphaBlend(
+    colors.key.withValues(alpha: _trackOpacity),
+    colors.background,
+  );
 
   @override
   Widget build(BuildContext context) => CustomPaint(
@@ -39,13 +46,17 @@ class _LaunchMarkPainter extends CustomPainter {
       ..strokeWidth = _ringWidth
       ..strokeCap = StrokeCap.round;
     canvas
-      ..drawCircle(Offset.zero, _ringRadius, ring..color = colors.heroTrack)
+      ..drawCircle(
+        Offset.zero,
+        _ringRadius,
+        ring..color = LaunchMark.trackOf(colors),
+      )
       ..drawArc(
         Rect.fromCircle(center: Offset.zero, radius: _ringRadius),
         -pi / 2,
         _sweep,
         false,
-        ring..color = colors.heroArc,
+        ring..color = colors.key,
       )
       ..drawCircle(Offset.zero, _coinRadius, Paint()..color = colors.coin);
   }

@@ -3,7 +3,6 @@
     <dependencies>
         <deployment identifier="iOS"/>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="10085"/>
-        <capability name="Named colors" minToolsVersion="9.0"/>
     </dependencies>
     <scenes>
         <!--Flutter View Controller-->
@@ -19,30 +18,9 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="calibratedWhite"/>
                     </view>
-                    <connections>
-                        <outlet property="splashScreenView" destination="Lsp-Vw-0aA" id="Lsp-Ou-0aB"/>
-                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
-                <view contentMode="scaleToFill" id="Lsp-Vw-0aA" userLabel="Launch Splash">
-                    <rect key="frame" x="0.0" y="0.0" width="600" height="600"/>
-                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                    <subviews>
-                        <imageView opaque="NO" contentMode="center" image="LaunchMark" translatesAutoresizingMaskIntoConstraints="NO" id="Lsp-Im-0aC"/>
-                    </subviews>
-                    <color key="backgroundColor" name="LaunchBackground"/>
-                    <constraints>
-                        <constraint firstItem="Lsp-Im-0aC" firstAttribute="centerX" secondItem="Lsp-Vw-0aA" secondAttribute="centerX" id="Lsp-Cx-0aD"/>
-                        <constraint firstItem="Lsp-Im-0aC" firstAttribute="centerY" secondItem="Lsp-Vw-0aA" secondAttribute="centerY" id="Lsp-Cy-0aE"/>
-                    </constraints>
-                </view>
             </objects>
         </scene>
     </scenes>
-    <resources>
-        <image name="LaunchMark" width="160" height="160"/>
-        <namedColor name="LaunchBackground">
-            <color red="0.11372549019607843" green="0.37254901960784315" blue="0.25882352941176473" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-        </namedColor>
-    </resources>
 </document>

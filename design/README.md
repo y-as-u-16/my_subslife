@@ -1,4 +1,4 @@
-# アプリアイコン
+# アプリアイコンと起動画面
 
 `AppIcon.svg` が元データ。PNG は必ずここから書き出し、直接は描き直さない。追加のインストールは要らない（macOS の Swift と、プロジェクトの Flutter だけで動く）。
 
@@ -20,14 +20,14 @@
 リポジトリ直下から実行する。
 
 ```bash
-swift design/export-app-icon.swift
+swift design/export-images.swift
 ```
 
 ```bash
 (cd frontend && fvm dart run flutter_launcher_icons)
 ```
 
-1 つ目が `frontend/assets/icon/` に 1024px の PNG を 2 枚書き出し、2 つ目がそれを iOS・Android・Web・macOS・Windows の各サイズに分ける。最後に、iOS の 1024px に透過が無いこと（`hasAlpha: no`）を確かめる。
+1 つ目が `frontend/assets/icon/` に 1024px の PNG を 2 枚書き出し（起動画面の画像も一緒に作る）、2 つ目がアイコンを iOS・Android・Web・macOS・Windows の各サイズに分ける。最後に、iOS の 1024px に透過が無いこと（`hasAlpha: no`）を確かめる。
 
 ```bash
 sips -g pixelWidth -g pixelHeight -g hasAlpha "frontend/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png"
@@ -41,3 +41,21 @@ sips -g pixelWidth -g pixelHeight -g hasAlpha "frontend/ios/Runner/Assets.xcasse
 | 透過を入れない | App Store Connect に弾かれる |
 | `AppIconForeground.svg` は `AppIcon.svg` から地を抜いただけにする | Android は地と絵柄を別々に受け取り、端末ごとの形に切り抜く。形を変えるときは両方そろえる |
 | 見えかたは 120px 以下で判断する | ホーム画面の実寸。1024px では何でも良く見える |
+
+## 起動画面（スプラッシュ）
+
+`LaunchMark.svg`（ライト）と `LaunchMark-dark.svg`（ダーク）は、アイコンの輪とコインを、アプリの背景色の上で見えるように塗り替えたもの。形はアイコンと同じにする。
+
+同じ絵を 3 か所で描いている。変えるときは全部そろえ、`design/export-images.swift` を流し直す。色のずれは `frontend/test/app/launch_colors_test.dart` が見つける。
+
+| 場所 | 役割 |
+|---|---|
+| `frontend/ios/Runner/Assets.xcassets/LaunchMark.imageset`・`LaunchBackground.colorset` | iOS の起動画面。画像はスクリプトが書き出す |
+| `frontend/android/app/src/main/res/` の `launch_mark.xml`・`launch_colors.xml` | Android の起動画面 |
+| `frontend/lib/app/launch_mark.dart`・`launch_splash.dart` | アプリの最初の画面に重ねて、薄くして消す |
+
+| 決めたこと | 理由 |
+|---|---|
+| 地をアイコンの緑ではなく、アプリの背景色にする | iOS の起動画面は色の数値を Display P3 として出すため、濃い緑だと鮮やかに変わり、切り替わりでちらつく |
+| 起動に時間がかかったときは、見せる時間を足さない | 起動を遅くしないため |
+| iOS のシミュレータで確かめるときは、新しい端末を作る | 起動画面の古い絵を覚えていて、入れ直しても残ることがある |

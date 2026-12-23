@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 形は design/AppIconForeground.svg、大きさは lib/app/launch_mark.dart とそろえる。 -->
+<!-- 形は design/LaunchMark.svg、大きさは lib/app/launch_mark.dart とそろえる。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="160dp"
     android:height="160dp"

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:subslife/app/launch_mark.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/theme/reduced_motion.dart';
@@ -54,6 +55,15 @@ class _LaunchSplashState extends State<LaunchSplash>
     return 1 - (elapsed.inMicroseconds / fade.inMicroseconds).clamp(0, 1);
   }
 
+  Widget _layer(BuildContext context, double opacity, Widget? splash) =>
+      AnnotatedRegion<SystemUiOverlayStyle>(
+        // 消え始めたら、下の画面の緑に合わせて時計を白くする。
+        value: opacity < 1 || Theme.of(context).brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: Opacity(opacity: opacity, child: splash),
+      );
+
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
@@ -65,17 +75,14 @@ class _LaunchSplashState extends State<LaunchSplash>
           AnimatedBuilder(
             animation: controller,
             child: ColoredBox(
-              color: context.colors.hero,
+              color: context.colors.background,
               child: const Center(child: LaunchMark()),
             ),
             builder: (context, splash) => controller.isCompleted
                 ? const SizedBox.shrink()
                 : IgnorePointer(
                     child: ExcludeSemantics(
-                      child: Opacity(
-                        opacity: _opacity(controller),
-                        child: splash,
-                      ),
+                      child: _layer(context, _opacity(controller), splash),
                     ),
                   ),
           ),

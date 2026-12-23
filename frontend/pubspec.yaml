@@ -57,7 +57,6 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/icon/
     - .env
 
 dependency_overrides:
@@ -65,14 +64,16 @@ dependency_overrides:
 
 flutter_launcher_icons:
   android: "launcher_icon"
+  adaptive_icon_background: "#1D5F42"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
   ios: true
   remove_alpha_ios: true
   image_path: "assets/icon/app_icon.png"
   web:
     generate: true
     image_path: "assets/icon/app_icon.png"
-    background_color: "#2196F3"
-    theme_color: "#2196F3"
+    background_color: "#1D5F42"
+    theme_color: "#1D5F42"
   windows:
     generate: true
     image_path: "assets/icon/app_icon.png"

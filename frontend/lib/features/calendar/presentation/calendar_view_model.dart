@@ -28,7 +28,11 @@ class CalendarViewModel extends ViewModel {
 
   /// カレンダーで開ける範囲。
   static final firstDay = DateTime(2020);
-  static final lastDay = DateTime(2030, 12, 31);
+
+  /// 開いたまま年が変わっても先を見られるよう、今年から決める。
+  DateTime get lastDay => DateTime(_clock().year + _yearsAhead, 12, 31);
+
+  static const _yearsAhead = 5;
 
   final SubscriptionRepository _subscriptions;
   final ExpenseRepository _expenses;

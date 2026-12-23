@@ -24,6 +24,16 @@ void main() {
     expect(items.withStatus(SubscriptionStatus.cancelled).single.id, '5');
   });
 
+  test('日数が 0 日のカスタムは、換算せずに料金のまま足す', () {
+    final item = subscription(
+      price: 50,
+      billingCycle: BillingCycle.custom,
+      customCycleDays: 0,
+    );
+
+    expect([item].totalMonthlyPrice, 50);
+  });
+
   test('カテゴリごとの月額換算を足すと、月額の合計になる', () {
     final items = [
       subscription(price: 1000),

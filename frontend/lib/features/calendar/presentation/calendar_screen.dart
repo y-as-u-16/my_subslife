@@ -80,7 +80,7 @@ class _CalendarView extends StatelessWidget {
             const SizedBox(height: 18),
             PaymentCalendar(
               firstDay: CalendarViewModel.firstDay,
-              lastDay: CalendarViewModel.lastDay,
+              lastDay: viewModel.lastDay,
               focusedDay: viewModel.focusedDay,
               today: today,
               selectedDay: viewModel.selectedDay,

@@ -107,9 +107,18 @@ void main() {
       ..showPreviousMonth();
     expect(viewModel.focusedDay, CalendarViewModel.firstDay);
 
-    viewModel.showMonth(CalendarViewModel.lastDay);
+    viewModel.showMonth(viewModel.lastDay);
+    expect(viewModel.focusedDay, DateTime(2030, 12, 31));
     expect(viewModel.canShowPreviousMonth, isTrue);
     expect(viewModel.canShowNextMonth, isFalse);
+  });
+
+  test('年が変わると、開ける範囲も先へ延びる', () {
+    final viewModel = create();
+
+    now = DateTime(2031);
+
+    expect(viewModel.lastDay, DateTime(2036, 12, 31));
   });
 
   test('読み込みに失敗すると知らせ、やり直すと両方を読み直す', () {

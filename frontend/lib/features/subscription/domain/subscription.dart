@@ -84,7 +84,7 @@ class Subscription {
       BillingCycle.monthly => price,
       BillingCycle.yearly => price / 12,
       BillingCycle.custom =>
-        days == null ? price : price / (days / _daysPerMonth),
+        days == null || days <= 0 ? price : price / (days / _daysPerMonth),
     };
   }
 

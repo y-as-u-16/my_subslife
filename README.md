@@ -88,8 +88,8 @@ flutter pub get
 
 3. 環境変数の設定
 ```bash
-cp .env.example .env
-# .envファイルを編集して必要な値を設定
+echo "ADMOB_BANNER_AD_UNIT_ID=" > .env
+# 広告を出すときは、= のあとに AdMob の広告ユニット ID を書く（空なら広告は出ない）
 ```
 
 4. Firebase設定

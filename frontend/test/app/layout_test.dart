@@ -60,6 +60,8 @@ void main() {
 
   for (final (name, size, textScale, brightness) in [
     ('小さい画面', const Size(320, 568), 1.0, Brightness.light),
+    ('幅 360 の画面', const Size(360, 780), 1.0, Brightness.light),
+    ('幅 402 の画面', const Size(402, 874), 1.0, Brightness.light),
     ('小さい画面と 2 倍の文字', const Size(320, 568), 2.0, Brightness.light),
     ('最大の文字とダーク', const Size(393, 852), 3.1, Brightness.dark),
     ('横向き', const Size(852, 393), 1.0, Brightness.dark),

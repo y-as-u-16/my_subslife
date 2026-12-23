@@ -5,10 +5,10 @@ import 'package:subslife/features/expense/domain/expense_summary.dart';
 import '../../../support/samples.dart';
 
 void main() {
-  test('月別の支出は前月末日の 0 時より後から数える', () {
+  test('月別の支出は、その月の 1 日 0 時から末日の終わりまでを数える', () {
     final items = [
       expense(id: 'a', date: DateTime(2025, 1, 31)),
-      expense(id: 'b', date: DateTime(2025, 1, 31, 0, 0, 0, 1)),
+      expense(id: 'b', date: DateTime(2025, 1, 31, 23, 59, 59, 999)),
       expense(id: 'c', date: DateTime(2025, 2)),
       expense(id: 'd', date: DateTime(2025, 2, 28, 23, 59, 59, 999)),
       expense(id: 'e', date: DateTime(2025, 3)),
@@ -16,7 +16,7 @@ void main() {
 
     final ids = items.inMonth(DateTime(2025, 2, 14)).map((item) => item.id);
 
-    expect(ids, ['b', 'c', 'd']);
+    expect(ids, ['c', 'd']);
   });
 
   test('カテゴリ別の合計は、最初に現れた順に並ぶ', () {

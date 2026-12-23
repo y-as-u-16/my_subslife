@@ -1,7 +1,7 @@
 import 'package:subslife/core/ads/ad_service.dart';
 import 'package:subslife/core/database/app_database.dart';
-import 'package:subslife/core/time/app_start.dart';
 import 'package:subslife/core/time/clock.dart';
+import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/budget/data/budget_repository_impl.dart';
 import 'package:subslife/features/budget/domain/budget_repository.dart';
 import 'package:subslife/features/expense/data/expense_repository_impl.dart';
@@ -24,7 +24,7 @@ class AppDependencies {
     required CloudSyncService cloud,
     this.clock = DateTime.now,
     this.ads = const AdService(),
-  }) : start = AppStart(clock()) {
+  }) : dayChanges = DayChanges(clock) {
     final subscriptionService = SubscriptionSqliteService(database);
     final expenseService = ExpenseSqliteService(database);
     subscriptions = SubscriptionRepositoryImpl(
@@ -45,7 +45,7 @@ class AppDependencies {
   }
 
   final Clock clock;
-  final AppStart start;
+  final DayChanges dayChanges;
   final AdService ads;
   final BudgetRepository budget = BudgetRepositoryImpl();
   late final SubscriptionRepository subscriptions;

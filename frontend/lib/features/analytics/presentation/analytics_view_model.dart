@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/time/clock.dart';
+import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/domain/expense_repository.dart';
 import 'package:subslife/features/expense/domain/expense_summary.dart';
@@ -23,11 +24,13 @@ class AnalyticsViewModel extends ViewModel {
     required SubscriptionRepository subscriptions,
     required ExpenseRepository expenses,
     required Clock clock,
+    required DayChanges dayChanges,
   }) : _subscriptions = subscriptions,
        _expenses = expenses,
        _clock = clock {
     listenTo(subscriptions.changes);
     listenTo(expenses.changes);
+    listenTo(dayChanges.stream);
   }
 
   static const _trendMonths = 6;
@@ -51,14 +54,8 @@ class AnalyticsViewModel extends ViewModel {
 
   double get total => expenseTotal + subscriptionTotal;
 
-  /// 年額も月額に直さず、登録した料金のまま足す。[subscriptionTotal] とは合わない。
-  Map<SubscriptionCategory, double> get subscriptionAmounts {
-    final amounts = <SubscriptionCategory, double>{};
-    for (final item in _active) {
-      amounts[item.category] = (amounts[item.category] ?? 0) + item.price;
-    }
-    return amounts;
-  }
+  Map<SubscriptionCategory, double> get subscriptionAmounts =>
+      _active.monthlyPriceByCategory;
 
   Map<ExpenseCategory, double> get expenseAmounts =>
       _monthlyExpenses.amountByCategory;

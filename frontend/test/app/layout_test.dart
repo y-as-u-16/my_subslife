@@ -23,7 +23,7 @@ void main() {
         subscriptionRow(
           name: 'とても長い名前のサブスクリプションサービス プレミアムプラン',
           price: 1000000,
-          nextBillingDate: '2025-06-20T00:00:00.000',
+          startDate: '2025-01-20T00:00:00.000',
         ),
         subscriptionRow(id: 'sub-2', name: 'Prime', billingCycle: 'yearly'),
       ],

@@ -1,6 +1,5 @@
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/time/clock.dart';
-import 'package:subslife/features/subscription/domain/billing_schedule.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/domain/subscription_draft.dart';
 import 'package:subslife/features/subscription/domain/subscription_repository.dart';
@@ -129,19 +128,14 @@ class SubscriptionFormViewModel extends ViewModel {
     required int? customCycleDays,
     required String memo,
   }) {
-    final days = _billingCycle == BillingCycle.custom ? customCycleDays : null;
     return SubscriptionDraft(
       name: name,
       price: price,
       billingCycle: _billingCycle,
-      customCycleDays: days,
+      customCycleDays: _billingCycle == BillingCycle.custom
+          ? customCycleDays
+          : null,
       startDate: _startDate,
-      nextBillingDate: calculateNextBillingDate(
-        startDate: _startDate,
-        cycle: _billingCycle,
-        customCycleDays: days,
-        now: _clock(),
-      ),
       category: _category,
       status: _status,
       memo: memo.isEmpty ? null : memo,

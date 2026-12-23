@@ -1,6 +1,10 @@
+import 'package:subslife/features/subscription/domain/billing_schedule.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 
 /// SQLite の列と Firestore の項目は同じ名前・同じ形で保存している。
+///
+/// `nextBillingDate` は、空にできない列なので保存したときの日付を入れる。
+/// 日がたつと古くなるため、読むときは使わず、開始日から計算し直す。
 Map<String, Object?> subscriptionToMap(Subscription subscription) => {
   'id': subscription.id,
   'name': subscription.name,
@@ -9,7 +13,9 @@ Map<String, Object?> subscriptionToMap(Subscription subscription) => {
   'billingCycle': subscription.billingCycle.value,
   'customCycleDays': subscription.customCycleDays,
   'startDate': subscription.startDate.toIso8601String(),
-  'nextBillingDate': subscription.nextBillingDate.toIso8601String(),
+  'nextBillingDate': subscription
+      .nextBillingDate(from: subscription.updatedAt)
+      .toIso8601String(),
   'category': subscription.category.value,
   'status': subscription.status.value,
   'memo': subscription.memo,
@@ -28,7 +34,6 @@ Subscription subscriptionFromMap(Map<String, Object?> map) => Subscription(
   ),
   customCycleDays: map['customCycleDays'] as int?,
   startDate: DateTime.parse(map['startDate'] as String),
-  nextBillingDate: DateTime.parse(map['nextBillingDate'] as String),
   category: SubscriptionCategory.values.firstWhere(
     (category) => category.value == map['category'],
     orElse: () => SubscriptionCategory.other,

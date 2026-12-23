@@ -18,7 +18,7 @@ frontend/lib/
 │   ├── presentation/  ViewModel の土台
 │   ├── repository/    Repository が持つ状態の形と、それを配る仕組み
 │   ├── theme/         色とテーマ
-│   ├── time/          現在時刻の受け取り方
+│   ├── time/          現在時刻の受け取り方、日付の計算、日付が変わった知らせ
 │   └── widgets/       共通の部品
 └── features/
     ├── subscription/  サブスク
@@ -36,7 +36,7 @@ frontend/lib/
 
 | 層 | 置くもの | 例 |
 | --- | --- | --- |
-| `domain` | データの形、計算のルール、Repository の抽象クラス | `Subscription`、`calculateNextBillingDate`、`SubscriptionRepository` |
+| `domain` | データの形、計算のルール、Repository の抽象クラス | `Subscription`、`BillingSchedule`（請求日の計算）、`SubscriptionRepository` |
 | `data` | Repository の実装、SQLite・Firestore・端末設定の読み書き | `SubscriptionRepositoryImpl`、`SubscriptionSqliteService` |
 | `presentation` | 画面、ViewModel、部品 | `SubscriptionScreen`、`SubscriptionListViewModel` |
 
@@ -83,6 +83,8 @@ frontend/lib/
 - 端末の設定のキー `monthly_budget`・`budget_notification_enabled`・`budget_warning_threshold`・`cloud_sync_enabled`
 - Firestore の場所 `users/{userId}/subscriptions`・`users/{userId}/expense_entries` と項目
 - `BillingCycle` などの列挙型の `value`
+
+`subscriptions.nextBillingDate` は、保存した時点の次回請求日です。日が過ぎると古くなるので、アプリは読まずに、開始日と周期から毎回計算します（`BillingSchedule`）。空にできない列なので、書き込みは続けます。
 
 `test/support/legacy_database.dart` は、構成を変える前の版が作ったデータベースを再現します。古いデータを読めることを確かめるためのものなので、アプリの形が変わっても書き換えません。
 

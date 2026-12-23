@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/time/clock.dart';
+import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/budget/domain/budget_repository.dart';
 import 'package:subslife/features/budget/domain/budget_settings.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
@@ -12,13 +13,6 @@ import 'package:subslife/features/subscription/domain/subscription_repository.da
 import 'package:subslife/features/subscription/domain/subscription_summary.dart';
 
 enum BudgetStatus { good, warning, exceeded }
-
-class UpcomingPayment {
-  const UpcomingPayment({required this.subscription, required this.daysUntil});
-
-  final Subscription subscription;
-  final int daysUntil;
-}
 
 class CategoryShare {
   const CategoryShare({
@@ -40,15 +34,15 @@ class HomeViewModel extends ViewModel {
     required ExpenseRepository expenses,
     required BudgetRepository budget,
     required Clock clock,
-    required DateTime startedAt,
+    required DayChanges dayChanges,
   }) : _subscriptions = subscriptions,
        _expenses = expenses,
        _budget = budget,
-       _clock = clock,
-       _month = startedAt {
+       _clock = clock {
     listenTo(subscriptions.changes);
     listenTo(expenses.changes);
     listenTo(budget.changes);
+    listenTo(dayChanges.stream);
   }
 
   static const _maxUpcoming = 4;
@@ -60,9 +54,6 @@ class HomeViewModel extends ViewModel {
   final BudgetRepository _budget;
   final Clock _clock;
 
-  // 起動したまま月をまたいでも変わらないのは既知の不具合。直すまで動きを変えない。
-  final DateTime _month;
-
   bool get isLoading =>
       _subscriptions.snapshot.isLoading ||
       _expenses.snapshot.isLoading ||
@@ -72,7 +63,7 @@ class HomeViewModel extends ViewModel {
   bool get isLoadFailed =>
       _subscriptions.snapshot.isLoadFailed || _expenses.snapshot.isLoadFailed;
 
-  DateTime get month => _month;
+  DateTime get month => _clock();
 
   int get activeSubscriptionCount => _active.length;
 
@@ -97,22 +88,11 @@ class HomeViewModel extends ViewModel {
     return BudgetStatus.good;
   }
 
-  int get upcomingCount =>
-      _subscriptions.snapshot.items.billedWithinWeek(_clock()).length;
+  int get upcomingCount => _weeklyPayments.length;
 
   /// 支払いの近い順。
-  List<UpcomingPayment> get upcomingPayments {
-    final now = _clock();
-    final items = _subscriptions.snapshot.items.billedWithinWeek(now)
-      ..sort((a, b) => a.nextBillingDate.compareTo(b.nextBillingDate));
-    return [
-      for (final item in items.take(_maxUpcoming))
-        UpcomingPayment(
-          subscription: item,
-          daysUntil: item.nextBillingDate.difference(now).inDays,
-        ),
-    ];
-  }
+  List<UpcomingPayment> get upcomingPayments =>
+      _weeklyPayments.take(_maxUpcoming).toList();
 
   /// 金額の大きい順。
   List<CategoryShare> get topCategories {
@@ -143,7 +123,10 @@ class HomeViewModel extends ViewModel {
 
   List<Subscription> get _active => _subscriptions.snapshot.items.active;
 
-  List<ExpenseEntry> get _monthly => _expenses.snapshot.items.inMonth(_month);
+  List<UpcomingPayment> get _weeklyPayments =>
+      _subscriptions.snapshot.items.paymentsWithinWeek(_clock());
+
+  List<ExpenseEntry> get _monthly => _expenses.snapshot.items.inMonth(month);
 
   BudgetSettings get _budgetSettings => _budget.settings;
 }

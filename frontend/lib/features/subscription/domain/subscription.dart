@@ -50,7 +50,6 @@ class Subscription {
     required this.price,
     required this.billingCycle,
     required this.startDate,
-    required this.nextBillingDate,
     required this.category,
     required this.createdAt,
     required this.updatedAt,
@@ -72,7 +71,6 @@ class Subscription {
   final int? customCycleDays;
 
   final DateTime startDate;
-  final DateTime nextBillingDate;
   final SubscriptionCategory category;
   final SubscriptionStatus status;
   final String? memo;

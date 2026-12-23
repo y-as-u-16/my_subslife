@@ -22,7 +22,11 @@ class SubscriptionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-    create: (context) => SubscriptionListViewModel(repository: context.read()),
+    create: (context) => SubscriptionListViewModel(
+      repository: context.read(),
+      clock: context.read(),
+      dayChanges: context.read(),
+    ),
     child: const _SubscriptionView(),
   );
 }
@@ -90,7 +94,8 @@ class _SubscriptionViewState extends State<_SubscriptionView> {
         else
           SliverSectionCard(
             itemCount: subscriptions.length,
-            itemBuilder: (_, index) => _buildRow(subscriptions[index]),
+            itemBuilder: (_, index) =>
+                _buildRow(viewModel, subscriptions[index]),
           ),
       ],
     );
@@ -138,8 +143,13 @@ class _SubscriptionViewState extends State<_SubscriptionView> {
     ),
   );
 
-  Widget _buildRow(Subscription subscription) {
-    final date = DateFormat('M月d日').format(subscription.nextBillingDate);
+  Widget _buildRow(
+    SubscriptionListViewModel viewModel,
+    Subscription subscription,
+  ) {
+    final date = DateFormat(
+      'M月d日',
+    ).format(viewModel.nextBillingDateOf(subscription));
     return ListRow(
       leading: RowCircle.icon(subscription.category.icon),
       title: subscription.name,

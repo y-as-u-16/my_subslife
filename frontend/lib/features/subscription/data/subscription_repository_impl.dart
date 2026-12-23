@@ -83,7 +83,6 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
     billingCycle: draft.billingCycle,
     customCycleDays: draft.customCycleDays,
     startDate: draft.startDate,
-    nextBillingDate: draft.nextBillingDate,
     category: draft.category,
     status: draft.status,
     memo: draft.memo,

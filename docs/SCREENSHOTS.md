@@ -37,4 +37,3 @@ op run --env-file=frontend/ios/.env.fastlane -- bundle exec ruby tools/appstore/
 ## 注意
 
 - 今のアプリは iPad にも対応しているため、App Store は 13 インチの iPad の画像も求める。この手順で作るのは iPhone の画像だけ
-- 合計や「あと◯日」の表示に既知の不具合（#16）があり、架空のデータはそれが出ない組み合わせにしている。直ったら年額のサブスクも入れてよい

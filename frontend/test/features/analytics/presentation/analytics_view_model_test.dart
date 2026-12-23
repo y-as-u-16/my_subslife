@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/repository/repository_snapshot.dart';
+import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/analytics/presentation/analytics_view_model.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
@@ -19,10 +20,11 @@ void main() {
       subscriptions: subscriptions,
       expenses: expenses,
       clock: () => DateTime(2025, 3, 20),
+      dayChanges: DayChanges(() => DateTime(2025, 3, 20)),
     );
   });
 
-  test('合計は月額換算、カテゴリ別は登録した料金のまま足す', () {
+  test('合計もカテゴリ別も、月額に換算して足す', () {
     subscriptions.emit(
       items: [
         subscription(price: 1000),
@@ -45,7 +47,7 @@ void main() {
     expect(viewModel.expenseTotal, 300);
     expect(viewModel.total, 2800);
     expect(viewModel.subscriptionAmounts, {
-      SubscriptionCategory.entertainment: 13000,
+      SubscriptionCategory.entertainment: 2000,
       SubscriptionCategory.work: 500,
     });
   });

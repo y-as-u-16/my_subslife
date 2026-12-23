@@ -1,16 +1,25 @@
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/repository/repository_snapshot.dart';
+import 'package:subslife/core/time/clock.dart';
+import 'package:subslife/core/time/day_changes.dart';
+import 'package:subslife/features/subscription/domain/billing_schedule.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/domain/subscription_repository.dart';
 import 'package:subslife/features/subscription/domain/subscription_summary.dart';
 
 class SubscriptionListViewModel extends ViewModel {
-  SubscriptionListViewModel({required SubscriptionRepository repository})
-    : _repository = repository {
+  SubscriptionListViewModel({
+    required SubscriptionRepository repository,
+    required Clock clock,
+    required DayChanges dayChanges,
+  }) : _repository = repository,
+       _clock = clock {
     listenTo(repository.changes);
+    listenTo(dayChanges.stream);
   }
 
   final SubscriptionRepository _repository;
+  final Clock _clock;
 
   String _searchQuery = '';
   SubscriptionStatus _selectedStatus = SubscriptionStatus.active;
@@ -47,6 +56,9 @@ class SubscriptionListViewModel extends ViewModel {
         )
         .toList();
   }
+
+  DateTime nextBillingDateOf(Subscription subscription) =>
+      subscription.nextBillingDate(from: _clock());
 
   int countOf(SubscriptionStatus status) => _items.withStatus(status).length;
 

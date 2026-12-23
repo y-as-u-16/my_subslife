@@ -20,6 +20,7 @@ class AnalyticsScreen extends StatelessWidget {
       subscriptions: context.read(),
       expenses: context.read(),
       clock: context.read(),
+      dayChanges: context.read(),
     ),
     child: const _AnalyticsView(),
   );

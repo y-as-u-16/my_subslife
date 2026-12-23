@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/repository/repository_snapshot.dart';
+import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/presentation/subscription_list_view_model.dart';
 
@@ -9,22 +10,29 @@ import '../../../support/samples.dart';
 void main() {
   late FakeSubscriptionRepository repository;
   late SubscriptionListViewModel viewModel;
+  late DayChanges dayChanges;
+  late DateTime now;
 
   List<String> visibleIds() =>
       viewModel.visibleSubscriptions.map((item) => item.id).toList();
 
   setUp(() {
     repository = FakeSubscriptionRepository();
-    viewModel = SubscriptionListViewModel(repository: repository);
+    now = DateTime(2025, 6, 14, 10);
+    dayChanges = DayChanges(() => now);
+    viewModel = SubscriptionListViewModel(
+      repository: repository,
+      clock: () => now,
+      dayChanges: dayChanges,
+    );
     repository.emit(
       items: [
-        subscription(price: 1000, nextBillingDate: DateTime(2025, 1, 22)),
+        subscription(price: 1000),
         subscription(
           id: 'work',
           name: 'GitHub',
           price: 500,
           category: SubscriptionCategory.work,
-          nextBillingDate: DateTime(2025, 2, 22),
         ),
         subscription(id: 'old', status: SubscriptionStatus.cancelled),
         subscription(id: 'trial', status: SubscriptionStatus.trial),
@@ -55,6 +63,19 @@ void main() {
     viewModel.search('');
     expect(visibleIds(), ['sub-1', 'work']);
     expect(viewModel.isSearching, isFalse);
+  });
+
+  test('次回請求日は、請求日を過ぎると次の回へ進む', () {
+    final item = subscription();
+    var notifications = 0;
+    viewModel.addListener(() => notifications++);
+    expect(viewModel.nextBillingDateOf(item), DateTime(2025, 6, 15));
+
+    now = DateTime(2025, 6, 16);
+    dayChanges.check();
+
+    expect(notifications, 1);
+    expect(viewModel.nextBillingDateOf(item), DateTime(2025, 7, 15));
   });
 
   test('集計は検索や絞り込みの影響を受けない', () {

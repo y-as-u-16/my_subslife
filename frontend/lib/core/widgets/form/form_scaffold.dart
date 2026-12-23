@@ -40,14 +40,18 @@ class FormScaffold extends StatelessWidget {
         ),
         body: Form(
           key: formKey,
-          child: ListView(
+          // ListView だと画面の外の欄が捨てられ、検証されずに保存できてしまう。
+          child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(
               context.gutter,
               24,
               context.gutter,
               24 + MediaQuery.viewPaddingOf(context).bottom,
             ),
-            children: children,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
           ),
         ),
       ),

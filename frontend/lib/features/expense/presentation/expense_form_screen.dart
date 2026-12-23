@@ -9,6 +9,7 @@ import 'package:subslife/core/widgets/form/form_scaffold.dart';
 import 'package:subslife/core/widgets/form/form_section.dart';
 import 'package:subslife/core/widgets/form/form_submit_button.dart';
 import 'package:subslife/core/widgets/form/form_text_field.dart';
+import 'package:subslife/core/widgets/form/form_validation.dart';
 import 'package:subslife/core/widgets/result_snack_bar.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/presentation/expense_form_view_model.dart';
@@ -74,7 +75,7 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
   }
 
   Future<void> _save(ExpenseFormViewModel viewModel) async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!_formKey.validateAndReveal()) return;
     await viewModel.save(amount: _amount.text, description: _description.text);
     if (!mounted) return;
     Navigator.of(context).pop();

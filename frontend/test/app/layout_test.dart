@@ -108,7 +108,7 @@ void main() {
 
       await tapAndSettle(tester, find.byTooltip('追加'));
       await tapAndSettle(tester, find.text('支出').last);
-      await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await tester.drag(find.byType(Form), const Offset(0, -3000));
       await settle(tester);
       await tapAndSettle(tester, find.text('追加する'));
       await tapAndSettle(tester, find.byType(BackButton));

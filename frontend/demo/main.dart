@@ -3,6 +3,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:subslife/app/app.dart';
 import 'package:subslife/app/app_dependencies.dart';
 import 'package:subslife/app/launch_splash.dart';
+import 'package:subslife/core/ads/ad_service.dart';
 import 'package:subslife/core/database/app_database.dart';
 import 'package:subslife/features/expense/domain/expense_draft.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
@@ -20,7 +21,8 @@ Future<void> main() async {
   final dependencies = AppDependencies(
     database: AppDatabase(),
     cloud: _NoCloud(),
-    clock: () => DateTime(2026, 12, 18, 10, 24),
+    clock: () => DateTime(2026, 12, 18, 9, 41),
+    ads: const _NoAds(),
   );
   await _seed(dependencies);
   runApp(
@@ -147,6 +149,13 @@ final _expenses = [
   (DateTime(2026, 8, 20, 11), 36200.0, ExpenseCategory.food, '食費まとめ'),
   (DateTime(2026, 7, 20, 11), 30100.0, ExpenseCategory.food, '食費まとめ'),
 ];
+
+class _NoAds extends AdService {
+  const _NoAds();
+
+  @override
+  String get bannerAdUnitId => '';
+}
 
 class _NoCloud implements CloudSyncService {
   @override

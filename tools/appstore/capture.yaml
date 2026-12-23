@@ -1,0 +1,20 @@
+appId: com.subslife.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: ".*予算まで.*"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 01-home
+- tapOn: "サブスク.*タブ.*"
+- waitForAnimationToEnd
+- takeScreenshot: 02-subscriptions
+- tapOn: "カレンダー.*タブ.*"
+- waitForAnimationToEnd
+- takeScreenshot: 03-calendar
+- tapOn: "家計簿.*タブ.*"
+- waitForAnimationToEnd
+- takeScreenshot: 04-expenses
+- tapOn: "分析.*タブ.*"
+- waitForAnimationToEnd
+- takeScreenshot: 05-analytics

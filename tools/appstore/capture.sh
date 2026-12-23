@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+#
+# 架空のデータを入れたアプリを新しいシミュレータで動かし、App Store 用の画面を撮る。
+#
+# 使い方: tools/appstore/capture.sh <書き出し先>
+
+set -euo pipefail
+
+[ $# -eq 1 ] || { echo "使い方: $0 <書き出し先>" >&2; exit 1; }
+command -v maestro >/dev/null || { echo "maestro がありません。https://docs.maestro.dev を見て入れてください" >&2; exit 1; }
+
+mkdir -p "$1"
+out=$(cd "$1" && pwd)
+here=$(cd "$(dirname "$0")" && pwd)
+cd "$here/../../frontend"
+
+# flutter build は ios/ を書き換える。終わったら戻せるよう、手元の変更が無いときだけ進める。
+if [ -n "$(git status --porcelain -- ios)" ]; then
+  echo "frontend/ios にコミットしていない変更があります。先にコミットしてください" >&2
+  exit 1
+fi
+
+device=
+cleanup() {
+  git checkout -q -- ios
+  if [ -n "$device" ]; then
+    xcrun simctl shutdown "$device" 2>/dev/null || true
+    xcrun simctl delete "$device"
+  fi
+}
+trap cleanup EXIT
+
+fvm flutter build ios --simulator --debug -t demo/main.dart
+
+# 前の撮影のデータが残らず、ほかの作業で使っている端末にも触れないよう、毎回作って最後に消す。
+device=$(xcrun simctl create "SubsLife Screenshots" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max)
+xcrun simctl boot "$device"
+xcrun simctl bootstatus "$device" -b >/dev/null
+xcrun simctl status_bar "$device" override --time "9:41" \
+  --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
+xcrun simctl install "$device" build/ios/iphonesimulator/Runner.app
+
+cd "$out"
+maestro --device "$device" test "$here/capture.yaml"

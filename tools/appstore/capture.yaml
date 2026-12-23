@@ -2,19 +2,37 @@ appId: com.subslife.app
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: ".*予算まで.*"
+    visible: "[\\s\\S]*予算まで[\\s\\S]*"
     timeout: 60000
+
+# 初めて開くタブは描画が遅れ、前の画面が撮れてしまう。先に全部を一度開いておく。
+- tapOn: "サブスク\\s+タブ: 2/5"
+- tapOn: "カレンダー\\s+タブ: 3/5"
+- tapOn: "家計簿\\s+タブ: 4/5"
+- tapOn: "分析\\s+タブ: 5/5"
+- tapOn: "ホーム\\s+タブ: 1/5"
+
+# タブと同じ言葉が画面の中にもあるため、切り替わったことを、その画面にしか無い言葉で確かめる。
+- assertVisible: "[\\s\\S]*予算まで[\\s\\S]*"
 - waitForAnimationToEnd
 - takeScreenshot: 01-home
-- tapOn: "サブスク.*タブ.*"
+- tapOn: "サブスク\\s+タブ: 2/5"
+- assertVisible: "検索"
 - waitForAnimationToEnd
 - takeScreenshot: 02-subscriptions
-- tapOn: "カレンダー.*タブ.*"
+- tapOn: "カレンダー\\s+タブ: 3/5"
+- assertVisible: "[\\s\\S]*今月の支払い[\\s\\S]*"
 - waitForAnimationToEnd
 - takeScreenshot: 03-calendar
-- tapOn: "家計簿.*タブ.*"
+- tapOn: "家計簿\\s+タブ: 4/5"
+- assertVisible: "[\\s\\S]*支出一覧[\\s\\S]*"
 - waitForAnimationToEnd
 - takeScreenshot: 04-expenses
-- tapOn: "分析.*タブ.*"
+- tapOn: "分析\\s+タブ: 5/5"
+- assertVisible: "[\\s\\S]*今月の合計[\\s\\S]*"
+- swipe:
+    start: "50%,70%"
+    end: "50%,41%"
+    duration: 1500
 - waitForAnimationToEnd
 - takeScreenshot: 05-analytics

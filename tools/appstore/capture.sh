@@ -12,7 +12,8 @@ command -v maestro >/dev/null || { echo "maestro がありません。https://do
 mkdir -p "$1"
 out=$(cd "$1" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
-cd "$here/../../frontend"
+app=$(cd "$here/../../frontend" && pwd)
+cd "$app"
 
 # flutter build は ios/ を書き換える。終わったら戻せるよう、手元の変更が無いときだけ進める。
 if [ -n "$(git status --porcelain -- ios)" ]; then
@@ -22,7 +23,7 @@ fi
 
 device=
 cleanup() {
-  git checkout -q -- ios
+  git -C "$app" checkout -q -- ios
   if [ -n "$device" ]; then
     xcrun simctl shutdown "$device" 2>/dev/null || true
     xcrun simctl delete "$device"
@@ -37,8 +38,14 @@ device=$(xcrun simctl create "SubsLife Screenshots" com.apple.CoreSimulator.SimD
 xcrun simctl boot "$device"
 xcrun simctl bootstatus "$device" -b >/dev/null
 xcrun simctl status_bar "$device" override --time "9:41" \
-  --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
+  --batteryState discharging --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
 xcrun simctl install "$device" build/ios/iphonesimulator/Runner.app
 
 cd "$out"
 maestro --device "$device" test "$here/capture.yaml"
+
+# 時計などは止めてあるので、画面が切り替わっていなければ同じ画像になる。
+if [ -n "$(shasum ./*.png | cut -d' ' -f1 | sort | uniq -d)" ]; then
+  echo "同じ画面が 2 枚撮れています。もう一度実行してください" >&2
+  exit 1
+fi

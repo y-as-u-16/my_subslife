@@ -21,7 +21,8 @@ Future<void> main() async {
   final dependencies = AppDependencies(
     database: AppDatabase(),
     cloud: _NoCloud(),
-    clock: () => DateTime(2026, 12, 18, 9, 41),
+    // 0 時にしないと、既知の不具合（#16）で「あと◯日」が 1 日少なく出る。
+    clock: () => DateTime(2026, 12, 18),
     ads: const _NoAds(),
   );
   await _seed(dependencies);
@@ -67,6 +68,7 @@ Future<void> _seed(AppDependencies dependencies) async {
 const _active = SubscriptionStatus.active;
 const _monthly = BillingCycle.monthly;
 
+// 年額や翌月の支払いを混ぜると、既知の不具合（#16）で画面どうしの合計がそろわない。
 final _subscriptions = [
   (
     'シネマ見放題',
@@ -106,15 +108,15 @@ final _subscriptions = [
     _monthly,
     SubscriptionCategory.education,
     _active,
-    DateTime(2027, 1, 5),
+    DateTime(2026, 12, 29),
   ),
   (
     'デザインツール',
-    28800.0,
-    BillingCycle.yearly,
+    2400.0,
+    _monthly,
     SubscriptionCategory.work,
     _active,
-    DateTime(2027, 3, 1),
+    DateTime(2026, 12, 28),
   ),
   (
     'ニュース電子版',

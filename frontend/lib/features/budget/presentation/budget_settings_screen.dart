@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/core/format/amount_format.dart';
@@ -53,22 +51,33 @@ class _BudgetSettingsViewState extends State<_BudgetSettingsView> {
       _showResult('有効な金額を入力してください', isSuccess: false);
       return;
     }
-    try {
-      await viewModel.saveBudget(budget);
+    if (await _saved(viewModel.saveBudget(budget))) {
       _showResult('予算を更新しました', isSuccess: true);
-    } on Object catch (error) {
-      _showResult('予算の保存に失敗しました: $error', isSuccess: false);
     }
   }
 
-  void _cancel(BudgetSettingsViewModel viewModel) {
+  void _startEditing(BudgetSettingsViewModel viewModel) {
     _budgetInput.text = formatAmount(viewModel.monthlyBudget);
-    viewModel.cancelEditing();
+    viewModel.startEditing();
   }
 
-  void _applyPreset(BudgetSettingsViewModel viewModel, double amount) {
-    unawaited(viewModel.applyPreset(amount));
+  Future<void> _applyPreset(
+    BudgetSettingsViewModel viewModel,
+    double amount,
+  ) async {
+    if (!await _saved(viewModel.applyPreset(amount)) || !mounted) return;
     _budgetInput.text = formatAmount(amount);
+  }
+
+  /// 保存できたかを返す。できなければ、その場で知らせる。
+  Future<bool> _saved(Future<void> saving) async {
+    try {
+      await saving;
+      return true;
+    } on Object {
+      _showResult('予算の設定を保存できませんでした。もう一度お試しください', isSuccess: false);
+      return false;
+    }
   }
 
   void _showResult(String message, {required bool isSuccess}) {
@@ -85,8 +94,8 @@ class _BudgetSettingsViewState extends State<_BudgetSettingsView> {
         monthlyBudget: viewModel.monthlyBudget,
         isEditing: viewModel.isEditing,
         inputController: _budgetInput,
-        onEdit: viewModel.startEditing,
-        onCancel: () => _cancel(viewModel),
+        onEdit: () => _startEditing(viewModel),
+        onCancel: viewModel.cancelEditing,
         onSave: () => _save(viewModel),
       ),
       slivers: [
@@ -105,12 +114,14 @@ class _BudgetSettingsViewState extends State<_BudgetSettingsView> {
                   title: const Text('予算通知'),
                   subtitle: const Text('予算に近づいた時に通知'),
                   value: viewModel.isNotificationEnabled,
-                  onChanged: viewModel.setNotificationEnabled,
+                  onChanged: (isEnabled) =>
+                      _saved(viewModel.setNotificationEnabled(isEnabled)),
                 ),
                 BudgetWarningField(
                   threshold: viewModel.warningThreshold,
                   onChanged: viewModel.previewWarningThreshold,
-                  onDecided: viewModel.saveWarningThreshold,
+                  onDecided: (threshold) =>
+                      _saved(viewModel.saveWarningThreshold(threshold)),
                 ),
               ],
             ),

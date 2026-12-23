@@ -30,6 +30,8 @@ class BudgetRepositoryImpl implements BudgetRepository {
     _changes.add(null);
     try {
       final prefs = await SharedPreferences.getInstance();
+      // 書き込みに失敗した値も手元の控えには残るので、端末から読み直す。
+      await prefs.reload();
       _settings = const BudgetSettings().copyWith(
         monthlyBudget: prefs.getDouble(_budgetKey),
         isNotificationEnabled: prefs.getBool(_notificationKey),
@@ -74,11 +76,12 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
   Future<void> _save(
     BudgetSettings Function(BudgetSettings settings) apply, {
-    required Future<void> Function(SharedPreferences prefs) write,
+    required Future<bool> Function(SharedPreferences prefs) write,
     required String failureMessage,
   }) async {
     try {
-      await write(await SharedPreferences.getInstance());
+      final isSaved = await write(await SharedPreferences.getInstance());
+      if (!isSaved) throw Exception('端末が保存を受け付けなかった');
     } on Object catch (error) {
       debugPrint('$failureMessage: $error');
       throw Exception(failureMessage);

@@ -40,7 +40,6 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
       createdAt: _clock(),
     );
     return _store.write(
-      RepositoryOperation.add,
       save: () => _service.insert(expense),
       apply: (items) => [...items, expense],
     );
@@ -55,7 +54,6 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
       date: draft.date,
     );
     return _store.write(
-      RepositoryOperation.update,
       save: () => _service.update(expense),
       apply: (items) =>
           items.map((item) => item.id == expense.id ? expense : item),
@@ -64,11 +62,7 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
 
   @override
   Future<void> delete(String id) => _store.write(
-    RepositoryOperation.delete,
     save: () => _service.delete(id),
     apply: (items) => items.where((item) => item.id != id),
   );
-
-  @override
-  void clearFailure() => _store.clearFailure();
 }

@@ -84,8 +84,8 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
         memo: _memo.text,
       );
       _closeWith(viewModel.isEditing ? 'サブスクリプションを更新しました' : 'サブスクリプションを追加しました');
-    } on Object catch (error) {
-      _showResult('エラーが発生しました: $error', isSuccess: false);
+    } on Object {
+      _showResult('サブスクリプションを保存できませんでした。もう一度お試しください', isSuccess: false);
     }
   }
 
@@ -99,8 +99,8 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
     try {
       await viewModel.delete();
       _closeWith('サブスクリプションを削除しました');
-    } on Object catch (error) {
-      _showResult('削除に失敗しました: $error', isSuccess: false);
+    } on Object {
+      _showResult('サブスクリプションを削除できませんでした。もう一度お試しください', isSuccess: false);
     }
   }
 

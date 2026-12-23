@@ -84,8 +84,8 @@ class _SubscriptionViewState extends State<_SubscriptionView> {
         ),
       ],
       isLoading: viewModel.isLoading,
-      errorMessage: viewModel.errorMessage,
-      onRetry: viewModel.retry,
+      errorMessage: viewModel.isLoadFailed ? '記録を読み込めませんでした' : null,
+      onRetry: viewModel.load,
       hero: _buildHero(viewModel),
       slivers: [
         SliverToBoxAdapter(child: _buildFilters(viewModel)),

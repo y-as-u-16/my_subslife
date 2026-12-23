@@ -39,7 +39,6 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
       updatedAt: now,
     );
     return _store.write(
-      RepositoryOperation.add,
       save: () => _service.insert(subscription),
       apply: (items) => [...items, subscription],
     );
@@ -54,7 +53,6 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
       updatedAt: _clock(),
     );
     return _store.write(
-      RepositoryOperation.update,
       save: () => _service.update(subscription),
       apply: (items) =>
           items.map((item) => item.id == subscription.id ? subscription : item),
@@ -63,13 +61,9 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
 
   @override
   Future<void> delete(String id) => _store.write(
-    RepositoryOperation.delete,
     save: () => _service.delete(id),
     apply: (items) => items.where((item) => item.id != id),
   );
-
-  @override
-  void clearFailure() => _store.clearFailure();
 
   Subscription _fromDraft(
     SubscriptionDraft draft, {

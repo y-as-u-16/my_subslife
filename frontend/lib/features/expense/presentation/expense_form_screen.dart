@@ -76,14 +76,25 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
 
   Future<void> _save(ExpenseFormViewModel viewModel) async {
     if (!_formKey.validateAndReveal()) return;
-    await viewModel.save(amount: _amount.text, description: _description.text);
+    try {
+      await viewModel.save(
+        amount: _amount.text,
+        description: _description.text,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      _showResult(
+        viewModel.isEditing ? '支出を更新しました' : '支出を追加しました',
+        isSuccess: true,
+      );
+    } on Object {
+      _showResult('支出を保存できませんでした。もう一度お試しください', isSuccess: false);
+    }
+  }
+
+  void _showResult(String message, {required bool isSuccess}) {
     if (!mounted) return;
-    Navigator.of(context).pop();
-    showResult(
-      context,
-      viewModel.isEditing ? '支出を更新しました' : '支出を追加しました',
-      isSuccess: true,
-    );
+    showResult(context, message, isSuccess: isSuccess);
   }
 
   @override

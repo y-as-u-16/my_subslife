@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,6 +20,9 @@ class TestApp {
   final LegacyDatabase database;
   final _appDatabase = AppDatabase();
   int _clockReads = 0;
+
+  /// 起動してから、時計をどれだけ進めたか。
+  Duration elapsed = Duration.zero;
 
   static Future<TestApp> prepare({
     Map<String, Object> preferences = const {},
@@ -50,7 +54,7 @@ class TestApp {
   }
 
   // 止まった時計だと、フォームを開いた時刻と保存した時刻が同じになってしまう。
-  DateTime _tick() => now.add(Duration(milliseconds: _clockReads++));
+  DateTime _tick() => now.add(elapsed + Duration(milliseconds: _clockReads++));
 
   Future<List<Map<String, Object?>>> rows(
     WidgetTester tester,
@@ -110,3 +114,22 @@ Future<void> openTab(WidgetTester tester, String label) =>
     tapAndSettle(tester, find.text(label).last);
 
 String isoDate(DateTime date) => date.toIso8601String();
+
+/// アプリを裏に回してから戻す。裏にいる間に [whileAway] を行う。
+void leaveAndReturn(WidgetTester tester, {required VoidCallback whileAway}) {
+  for (final state in [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+  }
+  whileAway();
+  for (final state in [
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+  }
+}

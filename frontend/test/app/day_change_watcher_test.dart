@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/app/day_change_watcher.dart';
 import 'package:subslife/core/time/day_changes.dart';
 
+import '../support/test_app.dart';
+
 void main() {
   late DateTime now;
   late DayChanges dayChanges;
@@ -33,22 +35,8 @@ void main() {
 
   testWidgets('裏にいる間に日付が変わったら、戻ったときに伝える', (tester) async {
     await show(tester);
-    for (final state in [
-      AppLifecycleState.inactive,
-      AppLifecycleState.hidden,
-      AppLifecycleState.paused,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
 
-    now = DateTime(2025, 7, 1, 8);
-    for (final state in [
-      AppLifecycleState.hidden,
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
+    leaveAndReturn(tester, whileAway: () => now = DateTime(2025, 7, 1, 8));
 
     expect(changes, 1);
   });

@@ -10,16 +10,20 @@ import '../../../support/samples.dart';
 void main() {
   late FakeSubscriptionRepository subscriptions;
   late FakeExpenseRepository expenses;
+  late DateTime now;
+  late DayChanges dayChanges;
   late AnalyticsViewModel viewModel;
 
   setUp(() {
     subscriptions = FakeSubscriptionRepository();
     expenses = FakeExpenseRepository();
+    now = DateTime(2025, 3, 20);
+    dayChanges = DayChanges(() => now);
     viewModel = AnalyticsViewModel(
       subscriptions: subscriptions,
       expenses: expenses,
-      clock: () => DateTime(2025, 3, 20),
-      dayChanges: DayChanges(() => DateTime(2025, 3, 20)),
+      clock: () => now,
+      dayChanges: dayChanges,
     );
   });
 
@@ -90,6 +94,24 @@ void main() {
 
     expect(viewModel.selectedTab, AnalyticsTab.expense);
     expect(notifications, 1);
+  });
+
+  test('日付が変わって月をまたぐと、新しい月の支出にする', () {
+    expenses.emit(
+      items: [
+        expense(id: '1', amount: 100, date: DateTime(2025, 3, 5)),
+        expense(id: '2', amount: 900, date: DateTime(2025, 4)),
+      ],
+    );
+    var notifications = 0;
+    viewModel.addListener(() => notifications++);
+    expect(viewModel.expenseTotal, 100);
+
+    now = DateTime(2025, 4);
+    dayChanges.check();
+
+    expect(notifications, 1);
+    expect(viewModel.expenseTotal, 900);
   });
 
   test('どちらかが読み込み中なら、読み込み中とする', () {

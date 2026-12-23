@@ -485,6 +485,26 @@ void main() {
     });
   });
 
+  testWidgets('裏にいる間に月をまたぐと、戻ったときに新しい月と日数になる', (tester) async {
+    await tester.runAsync(
+      () => app.database.create(
+        subscriptions: [subscriptionRow(startDate: '2025-01-25T00:00:00.000')],
+      ),
+    );
+    await app.launch(tester);
+    expect(find.text('6月'), findsOneWidget);
+    expect(find.textContaining('あと7日'), findsOneWidget);
+
+    leaveAndReturn(
+      tester,
+      whileAway: () => app.elapsed = const Duration(days: 33),
+    );
+    await settle(tester);
+
+    expect(find.text('7月'), findsOneWidget);
+    expect(find.textContaining('あと4日'), findsOneWidget);
+  });
+
   group('予算の設定', () {
     testWidgets('金額を変えると端末に保存され、ホームの判定に反映される', (tester) async {
       await tester.runAsync(

@@ -39,10 +39,10 @@ void main() {
       expect(find.text('コーヒー'), findsOneWidget);
 
       await rename(tester, 'hidden', 'expense_entries');
-      await waitForSnackBarToClose(tester);
       await tapAndSettle(tester, find.text('追加する'));
 
       expect(find.text('支出を追加しました'), findsOneWidget);
+      expect(find.text(saveError), findsNothing);
       expect(await app.rows(tester, 'expense_entries'), hasLength(1));
     });
 

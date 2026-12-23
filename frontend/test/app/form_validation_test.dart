@@ -41,6 +41,16 @@ void main() {
     expect(await app.rows(tester, 'subscriptions'), isEmpty);
   });
 
+  testWidgets('ほかを入力して名前だけが空でも、保存せずに名前の欄まで戻る', (tester) async {
+    await openSubscriptionForm(tester);
+    await tester.enterText(find.byType(TextFormField).at(1), '980');
+
+    await save(tester);
+
+    expect(find.text('サービス名を入力してください').hitTestable(), findsOneWidget);
+    expect(await app.rows(tester, 'subscriptions'), isEmpty);
+  });
+
   testWidgets('途中の欄だけが不正なら、その欄まで戻る', (tester) async {
     await openSubscriptionForm(tester);
     await tester.enterText(find.byType(TextFormField).at(0), 'Spotify');

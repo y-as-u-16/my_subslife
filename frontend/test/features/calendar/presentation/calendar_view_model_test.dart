@@ -11,18 +11,20 @@ void main() {
   late FakeSubscriptionRepository subscriptions;
   late FakeExpenseRepository expenses;
   late DateTime now;
+  late DayChanges dayChanges;
 
   CalendarViewModel create() => CalendarViewModel(
     subscriptions: subscriptions,
     expenses: expenses,
     clock: () => now,
-    dayChanges: DayChanges(() => now),
+    dayChanges: dayChanges,
   );
 
   setUp(() {
     subscriptions = FakeSubscriptionRepository();
     expenses = FakeExpenseRepository();
     now = DateTime(2025, 1, 15, 9);
+    dayChanges = DayChanges(() => now);
     subscriptions.emit(
       items: [
         subscription(startDate: DateTime(2024, 10, 15)),
@@ -111,6 +113,20 @@ void main() {
     expect(viewModel.focusedDay, DateTime(2030, 12, 31));
     expect(viewModel.canShowPreviousMonth, isTrue);
     expect(viewModel.canShowNextMonth, isFalse);
+  });
+
+  test('日付が変わると、今日と今月の件数を新しくする', () {
+    final viewModel = create();
+    var notifications = 0;
+    viewModel.addListener(() => notifications++);
+    expect(viewModel.monthlyPaymentCount, 2);
+
+    now = DateTime(2025, 2);
+    dayChanges.check();
+
+    expect(notifications, 1);
+    expect(viewModel.today, now);
+    expect(viewModel.monthlyPaymentCount, 1);
   });
 
   test('年が変わると、開ける範囲も先へ延びる', () {

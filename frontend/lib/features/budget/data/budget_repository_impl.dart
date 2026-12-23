@@ -8,7 +8,6 @@ import 'package:subslife/features/budget/domain/budget_settings.dart';
 class BudgetRepositoryImpl implements BudgetRepository {
   // 既存の利用者の設定を読むため、キーは変えられない。
   static const _budgetKey = 'monthly_budget';
-  static const _notificationKey = 'budget_notification_enabled';
   static const _thresholdKey = 'budget_warning_threshold';
 
   final _changes = StreamController<void>.broadcast(sync: true);
@@ -34,7 +33,6 @@ class BudgetRepositoryImpl implements BudgetRepository {
       await prefs.reload();
       _settings = const BudgetSettings().copyWith(
         monthlyBudget: prefs.getDouble(_budgetKey),
-        isNotificationEnabled: prefs.getBool(_notificationKey),
         warningThreshold: prefs.getDouble(_thresholdKey),
       );
     } on Object catch (error) {
@@ -54,13 +52,6 @@ class BudgetRepositoryImpl implements BudgetRepository {
       failureMessage: '予算の設定に失敗しました',
     );
   }
-
-  @override
-  Future<void> setNotificationEnabled({required bool isEnabled}) => _save(
-    (settings) => settings.copyWith(isNotificationEnabled: isEnabled),
-    write: (prefs) => prefs.setBool(_notificationKey, isEnabled),
-    failureMessage: '通知設定の変更に失敗しました',
-  );
 
   @override
   Future<void> setWarningThreshold(double threshold) async {

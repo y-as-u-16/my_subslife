@@ -92,10 +92,6 @@ class FakeBudgetRepository implements BudgetRepository {
       _save(settings.copyWith(monthlyBudget: budget));
 
   @override
-  Future<void> setNotificationEnabled({required bool isEnabled}) =>
-      _save(settings.copyWith(isNotificationEnabled: isEnabled));
-
-  @override
   Future<void> setWarningThreshold(double threshold) =>
       _save(settings.copyWith(warningThreshold: threshold));
 

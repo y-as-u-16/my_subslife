@@ -107,16 +107,9 @@ class _BudgetSettingsViewState extends State<_BudgetSettingsView> {
                 for (final preset in _presets) _buildPreset(viewModel, preset),
               ],
             ),
-            const SectionTitle('お知らせ'),
+            const SectionTitle('警告'),
             SectionCard(
               children: [
-                SwitchListTile(
-                  title: const Text('予算通知'),
-                  subtitle: const Text('予算に近づいた時に通知'),
-                  value: viewModel.isNotificationEnabled,
-                  onChanged: (isEnabled) =>
-                      _saved(viewModel.setNotificationEnabled(isEnabled)),
-                ),
                 BudgetWarningField(
                   threshold: viewModel.warningThreshold,
                   onChanged: viewModel.previewWarningThreshold,

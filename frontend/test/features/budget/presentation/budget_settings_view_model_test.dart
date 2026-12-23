@@ -13,7 +13,6 @@ void main() {
     repository = FakeBudgetRepository()
       ..settings = const BudgetSettings(
         monthlyBudget: 50000,
-        isNotificationEnabled: false,
         warningThreshold: 0.6,
       );
     notifications = 0;
@@ -21,9 +20,8 @@ void main() {
       ..addListener(() => notifications++);
   });
 
-  test('保存済みの予算と通知の設定を出す', () {
+  test('保存済みの予算を出す', () {
     expect(viewModel.monthlyBudget, 50000);
-    expect(viewModel.isNotificationEnabled, isFalse);
   });
 
   test('保存済みの警告の割合を、開いたときから出す', () {
@@ -69,12 +67,10 @@ void main() {
     expect(viewModel.monthlyBudget, 50000);
   });
 
-  test('よく使う金額と通知は、選ぶとすぐ保存する', () async {
+  test('よく使う金額は、選ぶとすぐ保存する', () async {
     await viewModel.applyPreset(100000);
-    await viewModel.setNotificationEnabled(true);
 
     expect(repository.settings.monthlyBudget, 100000);
-    expect(repository.settings.isNotificationEnabled, isTrue);
   });
 
   test('スライダーは動かす間は保存せず、離したときに保存する', () async {
@@ -111,9 +107,9 @@ void main() {
   });
 
   test('保存した設定が変わったら画面へ伝える', () async {
-    await repository.setNotificationEnabled(isEnabled: true);
+    await repository.setMonthlyBudget(70000);
 
     expect(notifications, 1);
-    expect(viewModel.isNotificationEnabled, isTrue);
+    expect(viewModel.monthlyBudget, 70000);
   });
 }

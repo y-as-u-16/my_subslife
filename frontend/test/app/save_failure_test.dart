@@ -136,15 +136,6 @@ void main() {
       expect(find.text('5,000円'), findsOneWidget);
     });
 
-    testWidgets('通知を保存できなければ知らせ、スイッチは元のまま', (tester) async {
-      await openWithBrokenStorage(tester);
-
-      await tapAndSettle(tester, find.byType(Switch));
-
-      expect(find.text(saveError), findsOneWidget);
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-    });
-
     testWidgets('警告の割合を保存できなければ知らせ、元の割合に戻す', (tester) async {
       await openWithBrokenStorage(tester);
 

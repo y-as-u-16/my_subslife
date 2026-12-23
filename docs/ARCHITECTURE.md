@@ -77,10 +77,10 @@ frontend/lib/
 すでに使っている人のデータを読めなくなるので、次の名前は変えません。
 
 - SQLite のファイル名 `subslife.db`、テーブル `subscriptions`・`expense_entries` とその列
-- 端末の設定のキー `monthly_budget`・`budget_notification_enabled`・`budget_warning_threshold`
+- 端末の設定のキー `monthly_budget`・`budget_warning_threshold`
 - `BillingCycle` などの列挙型の `value`
 
-`cloud_sync_enabled` は、やめたクラウド同期の設定です。使っていた人の端末に残っているので、別の意味で使い回しません。
+`cloud_sync_enabled`（やめたクラウド同期）と `budget_notification_enabled`（通知の仕組みができるまで隠した予算通知）は、今は読み書きしません。使っていた人の端末に値が残っているので、別の意味で使い回しません。
 
 `subscriptions.nextBillingDate` は、保存した時点の次回請求日です。日が過ぎると古くなるので、アプリは読まずに、開始日と周期から毎回計算します（`BillingSchedule`）。空にできない列なので、書き込みは続けます。
 

@@ -15,8 +15,6 @@ class BudgetSettingsViewModel extends ViewModel {
 
   double get monthlyBudget => _repository.settings.monthlyBudget;
 
-  bool get isNotificationEnabled => _repository.settings.isNotificationEnabled;
-
   /// スライダーの位置。指を離すまでは保存しない。
   double get warningThreshold =>
       _previewThreshold ?? _repository.settings.warningThreshold;
@@ -40,9 +38,6 @@ class BudgetSettingsViewModel extends ViewModel {
 
   Future<void> applyPreset(double budget) =>
       _repository.setMonthlyBudget(budget);
-
-  Future<void> setNotificationEnabled(bool isEnabled) =>
-      _repository.setNotificationEnabled(isEnabled: isEnabled);
 
   void previewWarningThreshold(double threshold) {
     _previewThreshold = threshold;

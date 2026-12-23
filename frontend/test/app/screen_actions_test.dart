@@ -176,14 +176,5 @@ void main() {
       await tapAndSettle(tester, find.text('予算を変更'));
       expect(find.text('100,000'), findsOneWidget);
     });
-
-    testWidgets('通知のスイッチは、押すとすぐ見た目も変わる', (tester) async {
-      await app.launch(tester);
-      await tapAndSettle(tester, find.byIcon(Icons.tune_rounded));
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-
-      await tapAndSettle(tester, find.byType(Switch));
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
-    });
   });
 }

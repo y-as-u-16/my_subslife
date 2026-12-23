@@ -514,9 +514,6 @@ void main() {
       final preferences = await SharedPreferences.getInstance();
       expect(preferences.getDouble('monthly_budget'), 5000.0);
 
-      await tapAndSettle(tester, find.byType(Switch));
-      expect(preferences.getBool('budget_notification_enabled'), isFalse);
-
       await tapAndSettle(tester, find.byType(BackButton));
       expect(find.text('予算を超えた額'), findsOneWidget);
       expect(find.text('5,000円中 100%'), findsOneWidget);
@@ -534,7 +531,11 @@ void main() {
 
       await tapAndSettle(tester, find.byIcon(Icons.tune_rounded));
       expect(find.text('予算の60%で警告'), findsOneWidget);
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(find.byType(Switch), findsNothing);
+
+      await tapAndSettle(tester, find.text('節約志向'));
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getBool('budget_notification_enabled'), isFalse);
     });
 
     testWidgets('よく使う金額と警告の割合は、選ぶとすぐ保存される', (tester) async {

@@ -8,7 +8,6 @@ import 'package:subslife/app/app.dart';
 import 'package:subslife/app/app_dependencies.dart';
 import 'package:subslife/core/database/app_database.dart';
 
-import 'fake_cloud.dart';
 import 'legacy_database.dart';
 
 /// 本物の SQLite につないだアプリ全体を起動する。
@@ -44,11 +43,7 @@ class TestApp {
     await tester.runAsync(() => _appDatabase.connection);
     await tester.pumpWidget(
       SubsLifeApp(
-        dependencies: AppDependencies(
-          database: _appDatabase,
-          cloud: FakeCloud(),
-          clock: _tick,
-        ),
+        dependencies: AppDependencies(database: _appDatabase, clock: _tick),
       ),
     );
     await settle(tester);

@@ -11,7 +11,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../frontend" || exit 1
 LIB=lib
 SELF='package:subslife'
 MAX_LINES=800
-STORAGE="package:(sqflite|sqflite_[a-z_]+|shared_preferences|cloud_firestore|firebase_[a-z_]+)/"
+STORAGE="package:(sqflite|sqflite_[a-z_]+|shared_preferences)/"
 violations=0
 
 if [ ! -d "$LIB/features" ]; then
@@ -34,7 +34,7 @@ report() {
 }
 
 dart_files() {
-  find "$LIB" -name '*.dart' -path "$1" ! -name 'firebase_options.dart'
+  find "$LIB" -name '*.dart' -path "$1"
 }
 
 # $1 に合うパスのファイルから、import・export・part の行を取り出す。
@@ -62,7 +62,7 @@ done < <(directives '*/features/*/domain/*' |
 while read -r hit; do
   report "presentation は domain の抽象クラスだけを見ます（ルール 2）" <<<"$hit"
 done < <(directives '*/features/*/presentation/*' |
-  grep -E "/data/|$SELF/core/(database|firebase)/|$STORAGE")
+  grep -E "/data/|$SELF/core/database/|$STORAGE")
 
 # ルール 3: ViewModel は画面の部品を知らない。使ってよいものだけを並べる。
 while read -r hit; do
@@ -87,17 +87,14 @@ done < <(directives '*/features/*/data/*' | grep -E "/presentation/|package:flut
 
 for feature_dir in "$LIB"/features/*/; do
   feature=$(basename "$feature_dir")
-  allowed=$feature
-  # クラウド同期は、端末にあるサブスクと支出をまとめて送るのが役目なので例外。
-  [ "$feature" = settings ] && allowed="settings|subscription|expense"
   while read -r hit; do
     report "ほかの機能の data は使えません。domain を通してください（ルール 5）" <<<"$hit"
   done < <(directives "*/features/$feature/*" |
     grep -E "$SELF/features/[a-z_]+/data/" |
-    grep -vE "$SELF/features/($allowed)/data/")
+    grep -vE "$SELF/features/$feature/data/")
 done
 
-# ルール 6: core は機能を知らず、機能は app を知らない。保存先に触れる core は 2 つだけ。
+# ルール 6: core は機能を知らず、機能は app を知らない。保存先に触れる core は database だけ。
 while read -r hit; do
   report "core は features と app を参照できません（ルール 6）" <<<"$hit"
 done < <(directives "$LIB/core/*" | grep -E "$SELF/(features|app)/|$SELF/main\.dart")
@@ -105,16 +102,15 @@ while read -r hit; do
   report "features は app を参照できません（ルール 6）" <<<"$hit"
 done < <(directives "$LIB/features/*" | grep -E "$SELF/app/|$SELF/main\.dart")
 while read -r hit; do
-  report "core で保存先に触れるのは database と firebase だけです（ルール 6）" <<<"$hit"
+  report "core で保存先に触れるのは database だけです（ルール 6）" <<<"$hit"
 done < <(directives "$LIB/core/*" |
-  grep -vE "^$LIB/core/(database|firebase)/" |
-  grep -E "$SELF/core/(database|firebase)/|$STORAGE")
+  grep -vE "^$LIB/core/database/" |
+  grep -E "$SELF/core/database/|$STORAGE")
 
 # ルール 7: 共有するものは app で組み立てて渡す。
 while read -r hit; do
   report "シングルトンにせず、app/app_dependencies.dart で組み立てて渡してください（ルール 7）" <<<"$hit"
-done < <(code "$LIB/*" 'static .*(_?instance\b|\b[A-Z][A-Za-z]*\._\()|static (late )?[A-Z][A-Za-z<>]*\? |Firebase[A-Za-z]*\.instance' |
-  grep -v "^$LIB/main\.dart:")
+done < <(code "$LIB/*" 'static .*(_?instance\b|\b[A-Z][A-Za-z]*\._\()|static (late )?[A-Z][A-Za-z<>]*\? ')
 
 # ルール 8: 現在時刻は Clock で受け取る。
 while read -r hit; do

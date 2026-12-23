@@ -7,11 +7,10 @@ import 'package:subslife/core/ads/ad_service.dart';
 import 'package:subslife/core/database/app_database.dart';
 import 'package:subslife/features/expense/domain/expense_draft.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
-import 'package:subslife/features/settings/data/cloud_sync_service.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/domain/subscription_draft.dart';
 
-/// 架空のデータだけで動かす、撮影用の入り口。Firebase と広告は使わない。
+/// 架空のデータだけで動かす、撮影用の入り口。広告は使わない。
 Future<void> main() async {
   final launch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +19,6 @@ Future<void> main() async {
 
   final dependencies = AppDependencies(
     database: AppDatabase(),
-    cloud: _NoCloud(),
     clock: () => DateTime(2026, 12, 18),
     ads: const _NoAds(),
   );
@@ -155,18 +153,4 @@ class _NoAds extends AdService {
 
   @override
   String get bannerAdUnitId => '';
-}
-
-class _NoCloud implements CloudSyncService {
-  @override
-  bool get isSignedIn => false;
-
-  @override
-  Future<void> signIn() async => throw Exception('デモでは使えません');
-
-  @override
-  Future<void> upload({
-    required List<Subscription> subscriptions,
-    required List<ExpenseEntry> expenses,
-  }) async {}
 }

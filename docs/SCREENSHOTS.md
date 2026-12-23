@@ -4,13 +4,13 @@
 
 ## 1. 画面を撮る
 
-先に要るもの: Xcode、`fvm`、[Maestro](https://docs.maestro.dev)（アプリを自動で操作する道具）、`frontend/.env` と `frontend/ios/Runner/GoogleService-Info.plist`（README の手順で作る）。
+先に要るもの: Xcode、`fvm`、[Maestro](https://docs.maestro.dev)（アプリを自動で操作する道具）、`frontend/.env`（README の手順で作る）。
 
 ```bash
 tools/appstore/capture.sh /tmp/subslife-shots
 ```
 
-`frontend/demo/main.dart` で架空のデータを入れたアプリを組み立て、専用のシミュレータ（iPhone 17 Pro Max）を作って 5 画面を撮り、最後にシミュレータを消す。本物のデータ・Firebase・広告は使わない。
+`frontend/demo/main.dart` で架空のデータを入れたアプリを組み立て、専用のシミュレータ（iPhone 17 Pro Max）を作って 5 画面を撮り、最後にシミュレータを消す。本物のデータ・広告は使わない。
 
 - 写す画面と順番は `tools/appstore/capture.yaml` で決める
 - 実在のサービスの名前やロゴは、架空のデータに入れない

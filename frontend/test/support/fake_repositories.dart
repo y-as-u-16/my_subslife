@@ -6,7 +6,6 @@ import 'package:subslife/features/budget/domain/budget_settings.dart';
 import 'package:subslife/features/expense/domain/expense_draft.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/domain/expense_repository.dart';
-import 'package:subslife/features/settings/domain/cloud_sync_repository.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/domain/subscription_draft.dart';
 import 'package:subslife/features/subscription/domain/subscription_repository.dart';
@@ -105,38 +104,5 @@ class FakeBudgetRepository implements BudgetRepository {
     if (error != null) throw Exception(error);
     settings = next;
     _changes.add(null);
-  }
-}
-
-class FakeCloudSyncRepository implements CloudSyncRepository {
-  Object? error;
-  int syncCount = 0;
-
-  @override
-  bool isEnabled = false;
-
-  @override
-  bool isSyncAvailable = false;
-
-  @override
-  Future<void> initialize() async {}
-
-  // 本物と同じく、有効化に失敗しても保存した設定は変わる。
-  @override
-  Future<void> setEnabled({required bool isEnabled}) async {
-    this.isEnabled = isEnabled;
-    _throwIfBroken();
-    isSyncAvailable = isEnabled;
-  }
-
-  @override
-  Future<void> syncNow() async {
-    _throwIfBroken();
-    syncCount++;
-  }
-
-  void _throwIfBroken() {
-    final error = this.error;
-    if (error != null) throw Exception(error);
   }
 }

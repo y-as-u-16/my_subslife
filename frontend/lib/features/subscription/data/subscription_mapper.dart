@@ -1,7 +1,7 @@
 import 'package:subslife/features/subscription/domain/billing_schedule.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 
-/// SQLite の列と Firestore の項目は同じ名前・同じ形で保存している。
+/// SQLite の列と同じ名前・同じ形で保存する。
 ///
 /// `nextBillingDate` は、空にできない列なので保存したときの日付を入れる。
 /// 日がたつと古くなるため、読むときは使わず、開始日から計算し直す。

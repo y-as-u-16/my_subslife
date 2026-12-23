@@ -27,7 +27,6 @@ class SubsLifeApp extends StatelessWidget {
       Provider.value(value: dependencies.subscriptions),
       Provider.value(value: dependencies.expenses),
       Provider.value(value: dependencies.budget),
-      Provider.value(value: dependencies.cloudSync),
       Provider.value(value: dependencies.clock),
       Provider.value(value: dependencies.dayChanges),
       Provider.value(value: dependencies.ads),

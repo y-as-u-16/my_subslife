@@ -8,12 +8,11 @@ SubsLife は、機能ごとにフォルダを分け、その中を `domain`・`d
 
 ```
 frontend/lib/
-├── main.dart          起動の順番（言語 → .env → Firebase → クラウド同期 → 広告 → 画面）
+├── main.dart          起動の順番（言語 → .env → 広告 → 画面）
 ├── app/               組み立て（AppDependencies）、MaterialApp、起動の表示、下のタブ
 ├── core/              機能をまたいで使うもの
 │   ├── ads/           広告
 │   ├── database/      SQLite への接続とテーブル
-│   ├── firebase/      Firebase の設定値
 │   ├── format/        金額の表示
 │   ├── presentation/  ViewModel の土台
 │   ├── repository/    Repository が持つ状態の形と、それを配る仕組み
@@ -24,7 +23,6 @@ frontend/lib/
     ├── subscription/  サブスク
     ├── expense/       家計簿
     ├── budget/        予算
-    ├── settings/      クラウド同期の設定（今はどの画面からも開けない。Issue #4）
     ├── home/          ホーム（presentation だけ）
     ├── calendar/      カレンダー（presentation だけ）
     └── analytics/     分析（presentation だけ）
@@ -37,7 +35,7 @@ frontend/lib/
 | 層 | 置くもの | 例 |
 | --- | --- | --- |
 | `domain` | データの形、計算のルール、Repository の抽象クラス | `Subscription`、`BillingSchedule`（請求日の計算）、`SubscriptionRepository` |
-| `data` | Repository の実装、SQLite・Firestore・端末設定の読み書き | `SubscriptionRepositoryImpl`、`SubscriptionSqliteService` |
+| `data` | Repository の実装、SQLite・端末設定の読み書き | `SubscriptionRepositoryImpl`、`SubscriptionSqliteService` |
 | `presentation` | 画面、ViewModel、部品 | `SubscriptionScreen`、`SubscriptionListViewModel` |
 
 依存の向きは `presentation → domain ← data` です。`domain` はほかの層を知りません。保存先を変えても、画面と計算はそのまま使えます。
@@ -59,19 +57,18 @@ frontend/lib/
 | # | ルール | 理由 |
 | --- | --- | --- |
 | 1 | `domain` は純粋な Dart だけで書く。使えるのは `dart:` の基本ライブラリ、`core/repository`、`core/time`、`domain` だけ | 画面や保存先の都合が計算に混ざらず、速くテストできる |
-| 2 | `presentation` は `data`、`core/database`、`core/firebase`、保存用のパッケージを参照しない | 画面がデータベースの形に縛られない |
+| 2 | `presentation` は `data`、`core/database`、保存用のパッケージを参照しない | 画面がデータベースの形に縛られない |
 | 3 | ViewModel が使えるのは `core/presentation`・`core/repository`・`core/time`・`domain` だけ | 画面を起動せずにテストできる |
 | 4 | 画面と部品は Repository を参照しない。使うのは ViewModel | 保存の経路が画面ごとに増えない |
 | 5 | `data` は `presentation` と画面用の Flutter ライブラリを参照しない。ほかの機能の `data` も使わない | 機能どうしが実装で絡まない |
-| 6 | `core` は `features` と `app` を参照しない。`features` は `app` を参照しない。保存用のパッケージや保存先に触れる `core` は `database` と `firebase` だけ | 共通の部品が特定の機能に引きずられない。画面が共通部品を経由して保存先に触れない |
-| 7 | シングルトンを作らず、`app/app_dependencies.dart` で組み立てて渡す。Firebase の `instance` は `main.dart` だけで使う | テストで差し替えられる |
+| 6 | `core` は `features` と `app` を参照しない。`features` は `app` を参照しない。保存用のパッケージや保存先に触れる `core` は `database` だけ | 共通の部品が特定の機能に引きずられない。画面が共通部品を経由して保存先に触れない |
+| 7 | シングルトンを作らず、`app/app_dependencies.dart` で組み立てて渡す | テストで差し替えられる |
 | 8 | 現在時刻は `Clock` で受け取る。`DateTime.now` を書くのは `app/app_dependencies.dart` だけ | 月末や年末の計算を、日付を固定してテストできる |
 | 9 | import は `package:subslife/` から書く | 相対パスだと検査をすり抜ける |
 | 10 | コードは `app`・`core` のフォルダ・各機能の 3 層のどこかに置く。`screens/` や `models/` のような種類別のフォルダを作らない（各機能の `presentation/widgets/` は可）。1 ファイルは 800 行まで | 1 つの機能の変更が 1 か所にまとまる。決まった場所の外だと、ルール 1〜5 の検査をすり抜ける |
 
 ### 例外
 
-- **`settings/data` は、サブスクと家計簿の `data` を使います（ルール 5）。** クラウド同期は、端末にある全部のデータをまとめて送るのが役目だからです。
 - **`presentation` どうしは、機能をまたいで参照できます。** 画面の移動と、カテゴリの色・アイコン（`subscription_style.dart`・`expense_style.dart`）を共有するためです。
 - **`CalendarEvent` は、カレンダーの ViewModel が使います（ルール 3）。** 部品ではなく、サブスクと支出を 1 つの一覧に並べるための値です。
 
@@ -80,9 +77,10 @@ frontend/lib/
 すでに使っている人のデータを読めなくなるので、次の名前は変えません。
 
 - SQLite のファイル名 `subslife.db`、テーブル `subscriptions`・`expense_entries` とその列
-- 端末の設定のキー `monthly_budget`・`budget_notification_enabled`・`budget_warning_threshold`・`cloud_sync_enabled`
-- Firestore の場所 `users/{userId}/subscriptions`・`users/{userId}/expense_entries` と項目
+- 端末の設定のキー `monthly_budget`・`budget_notification_enabled`・`budget_warning_threshold`
 - `BillingCycle` などの列挙型の `value`
+
+`cloud_sync_enabled` は、やめたクラウド同期の設定です。使っていた人の端末に残っているので、別の意味で使い回しません。
 
 `subscriptions.nextBillingDate` は、保存した時点の次回請求日です。日が過ぎると古くなるので、アプリは読まずに、開始日と周期から毎回計算します（`BillingSchedule`）。空にできない列なので、書き込みは続けます。
 

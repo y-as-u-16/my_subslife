@@ -25,3 +25,6 @@ jobs:
 
       - name: 機密情報の混入を検査
         run: ./scripts/check-no-secrets.sh
+
+      - name: 構成のルールを検査
+        run: ./scripts/check-architecture.sh

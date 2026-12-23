@@ -24,6 +24,8 @@ fi
 device=
 cleanup() {
   git -C "$app" checkout -q -- ios
+  # git の対象外の設定にも撮影用の入口が残り、Xcode から本番のつもりで架空データのアプリを作ってしまう。
+  rm -f "$app/ios/Flutter/Generated.xcconfig" "$app/ios/Flutter/flutter_export_environment.sh"
   if [ -n "$device" ]; then
     xcrun simctl shutdown "$device" 2>/dev/null || true
     xcrun simctl delete "$device"

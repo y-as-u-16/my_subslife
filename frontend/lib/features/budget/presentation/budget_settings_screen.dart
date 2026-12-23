@@ -125,13 +125,17 @@ class _BudgetSettingsViewState extends State<_BudgetSettingsView> {
     ({String label, double amount, IconData icon}) preset,
   ) {
     final isSelected = preset.amount == viewModel.monthlyBudget;
-    return Semantics(
-      selected: isSelected,
-      child: ListRow(
-        leading: RowCircle.icon(isSelected ? Icons.check_rounded : preset.icon),
-        title: preset.label,
-        trailing: YenText(preset.amount),
-        onTap: () => _applyPreset(viewModel, preset.amount),
+    return MergeSemantics(
+      child: Semantics(
+        selected: isSelected,
+        child: ListRow(
+          leading: RowCircle.icon(
+            isSelected ? Icons.check_rounded : preset.icon,
+          ),
+          title: preset.label,
+          trailing: YenText(preset.amount),
+          onTap: () => _applyPreset(viewModel, preset.amount),
+        ),
       ),
     );
   }

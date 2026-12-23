@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/time/clock.dart';
 import 'package:subslife/core/time/date_only.dart';
@@ -38,7 +36,7 @@ class CalendarViewModel extends ViewModel {
   DateTime _focusedDay;
   DateTime _selectedDay;
 
-  // 日付を選んだときにだけ作り直す。データが変わっても追従しないのは
+  // 日付を選んだときと再試行のあとにだけ作り直す。データが変わっても追従しないのは
   // 既知の不具合で、直すまで動きを変えない。
   List<CalendarEvent> _selectedEvents = const [];
 
@@ -47,6 +45,8 @@ class CalendarViewModel extends ViewModel {
 
   bool get isLoadFailed =>
       _subscriptions.snapshot.isLoadFailed || _expenses.snapshot.isLoadFailed;
+
+  DateTime get today => _clock();
 
   DateTime get focusedDay => _focusedDay;
 
@@ -88,9 +88,10 @@ class CalendarViewModel extends ViewModel {
     notifyListeners();
   }
 
-  void retry() {
-    unawaited(_subscriptions.load());
-    unawaited(_expenses.load());
+  Future<void> retry() async {
+    await Future.wait([_subscriptions.load(), _expenses.load()]);
+    _selectedEvents = eventsOn(_selectedDay);
+    notifyListeners();
   }
 
   DateTime get _previousMonth =>

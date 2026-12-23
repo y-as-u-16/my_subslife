@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/app/launch_mark.dart';
 import 'package:subslife/app/launch_splash.dart';
+import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/theme/app_theme.dart';
 
 void main() {
@@ -43,6 +44,10 @@ void main() {
     await launch(tester);
     await tester.pump(hold);
     expect(opacity(tester), 1);
+    final ground = tester.widget<ColoredBox>(
+      find.ancestor(of: mark, matching: find.byType(ColoredBox)).first,
+    );
+    expect(ground.color, AppColors.light.background);
 
     await tester.pump(halfFade);
     expect(opacity(tester), closeTo(0.5, 0.01));

@@ -429,7 +429,7 @@ void main() {
       );
       expect(find.text('Netflix'), findsOneWidget);
       expect(find.text('来年から'), findsNothing);
-      expect(find.text('今月の支払い・0件'), findsOneWidget);
+      expect(find.text('6月の支払い・0件'), findsOneWidget);
     });
 
     testWidgets('分析は契約の金額をカテゴリごとに合計し、支出にも切り替えられる', (tester) async {
@@ -554,6 +554,7 @@ void main() {
       await tapAndSettle(tester, find.byType(BackButton));
       expect(find.text('予算を超えた額'), findsOneWidget);
       expect(find.text('5,000円中 100%'), findsOneWidget);
+      expect(find.byType(BackButton), findsNothing);
     });
 
     testWidgets('組み替え前に保存した設定を読み込む', (tester) async {

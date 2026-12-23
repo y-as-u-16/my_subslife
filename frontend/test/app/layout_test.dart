@@ -135,33 +135,44 @@ void main() {
     expect(theme.scaffoldBackgroundColor.computeLuminance(), lessThan(0.05));
   });
 
-  testWidgets('読み込めないとホームとカレンダーもエラーを示し、再試行で復帰する', (tester) async {
-    await createData(tester);
-    await tester.runAsync(
-      () => app.database.execute(
-        'ALTER TABLE expense_entries RENAME TO hidden_expenses',
-      ),
-    );
-    await app.launch(tester);
-    expect(find.text('記録を読み込めませんでした'), findsOneWidget);
-    await openTab(tester, 'カレンダー');
-    expect(find.text('記録を読み込めませんでした'), findsOneWidget);
+  for (final (tab, recovered) in [
+    ('ホーム', '予算まで あと'),
+    ('カレンダー', 'ランチ'),
+    ('分析', '今月の合計'),
+  ]) {
+    testWidgets('$tabは、読み込めないとエラーを示し、再試行で復帰する', (tester) async {
+      await tester.runAsync(
+        () => app.database.create(
+          expenses: [expenseRow(date: '2025-06-18T09:00:00.000')],
+        ),
+      );
+      await tester.runAsync(
+        () => app.database.execute(
+          'ALTER TABLE expense_entries RENAME TO hidden_expenses',
+        ),
+      );
+      await app.launch(tester);
+      await openTab(tester, tab);
+      expect(find.text('記録を読み込めませんでした'), findsOneWidget);
+      expect(find.text(recovered), findsNothing);
 
-    await tester.runAsync(
-      () => app.database.execute(
-        'ALTER TABLE hidden_expenses RENAME TO expense_entries',
-      ),
-    );
-    await tapAndSettle(tester, find.text('再試行'));
-    expect(find.text('2025年6月'), findsOneWidget);
-    expect(find.text('6月18日(水)の予定'), findsOneWidget);
-  });
+      await tester.runAsync(
+        () => app.database.execute(
+          'ALTER TABLE hidden_expenses RENAME TO expense_entries',
+        ),
+      );
+      await tapAndSettle(tester, find.text('再試行'));
+      expect(find.text('記録を読み込めませんでした'), findsNothing);
+      expect(find.text(recovered), findsOneWidget);
+    });
+  }
 
   testWidgets('カレンダーは、ボタンと横の動きで見出しの月が変わる', (tester) async {
     await app.launch(tester);
     await openTab(tester, 'カレンダー');
     await tapAndSettle(tester, find.byTooltip('次の月'));
     expect(find.text('2025年7月'), findsOneWidget);
+    expect(find.text('6月の支払い・0件'), findsOneWidget);
 
     await tester.fling(find.text('15'), const Offset(300, 0), 1000);
     await settle(tester);
@@ -172,6 +183,43 @@ void main() {
     expect(find.text('2025年6月'), findsOneWidget);
   });
 
+  testWidgets('フォームを開いたまま画面の向きを変えても、戻った一覧に戻るボタンが残らない', (tester) async {
+    await app.launch(tester);
+    await openTab(tester, 'サブスク');
+    await tapAndSettle(tester, find.byTooltip('サブスクを追加'));
+    expect(find.byType(BackButton), findsOneWidget);
+
+    tester.view.physicalSize = const Size(852, 393);
+    await settle(tester);
+    await tapAndSettle(tester, find.byType(BackButton));
+    expect(find.byType(BackButton), findsNothing);
+  });
+
+  testWidgets('選んでいる予算の金額が、読み上げでも分かる', (tester) async {
+    await app.launch(tester);
+    await tapAndSettle(tester, find.byTooltip('予算設定'));
+    await tapAndSettle(tester, find.text('節約志向'));
+
+    Matcher preset({required bool isSelected}) => isSemantics(
+      isButton: true,
+      hasSelectedState: true,
+      isSelected: isSelected,
+    );
+    expect(tester.getSemantics(find.text('節約志向')), preset(isSelected: true));
+    expect(tester.getSemantics(find.text('バランス型')), preset(isSelected: false));
+  });
+
+  testWidgets('別の日を選んでも、今日に印が残る', (tester) async {
+    await app.launch(tester);
+    await openTab(tester, 'カレンダー');
+    await tapAndSettle(tester, find.text('12'));
+
+    TextDecoration? mark(String day) =>
+        tester.widget<Text>(find.text(day)).style?.decoration;
+    expect(mark('18'), TextDecoration.underline);
+    expect(mark('12'), TextDecoration.none);
+  });
+
   testWidgets('検索をやめると、絞り込みも外れる', (tester) async {
     await createData(tester);
     await app.launch(tester);
@@ -180,6 +228,11 @@ void main() {
     await tester.enterText(find.byType(TextField), 'zzz');
     await settle(tester);
     expect(find.text('検索結果が見つかりません'), findsOneWidget);
+
+    await tapAndSettle(tester, find.byTooltip('入力を消す'));
+    expect(find.text('Prime'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await settle(tester);
 
     await tapAndSettle(tester, find.byTooltip('検索をやめる'));
     expect(find.byType(TextField), findsNothing);

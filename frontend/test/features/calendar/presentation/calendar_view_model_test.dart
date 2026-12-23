@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:subslife/core/repository/repository_snapshot.dart';
 import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
 import 'package:subslife/features/calendar/presentation/calendar_view_model.dart';
@@ -117,9 +116,7 @@ void main() {
     final viewModel = create();
     expect(viewModel.isLoadFailed, isFalse);
 
-    expenses.emit(
-      failure: const RepositoryFailure(RepositoryOperation.load, '読めない'),
-    );
+    expenses.emit(isLoadFailed: true);
     expect(viewModel.isLoadFailed, isTrue);
 
     viewModel.retry();

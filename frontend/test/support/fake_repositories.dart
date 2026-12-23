@@ -36,18 +36,15 @@ class _FakeStore<T, D> {
   void emit({
     List<T> items = const [],
     bool isLoading = false,
-    RepositoryFailure? failure,
+    bool isLoadFailed = false,
   }) {
     _snapshot = RepositorySnapshot(
       items: items,
       isLoading: isLoading,
-      failure: failure,
+      isLoadFailed: isLoadFailed,
     );
     _changes.add(_snapshot);
   }
-
-  void clearFailure() =>
-      emit(items: _snapshot.items, isLoading: _snapshot.isLoading);
 
   Future<void> load() async => loadCount++;
 

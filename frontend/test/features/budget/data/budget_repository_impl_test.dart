@@ -109,4 +109,30 @@ void main() {
     await repository.setMonthlyBudget(1);
     expect(repository.settings.monthlyBudget, 1);
   });
+
+  test('端末が保存を断ったときも、失敗として扱う', () async {
+    final store = FailingPreferences.install()
+      ..isFailing = false
+      ..isRejecting = true;
+    await repository.load();
+
+    await expectLater(repository.setMonthlyBudget(1), throwsException);
+    expect(repository.settings.monthlyBudget, 100000);
+
+    store.isRejecting = false;
+    await repository.setMonthlyBudget(1);
+    expect(repository.settings.monthlyBudget, 1);
+  });
+
+  test('保存できなかった値は、読み直しても出てこない', () async {
+    final store = FailingPreferences.install()..isFailing = false;
+    await repository.load();
+    store.isFailing = true;
+    await expectLater(repository.setMonthlyBudget(1), throwsException);
+    store.isFailing = false;
+
+    await repository.load();
+
+    expect(repository.settings.monthlyBudget, 100000);
+  });
 }

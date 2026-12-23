@@ -8,6 +8,9 @@ class FailingPreferences extends InMemorySharedPreferencesStore {
 
   bool isFailing = true;
 
+  /// 例外ではなく、false を返して断る。
+  bool isRejecting = false;
+
   static FailingPreferences install() {
     SharedPreferences.resetStatic();
     final store = FailingPreferences._();
@@ -26,6 +29,7 @@ class FailingPreferences extends InMemorySharedPreferencesStore {
   @override
   Future<bool> setValue(String valueType, String key, Object value) async {
     if (isFailing) throw Exception('書き込めない');
+    if (isRejecting) return false;
     return super.setValue(valueType, key, value);
   }
 }

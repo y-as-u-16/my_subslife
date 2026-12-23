@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/database/app_database.dart';
-import 'package:subslife/core/repository/repository_snapshot.dart';
 import 'package:subslife/features/subscription/data/subscription_repository_impl.dart';
 import 'package:subslife/features/subscription/data/subscription_sqlite_service.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
@@ -167,16 +166,15 @@ void main() {
       throwsA(isA<Exception>()),
     );
     expect(repository.snapshot.items, hasLength(1));
-    expect(repository.snapshot.failure?.operation, RepositoryOperation.add);
+    expect(repository.snapshot.isLoadFailed, isFalse);
 
     await repository.load();
-    expect(repository.snapshot.failure?.operation, RepositoryOperation.load);
+    expect(repository.snapshot.isLoadFailed, isTrue);
 
     await legacy.execute('ALTER TABLE hidden RENAME TO subscriptions');
-    repository.clearFailure();
     await repository.load();
     await repository.add(subscriptionDraft());
-    expect(repository.snapshot.failure, isNull);
+    expect(repository.snapshot.isLoadFailed, isFalse);
     expect(await legacy.rows('subscriptions'), hasLength(2));
   });
 }

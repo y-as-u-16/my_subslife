@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:subslife/core/repository/repository_snapshot.dart';
 import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/budget/domain/budget_settings.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
@@ -53,14 +52,13 @@ void main() {
   test('支出かサブスクが読めないときだけ、読み込みの失敗とする', () {
     expect(viewModel.isLoadFailed, isFalse);
 
-    expenses.emit(
-      failure: const RepositoryFailure(RepositoryOperation.add, '書けない'),
-    );
+    expenses.emit(isLoadFailed: true);
+    expect(viewModel.isLoadFailed, isTrue);
+
+    expenses.emit();
     expect(viewModel.isLoadFailed, isFalse);
 
-    subscriptions.emit(
-      failure: const RepositoryFailure(RepositoryOperation.load, '読めない'),
-    );
+    subscriptions.emit(isLoadFailed: true);
     expect(viewModel.isLoadFailed, isTrue);
   });
 

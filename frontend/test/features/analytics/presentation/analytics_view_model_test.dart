@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:subslife/core/repository/repository_snapshot.dart';
 import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/analytics/presentation/analytics_view_model.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
@@ -114,9 +113,7 @@ void main() {
   test('読み込みに失敗すると知らせ、やり直すと両方を読み直す', () {
     expect(viewModel.isLoadFailed, isFalse);
 
-    subscriptions.emit(
-      failure: const RepositoryFailure(RepositoryOperation.load, '読めない'),
-    );
+    subscriptions.emit(isLoadFailed: true);
     expect(viewModel.isLoadFailed, isTrue);
 
     viewModel.retry();

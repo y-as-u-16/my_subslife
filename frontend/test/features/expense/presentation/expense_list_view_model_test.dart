@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:subslife/core/repository/repository_snapshot.dart';
 import 'package:subslife/features/expense/presentation/expense_list_view_model.dart';
 
 import '../../../support/fake_repositories.dart';
@@ -50,35 +49,20 @@ void main() {
     expect(viewModel.selectedMonth, DateTime(2024, 12));
   });
 
-  test('失敗した操作に合わせて文言を変える', () {
-    String? messageOf(RepositoryOperation operation) {
-      repository.emit(failure: RepositoryFailure(operation, '原因'));
-      return viewModel.errorMessage;
-    }
+  test('読み込みの失敗を知らせる', () {
+    expect(viewModel.isLoadFailed, isFalse);
 
-    expect(messageOf(RepositoryOperation.load), '支出データの読み込みに失敗しました: 原因');
-    expect(messageOf(RepositoryOperation.add), '支出の追加に失敗しました: 原因');
-    expect(messageOf(RepositoryOperation.update), '支出の更新に失敗しました: 原因');
-    expect(messageOf(RepositoryOperation.delete), '支出の削除に失敗しました: 原因');
+    repository.emit(isLoadFailed: true);
+
+    expect(viewModel.isLoadFailed, isTrue);
   });
 
-  test('再試行すると、エラーを消してから読み直す', () async {
-    repository.emit(
-      failure: const RepositoryFailure(RepositoryOperation.load, '原因'),
-    );
-
-    await viewModel.retry();
-
-    expect(viewModel.errorMessage, isNull);
-    expect(repository.loadCount, 1);
-  });
-
-  test('削除は失敗しても例外を投げない', () async {
+  test('削除できなければ例外を投げる', () async {
     await viewModel.delete(expense());
     expect(repository.deletedIds, ['exp-1']);
 
     repository.error = '書き込めない';
-    await expectLater(viewModel.delete(expense(id: 'other')), completes);
+    await expectLater(viewModel.delete(expense()), throwsException);
     expect(repository.deletedIds, ['exp-1']);
   });
 

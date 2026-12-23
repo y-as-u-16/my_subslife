@@ -182,7 +182,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField).at(1), '980');
       await tapAndSettle(tester, find.text('追加する'));
 
-      expect(find.textContaining('エラーが発生しました: '), findsOneWidget);
+      expect(find.text('サブスクリプションを保存できませんでした。もう一度お試しください'), findsOneWidget);
       expect(find.text('サブスク追加'), findsOneWidget);
       expect(find.text('Spotify'), findsOneWidget);
 
@@ -241,25 +241,6 @@ void main() {
       expect(find.text('金額は1,000万円以下で入力してください'), findsOneWidget);
       expect(await app.rows(tester, 'expense_entries'), isEmpty);
     });
-
-    testWidgets('保存に失敗しても完了と表示され、家計簿はエラー表示になる', (tester) async {
-      await tester.runAsync(app.database.create);
-      await app.launch(tester);
-      await openTab(tester, '家計簿');
-      await tapAndSettle(tester, find.byIcon(Icons.add_rounded));
-      await tester.runAsync(
-        () => app.database.execute(
-          'ALTER TABLE expense_entries RENAME TO hidden_expenses',
-        ),
-      );
-      await tester.enterText(find.byType(TextFormField).at(0), '500');
-      await tester.enterText(find.byType(TextFormField).at(1), 'コーヒー');
-      await tapAndSettle(tester, find.text('追加する'));
-
-      expect(find.text('支出を追加しました'), findsOneWidget);
-      expect(find.text('エラーが発生しました'), findsOneWidget);
-      expect(find.textContaining('支出の追加に失敗しました: '), findsOneWidget);
-    });
   });
 
   group('読み込みの失敗', () {
@@ -275,7 +256,7 @@ void main() {
       await app.launch(tester);
       await openTab(tester, 'サブスク');
       expect(find.text('エラーが発生しました'), findsOneWidget);
-      expect(find.textContaining('サブスクリプションの読み込みに失敗しました: '), findsOneWidget);
+      expect(find.text('記録を読み込めませんでした'), findsOneWidget);
 
       await tapAndSettle(tester, find.text('再試行'));
       expect(find.text('エラーが発生しました'), findsOneWidget);
@@ -304,7 +285,7 @@ void main() {
       );
       await app.launch(tester);
       await openTab(tester, '家計簿');
-      expect(find.textContaining('支出データの読み込みに失敗しました: '), findsOneWidget);
+      expect(find.text('記録を読み込めませんでした'), findsOneWidget);
 
       await tester.runAsync(
         () => app.database.execute(

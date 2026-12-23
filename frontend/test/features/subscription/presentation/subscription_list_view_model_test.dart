@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:subslife/core/repository/repository_snapshot.dart';
 import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/presentation/subscription_list_view_model.dart';
@@ -90,27 +89,12 @@ void main() {
     expect(viewModel.yearlyTotal, 18000);
   });
 
-  test('失敗した操作に合わせて文言を変える', () {
-    String? messageOf(RepositoryOperation operation) {
-      repository.emit(failure: RepositoryFailure(operation, '原因'));
-      return viewModel.errorMessage;
-    }
+  test('読み込みの失敗を知らせる', () {
+    expect(viewModel.isLoadFailed, isFalse);
 
-    expect(messageOf(RepositoryOperation.load), 'サブスクリプションの読み込みに失敗しました: 原因');
-    expect(messageOf(RepositoryOperation.add), 'サブスクリプションの追加に失敗しました: 原因');
-    expect(messageOf(RepositoryOperation.update), 'サブスクリプションの更新に失敗しました: 原因');
-    expect(messageOf(RepositoryOperation.delete), 'サブスクリプションの削除に失敗しました: 原因');
-  });
+    repository.emit(isLoadFailed: true);
 
-  test('再試行すると、エラーを消してから読み直す', () async {
-    repository.emit(
-      failure: const RepositoryFailure(RepositoryOperation.load, '原因'),
-    );
-
-    await viewModel.retry();
-
-    expect(viewModel.errorMessage, isNull);
-    expect(repository.loadCount, 1);
+    expect(viewModel.isLoadFailed, isTrue);
   });
 
   test('読み込み中かどうかと読み込みは Repository に任せる', () async {

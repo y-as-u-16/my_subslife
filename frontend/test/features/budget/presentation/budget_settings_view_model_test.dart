@@ -86,6 +86,30 @@ void main() {
     expect(repository.settings.warningThreshold, 0.9);
   });
 
+  test('開いたあとに設定を読み終えたら、読めた割合を出す', () async {
+    await repository.setWarningThreshold(0.9);
+
+    expect(viewModel.warningThreshold, 0.9);
+  });
+
+  test('割合を保存できなければ、保存済みの位置に戻る', () async {
+    repository.error = '書き込めない';
+    viewModel.previewWarningThreshold(0.9);
+
+    await expectLater(viewModel.saveWarningThreshold(0.9), throwsException);
+
+    expect(viewModel.warningThreshold, 0.6);
+  });
+
+  test('割合の保存を待つ間に動かし始めたら、その位置を残す', () async {
+    viewModel.previewWarningThreshold(0.9);
+    final saving = viewModel.saveWarningThreshold(0.9);
+    viewModel.previewWarningThreshold(0.7);
+    await saving;
+
+    expect(viewModel.warningThreshold, 0.7);
+  });
+
   test('保存した設定が変わったら画面へ伝える', () async {
     await repository.setNotificationEnabled(isEnabled: true);
 

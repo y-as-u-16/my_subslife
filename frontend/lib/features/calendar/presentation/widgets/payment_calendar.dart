@@ -17,7 +17,7 @@ class PaymentCalendar extends StatelessWidget {
     super.key,
   });
 
-  static const _rowHeight = 50.0;
+  static const _rowHeight = 54.0;
   static const _weekdayHeight = 28.0;
   static const _maxTextScale = 1.3;
 
@@ -128,7 +128,7 @@ class _Day extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: 1),
         SizedBox.square(
           dimension: _dot,
           child: hasExpense ? _Mark(colors.key) : null,

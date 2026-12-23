@@ -12,8 +12,7 @@ import 'package:subslife/features/analytics/presentation/analytics_view_model.da
 class MonthlyTrendChart extends StatelessWidget {
   const MonthlyTrendChart({required this.trend, super.key});
 
-  static const _headroom = 1.15;
-  static const _gridLines = 3;
+  static const _maxGridLines = 4;
   static const _maxTextScale = 1.3;
   static final _axisFormat = NumberFormat.compact(locale: 'ja');
 
@@ -46,14 +45,14 @@ class MonthlyTrendChart extends StatelessWidget {
     final colors = context.colors;
     final text = Theme.of(context).textTheme;
     final maxAmount = trend.map((item) => item.amount).reduce(max);
-    final interval = maxAmount / _gridLines;
+    final interval = _roundInterval(maxAmount);
     return BarChart(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 150),
       BarChartData(
         alignment: BarChartAlignment.spaceAround,
-        maxY: maxAmount * _headroom,
+        maxY: max(1, (maxAmount / interval).ceil()) * interval,
         barTouchData: BarTouchData(
           touchTooltipData: BarTouchTooltipData(
             fitInsideHorizontally: true,
@@ -95,6 +94,16 @@ class MonthlyTrendChart extends StatelessWidget {
     );
   }
 
+  /// 目盛りが 1万・2万・5万 のような切りのよい値になる間隔。
+  static double _roundInterval(double maxAmount) {
+    if (maxAmount <= 0) return 1;
+    final rough = maxAmount / _maxGridLines;
+    final digit = pow(10, (log(rough) / ln10).floor()).toDouble();
+    return [1, 2, 5, 10]
+        .map((step) => step * digit)
+        .firstWhere((step) => step >= rough, orElse: () => 10 * digit);
+  }
+
   String _monthLabel(int index) => DateFormat('M月').format(trend[index].month);
 
   FlTitlesData _titles(TextStyle? style, double interval) => FlTitlesData(
@@ -113,7 +122,6 @@ class MonthlyTrendChart extends StatelessWidget {
     leftTitles: AxisTitles(
       sideTitles: SideTitles(
         showTitles: true,
-        maxIncluded: false,
         interval: interval,
         reservedSize: 52,
         getTitlesWidget: (value, meta) => SideTitleWidget(

@@ -3,21 +3,21 @@ import 'package:subslife/features/budget/domain/budget_repository.dart';
 
 class BudgetSettingsViewModel extends ViewModel {
   BudgetSettingsViewModel({required BudgetRepository repository})
-    : _repository = repository,
-      _warningThreshold = repository.settings.warningThreshold {
+    : _repository = repository {
     listenTo(repository.changes);
   }
 
   final BudgetRepository _repository;
   bool _isEditing = false;
-  double _warningThreshold;
+
+  /// スライダーを動かし始めてから、保存が終わるまでの位置。
+  double? _previewThreshold;
 
   double get monthlyBudget => _repository.settings.monthlyBudget;
 
-  bool get isNotificationEnabled => _repository.settings.isNotificationEnabled;
-
   /// スライダーの位置。指を離すまでは保存しない。
-  double get warningThreshold => _warningThreshold;
+  double get warningThreshold =>
+      _previewThreshold ?? _repository.settings.warningThreshold;
 
   bool get isEditing => _isEditing;
 
@@ -39,16 +39,23 @@ class BudgetSettingsViewModel extends ViewModel {
   Future<void> applyPreset(double budget) =>
       _repository.setMonthlyBudget(budget);
 
-  Future<void> setNotificationEnabled(bool isEnabled) =>
-      _repository.setNotificationEnabled(isEnabled: isEnabled);
-
   void previewWarningThreshold(double threshold) {
-    _warningThreshold = threshold;
+    _previewThreshold = threshold;
     notifyListeners();
   }
 
-  Future<void> saveWarningThreshold(double threshold) =>
-      _repository.setWarningThreshold(threshold);
+  /// 保存できなければ、保存済みの割合に戻して例外を投げる。
+  Future<void> saveWarningThreshold(double threshold) async {
+    try {
+      await _repository.setWarningThreshold(threshold);
+    } finally {
+      // 保存を待つ間にまた動かし始めていたら、その位置を残す。
+      if (_previewThreshold == threshold) {
+        _previewThreshold = null;
+        notifyListeners();
+      }
+    }
+  }
 
   void _setEditing(bool isEditing) {
     _isEditing = isEditing;

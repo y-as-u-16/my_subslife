@@ -38,7 +38,7 @@ class _AdBannerState extends State<AdBanner> {
       listener: BannerAdListener(
         onAdLoaded: (_) {
           debugPrint('広告が正常に読み込まれました');
-          setState(() => _isLoaded = true);
+          if (mounted) setState(() => _isLoaded = true);
         },
         onAdFailedToLoad: (ad, error) {
           _logFailure(error);

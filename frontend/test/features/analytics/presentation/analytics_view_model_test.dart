@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:subslife/core/repository/repository_snapshot.dart';
+import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/analytics/presentation/analytics_view_model.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
@@ -10,19 +10,24 @@ import '../../../support/samples.dart';
 void main() {
   late FakeSubscriptionRepository subscriptions;
   late FakeExpenseRepository expenses;
+  late DateTime now;
+  late DayChanges dayChanges;
   late AnalyticsViewModel viewModel;
 
   setUp(() {
     subscriptions = FakeSubscriptionRepository();
     expenses = FakeExpenseRepository();
+    now = DateTime(2025, 3, 20);
+    dayChanges = DayChanges(() => now);
     viewModel = AnalyticsViewModel(
       subscriptions: subscriptions,
       expenses: expenses,
-      clock: () => DateTime(2025, 3, 20),
+      clock: () => now,
+      dayChanges: dayChanges,
     );
   });
 
-  test('合計は月額換算、カテゴリ別は登録した料金のまま足す', () {
+  test('合計もカテゴリ別も、月額に換算して足す', () {
     subscriptions.emit(
       items: [
         subscription(price: 1000),
@@ -45,7 +50,7 @@ void main() {
     expect(viewModel.expenseTotal, 300);
     expect(viewModel.total, 2800);
     expect(viewModel.subscriptionAmounts, {
-      SubscriptionCategory.entertainment: 13000,
+      SubscriptionCategory.entertainment: 2000,
       SubscriptionCategory.work: 500,
     });
   });
@@ -91,6 +96,24 @@ void main() {
     expect(notifications, 1);
   });
 
+  test('日付が変わって月をまたぐと、新しい月の支出にする', () {
+    expenses.emit(
+      items: [
+        expense(id: '1', amount: 100, date: DateTime(2025, 3, 5)),
+        expense(id: '2', amount: 900, date: DateTime(2025, 4)),
+      ],
+    );
+    var notifications = 0;
+    viewModel.addListener(() => notifications++);
+    expect(viewModel.expenseTotal, 100);
+
+    now = DateTime(2025, 4);
+    dayChanges.check();
+
+    expect(notifications, 1);
+    expect(viewModel.expenseTotal, 900);
+  });
+
   test('どちらかが読み込み中なら、読み込み中とする', () {
     expect(viewModel.isLoading, isFalse);
 
@@ -112,9 +135,7 @@ void main() {
   test('読み込みに失敗すると知らせ、やり直すと両方を読み直す', () {
     expect(viewModel.isLoadFailed, isFalse);
 
-    subscriptions.emit(
-      failure: const RepositoryFailure(RepositoryOperation.load, '読めない'),
-    );
+    subscriptions.emit(isLoadFailed: true);
     expect(viewModel.isLoadFailed, isTrue);
 
     viewModel.retry();

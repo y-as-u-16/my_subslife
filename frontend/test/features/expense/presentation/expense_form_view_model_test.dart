@@ -100,14 +100,18 @@ void main() {
     expect(viewModel.isSaving, isFalse);
   });
 
-  test('保存は失敗しても例外を投げない', () async {
+  test('保存に失敗すると例外を投げ、直ればやり直せる', () async {
     repository.error = '書き込めない';
     final viewModel = create();
 
     await expectLater(
       viewModel.save(amount: '800', description: '薬'),
-      completes,
+      throwsException,
     );
     expect(viewModel.isSaving, isFalse);
+
+    repository.error = null;
+    await viewModel.save(amount: '800', description: '薬');
+    expect(repository.added, hasLength(1));
   });
 }

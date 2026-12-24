@@ -6,7 +6,6 @@ import 'package:subslife/features/budget/domain/budget_settings.dart';
 import 'package:subslife/features/expense/domain/expense_draft.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/domain/expense_repository.dart';
-import 'package:subslife/features/settings/domain/cloud_sync_repository.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/domain/subscription_draft.dart';
 import 'package:subslife/features/subscription/domain/subscription_repository.dart';
@@ -36,18 +35,15 @@ class _FakeStore<T, D> {
   void emit({
     List<T> items = const [],
     bool isLoading = false,
-    RepositoryFailure? failure,
+    bool isLoadFailed = false,
   }) {
     _snapshot = RepositorySnapshot(
       items: items,
       isLoading: isLoading,
-      failure: failure,
+      isLoadFailed: isLoadFailed,
     );
     _changes.add(_snapshot);
   }
-
-  void clearFailure() =>
-      emit(items: _snapshot.items, isLoading: _snapshot.isLoading);
 
   Future<void> load() async => loadCount++;
 
@@ -96,10 +92,6 @@ class FakeBudgetRepository implements BudgetRepository {
       _save(settings.copyWith(monthlyBudget: budget));
 
   @override
-  Future<void> setNotificationEnabled({required bool isEnabled}) =>
-      _save(settings.copyWith(isNotificationEnabled: isEnabled));
-
-  @override
   Future<void> setWarningThreshold(double threshold) =>
       _save(settings.copyWith(warningThreshold: threshold));
 
@@ -108,38 +100,5 @@ class FakeBudgetRepository implements BudgetRepository {
     if (error != null) throw Exception(error);
     settings = next;
     _changes.add(null);
-  }
-}
-
-class FakeCloudSyncRepository implements CloudSyncRepository {
-  Object? error;
-  int syncCount = 0;
-
-  @override
-  bool isEnabled = false;
-
-  @override
-  bool isSyncAvailable = false;
-
-  @override
-  Future<void> initialize() async {}
-
-  // 本物と同じく、有効化に失敗しても保存した設定は変わる。
-  @override
-  Future<void> setEnabled({required bool isEnabled}) async {
-    this.isEnabled = isEnabled;
-    _throwIfBroken();
-    isSyncAvailable = isEnabled;
-  }
-
-  @override
-  Future<void> syncNow() async {
-    _throwIfBroken();
-    syncCount++;
-  }
-
-  void _throwIfBroken() {
-    final error = this.error;
-    if (error != null) throw Exception(error);
   }
 }

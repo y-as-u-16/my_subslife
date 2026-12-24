@@ -4,13 +4,13 @@
 
 ## 1. 画面を撮る
 
-先に要るもの: Xcode、`fvm`、[Maestro](https://docs.maestro.dev)（アプリを自動で操作する道具）、`frontend/.env` と `frontend/ios/Runner/GoogleService-Info.plist`（README の手順で作る）。
+先に要るもの: Xcode、`fvm`、[Maestro](https://docs.maestro.dev)（アプリを自動で操作する道具）、`frontend/.env`（README の手順で作る）。
 
 ```bash
 tools/appstore/capture.sh /tmp/subslife-shots
 ```
 
-`frontend/demo/main.dart` で架空のデータを入れたアプリを組み立て、専用のシミュレータ（iPhone 17 Pro Max）を作って 5 画面を撮り、最後にシミュレータを消す。本物のデータ・Firebase・広告は使わない。
+`frontend/demo/main.dart` で架空のデータを入れたアプリを組み立て、専用のシミュレータ（iPhone 17 Pro Max）を作って 5 画面を撮り、最後にシミュレータを消す。本物のデータ・広告は使わない。
 
 - 写す画面と順番は `tools/appstore/capture.yaml` で決める
 - 実在のサービスの名前やロゴは、架空のデータに入れない
@@ -46,4 +46,3 @@ APP_STORE_CONNECT_API_KEY="op://<保管庫>/<項目>/<秘密鍵の欄>"
 ## 注意
 
 - 今のアプリは iPad にも対応しているため、App Store は 13 インチの iPad の画像も求める。この手順で作るのは iPhone の画像だけ
-- 合計や「あと◯日」の表示に既知の不具合（#16）があり、架空のデータはそれが出ない組み合わせにしている。直ったら年額のサブスクも入れてよい

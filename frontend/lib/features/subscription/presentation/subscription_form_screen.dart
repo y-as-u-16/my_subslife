@@ -10,6 +10,7 @@ import 'package:subslife/core/widgets/form/form_scaffold.dart';
 import 'package:subslife/core/widgets/form/form_section.dart';
 import 'package:subslife/core/widgets/form/form_submit_button.dart';
 import 'package:subslife/core/widgets/form/form_text_field.dart';
+import 'package:subslife/core/widgets/form/form_validation.dart';
 import 'package:subslife/core/widgets/result_snack_bar.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/presentation/subscription_form_view_model.dart';
@@ -74,7 +75,7 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
   }
 
   Future<void> _save(SubscriptionFormViewModel viewModel) async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!_formKey.validateAndReveal()) return;
     try {
       await viewModel.save(
         name: _name.text,
@@ -83,8 +84,8 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
         memo: _memo.text,
       );
       _closeWith(viewModel.isEditing ? 'サブスクリプションを更新しました' : 'サブスクリプションを追加しました');
-    } on Object catch (error) {
-      _showResult('エラーが発生しました: $error', isSuccess: false);
+    } on Object {
+      _showResult('サブスクリプションを保存できませんでした。もう一度お試しください', isSuccess: false);
     }
   }
 
@@ -98,8 +99,8 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
     try {
       await viewModel.delete();
       _closeWith('サブスクリプションを削除しました');
-    } on Object catch (error) {
-      _showResult('削除に失敗しました: $error', isSuccess: false);
+    } on Object {
+      _showResult('サブスクリプションを削除できませんでした。もう一度お試しください', isSuccess: false);
     }
   }
 

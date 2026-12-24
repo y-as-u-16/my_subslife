@@ -13,7 +13,6 @@ void main() {
     repository = FakeBudgetRepository()
       ..settings = const BudgetSettings(
         monthlyBudget: 50000,
-        isNotificationEnabled: false,
         warningThreshold: 0.6,
       );
     notifications = 0;
@@ -21,9 +20,8 @@ void main() {
       ..addListener(() => notifications++);
   });
 
-  test('保存済みの予算と通知の設定を出す', () {
+  test('保存済みの予算を出す', () {
     expect(viewModel.monthlyBudget, 50000);
-    expect(viewModel.isNotificationEnabled, isFalse);
   });
 
   test('保存済みの警告の割合を、開いたときから出す', () {
@@ -69,12 +67,10 @@ void main() {
     expect(viewModel.monthlyBudget, 50000);
   });
 
-  test('よく使う金額と通知は、選ぶとすぐ保存する', () async {
+  test('よく使う金額は、選ぶとすぐ保存する', () async {
     await viewModel.applyPreset(100000);
-    await viewModel.setNotificationEnabled(true);
 
     expect(repository.settings.monthlyBudget, 100000);
-    expect(repository.settings.isNotificationEnabled, isTrue);
   });
 
   test('スライダーは動かす間は保存せず、離したときに保存する', () async {
@@ -86,10 +82,34 @@ void main() {
     expect(repository.settings.warningThreshold, 0.9);
   });
 
+  test('開いたあとに設定を読み終えたら、読めた割合を出す', () async {
+    await repository.setWarningThreshold(0.9);
+
+    expect(viewModel.warningThreshold, 0.9);
+  });
+
+  test('割合を保存できなければ、保存済みの位置に戻る', () async {
+    repository.error = '書き込めない';
+    viewModel.previewWarningThreshold(0.9);
+
+    await expectLater(viewModel.saveWarningThreshold(0.9), throwsException);
+
+    expect(viewModel.warningThreshold, 0.6);
+  });
+
+  test('割合の保存を待つ間に動かし始めたら、その位置を残す', () async {
+    viewModel.previewWarningThreshold(0.9);
+    final saving = viewModel.saveWarningThreshold(0.9);
+    viewModel.previewWarningThreshold(0.7);
+    await saving;
+
+    expect(viewModel.warningThreshold, 0.7);
+  });
+
   test('保存した設定が変わったら画面へ伝える', () async {
-    await repository.setNotificationEnabled(isEnabled: true);
+    await repository.setMonthlyBudget(70000);
 
     expect(notifications, 1);
-    expect(viewModel.isNotificationEnabled, isTrue);
+    expect(viewModel.monthlyBudget, 70000);
   });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/app/app_dependencies.dart';
+import 'package:subslife/app/day_change_watcher.dart';
 import 'package:subslife/app/launch_splash.dart';
 import 'package:subslife/app/main_screen.dart';
 import 'package:subslife/core/theme/app_theme.dart';
@@ -26,9 +27,8 @@ class SubsLifeApp extends StatelessWidget {
       Provider.value(value: dependencies.subscriptions),
       Provider.value(value: dependencies.expenses),
       Provider.value(value: dependencies.budget),
-      Provider.value(value: dependencies.cloudSync),
       Provider.value(value: dependencies.clock),
-      Provider.value(value: dependencies.start),
+      Provider.value(value: dependencies.dayChanges),
       Provider.value(value: dependencies.ads),
     ],
     child: MaterialApp(
@@ -46,7 +46,10 @@ class SubsLifeApp extends StatelessWidget {
         hold: splashHold,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: const MainScreen(),
+      home: DayChangeWatcher(
+        dayChanges: dependencies.dayChanges,
+        child: const MainScreen(),
+      ),
       routes: {
         '/subscription-form': (_) => const SubscriptionFormScreen(),
         '/expense-form': (_) => const ExpenseFormScreen(),

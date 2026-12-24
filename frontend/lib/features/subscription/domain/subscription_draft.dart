@@ -7,7 +7,6 @@ class SubscriptionDraft {
     required this.price,
     required this.billingCycle,
     required this.startDate,
-    required this.nextBillingDate,
     required this.category,
     required this.status,
     this.customCycleDays,
@@ -19,7 +18,6 @@ class SubscriptionDraft {
   final BillingCycle billingCycle;
   final int? customCycleDays;
   final DateTime startDate;
-  final DateTime nextBillingDate;
   final SubscriptionCategory category;
   final SubscriptionStatus status;
   final String? memo;

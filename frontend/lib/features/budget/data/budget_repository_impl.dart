@@ -8,7 +8,6 @@ import 'package:subslife/features/budget/domain/budget_settings.dart';
 class BudgetRepositoryImpl implements BudgetRepository {
   // 既存の利用者の設定を読むため、キーは変えられない。
   static const _budgetKey = 'monthly_budget';
-  static const _notificationKey = 'budget_notification_enabled';
   static const _thresholdKey = 'budget_warning_threshold';
 
   final _changes = StreamController<void>.broadcast(sync: true);
@@ -30,9 +29,10 @@ class BudgetRepositoryImpl implements BudgetRepository {
     _changes.add(null);
     try {
       final prefs = await SharedPreferences.getInstance();
+      // 書き込みに失敗した値も手元の控えには残るので、端末から読み直す。
+      await prefs.reload();
       _settings = const BudgetSettings().copyWith(
         monthlyBudget: prefs.getDouble(_budgetKey),
-        isNotificationEnabled: prefs.getBool(_notificationKey),
         warningThreshold: prefs.getDouble(_thresholdKey),
       );
     } on Object catch (error) {
@@ -54,13 +54,6 @@ class BudgetRepositoryImpl implements BudgetRepository {
   }
 
   @override
-  Future<void> setNotificationEnabled({required bool isEnabled}) => _save(
-    (settings) => settings.copyWith(isNotificationEnabled: isEnabled),
-    write: (prefs) => prefs.setBool(_notificationKey, isEnabled),
-    failureMessage: '通知設定の変更に失敗しました',
-  );
-
-  @override
   Future<void> setWarningThreshold(double threshold) async {
     if (threshold < 0 || threshold > 1) {
       throw ArgumentError('警告閾値は0.0〜1.0の範囲である必要があります');
@@ -74,11 +67,12 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
   Future<void> _save(
     BudgetSettings Function(BudgetSettings settings) apply, {
-    required Future<void> Function(SharedPreferences prefs) write,
+    required Future<bool> Function(SharedPreferences prefs) write,
     required String failureMessage,
   }) async {
     try {
-      await write(await SharedPreferences.getInstance());
+      final isSaved = await write(await SharedPreferences.getInstance());
+      if (!isSaved) throw Exception('端末が保存を受け付けなかった');
     } on Object catch (error) {
       debugPrint('$failureMessage: $error');
       throw Exception(failureMessage);

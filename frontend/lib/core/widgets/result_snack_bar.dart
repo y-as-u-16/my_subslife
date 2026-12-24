@@ -9,7 +9,10 @@ void showResult(
 }) {
   final colors = context.colors;
   final foreground = isSuccess ? colors.onKey : colors.onDanger;
-  ScaffoldMessenger.of(context).showSnackBar(
+  final messenger = ScaffoldMessenger.of(context);
+  // 続けて出すと順番待ちになり、やり直して成功しても前の失敗が残って見える。
+  messenger.clearSnackBars();
+  messenger.showSnackBar(
     SnackBar(
       backgroundColor: isSuccess ? colors.key : colors.danger,
       content: Row(

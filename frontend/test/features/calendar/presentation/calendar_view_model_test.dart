@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:subslife/core/repository/repository_snapshot.dart';
+import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
 import 'package:subslife/features/calendar/presentation/calendar_view_model.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
@@ -11,23 +11,23 @@ void main() {
   late FakeSubscriptionRepository subscriptions;
   late FakeExpenseRepository expenses;
   late DateTime now;
+  late DayChanges dayChanges;
 
   CalendarViewModel create() => CalendarViewModel(
     subscriptions: subscriptions,
     expenses: expenses,
     clock: () => now,
+    dayChanges: dayChanges,
   );
 
   setUp(() {
     subscriptions = FakeSubscriptionRepository();
     expenses = FakeExpenseRepository();
     now = DateTime(2025, 1, 15, 9);
+    dayChanges = DayChanges(() => now);
     subscriptions.emit(
       items: [
-        subscription(
-          startDate: DateTime(2024, 10, 15),
-          nextBillingDate: DateTime(2025, 1, 15),
-        ),
+        subscription(startDate: DateTime(2024, 10, 15)),
         subscription(id: 'cancelled', status: SubscriptionStatus.cancelled),
       ],
     );
@@ -109,18 +109,39 @@ void main() {
       ..showPreviousMonth();
     expect(viewModel.focusedDay, CalendarViewModel.firstDay);
 
-    viewModel.showMonth(CalendarViewModel.lastDay);
+    viewModel.showMonth(viewModel.lastDay);
+    expect(viewModel.focusedDay, DateTime(2030, 12, 31));
     expect(viewModel.canShowPreviousMonth, isTrue);
     expect(viewModel.canShowNextMonth, isFalse);
+  });
+
+  test('日付が変わると、今日と今月の件数を新しくする', () {
+    final viewModel = create();
+    var notifications = 0;
+    viewModel.addListener(() => notifications++);
+    expect(viewModel.monthlyPaymentCount, 2);
+
+    now = DateTime(2025, 2);
+    dayChanges.check();
+
+    expect(notifications, 1);
+    expect(viewModel.today, now);
+    expect(viewModel.monthlyPaymentCount, 1);
+  });
+
+  test('年が変わると、開ける範囲も先へ延びる', () {
+    final viewModel = create();
+
+    now = DateTime(2031);
+
+    expect(viewModel.lastDay, DateTime(2036, 12, 31));
   });
 
   test('読み込みに失敗すると知らせ、やり直すと両方を読み直す', () {
     final viewModel = create();
     expect(viewModel.isLoadFailed, isFalse);
 
-    expenses.emit(
-      failure: const RepositoryFailure(RepositoryOperation.load, '読めない'),
-    );
+    expenses.emit(isLoadFailed: true);
     expect(viewModel.isLoadFailed, isTrue);
 
     viewModel.retry();
@@ -128,28 +149,41 @@ void main() {
     expect(expenses.loadCount, 1);
   });
 
-  test('データが変わっても、選んだ日の一覧は選び直すまで変わらない', () {
+  test('データが変わると、選んだ日の一覧も選び直さずに変わる', () {
     final viewModel = create();
+    expect(viewModel.selectedEvents, hasLength(2));
 
     expenses.emit();
 
-    expect(viewModel.selectedEvents, hasLength(2));
-    expect(viewModel.eventsOn(now), hasLength(1));
+    expect(viewModel.selectedEvents.single.title, 'Netflix');
   });
 
-  test('今月の件数と金額は、今月に請求されるサブスクと支出を足す', () {
+  test('今月の件数と金額は、支払い済みも 1 日の分も含めて、日ごとの予定と合う', () {
     subscriptions.emit(
       items: [
-        subscription(price: 1000, nextBillingDate: DateTime(2025, 1, 20)),
-        subscription(id: 'next', nextBillingDate: DateTime(2025, 2, 20)),
-        // 1 日 0 時ちょうどが外れるのは組み替え前からの動き。
-        subscription(id: 'first', nextBillingDate: DateTime(2025)),
+        subscription(price: 1000, startDate: DateTime(2024, 10, 20)),
+        subscription(id: 'paid', price: 100, startDate: DateTime(2024, 10, 3)),
+        subscription(id: 'first', price: 10, startDate: DateTime(2024, 12)),
+        subscription(
+          id: 'weekly',
+          price: 1,
+          billingCycle: BillingCycle.custom,
+          customCycleDays: 7,
+          startDate: DateTime(2025),
+        ),
+        subscription(id: 'next', startDate: DateTime(2025, 2, 20)),
+        subscription(id: 'cancelled', status: SubscriptionStatus.cancelled),
       ],
     );
     final viewModel = create();
 
-    expect(viewModel.monthlyPaymentCount, 2);
-    expect(viewModel.monthlyPaymentTotal, 2200);
+    // 週ごとの分は 1・8・15・22・29 日の 5 回。最後の 1 件は支出。
+    expect(viewModel.monthlyPaymentCount, 3 + 5 + 1);
+    expect(viewModel.monthlyPaymentTotal, 1110 + 5 + 1200);
+    expect([
+      for (var day = 1; day <= 31; day++)
+        ...viewModel.eventsOn(DateTime(2025, 1, day)),
+    ], hasLength(viewModel.monthlyPaymentCount));
   });
 
   test('どちらかが読み込み中なら、読み込み中とする', () {

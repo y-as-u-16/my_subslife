@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:subslife/core/time/app_start.dart';
 import 'package:subslife/core/widgets/empty_state.dart';
 import 'package:subslife/core/widgets/hero_scaffold.dart';
 import 'package:subslife/core/widgets/hero_tiles.dart';
@@ -17,6 +16,7 @@ import 'package:subslife/features/expense/presentation/expense_style.dart';
 import 'package:subslife/features/home/presentation/home_view_model.dart';
 import 'package:subslife/features/home/presentation/widgets/budget_ring.dart';
 import 'package:subslife/features/home/presentation/widgets/quick_action_sheet.dart';
+import 'package:subslife/features/subscription/domain/subscription_summary.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -28,7 +28,7 @@ class HomeScreen extends StatelessWidget {
       expenses: context.read(),
       budget: context.read(),
       clock: context.read(),
-      startedAt: context.read<AppStart>().time,
+      dayChanges: context.read(),
     ),
     child: const _HomeView(),
   );
@@ -140,9 +140,10 @@ class _HomeViewState extends State<_HomeView> {
       else
         SectionCard(
           children: [
-            for (final UpcomingPayment(:subscription, :daysUntil) in payments)
+            for (final UpcomingPayment(:subscription, :date, :daysUntil)
+                in payments)
               ListRow(
-                leading: RowCircle.billingDay(subscription.nextBillingDate.day),
+                leading: RowCircle.billingDay(date.day),
                 title: subscription.name,
                 subtitle:
                     '${subscription.category.displayName}・'

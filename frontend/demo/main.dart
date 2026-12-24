@@ -7,11 +7,10 @@ import 'package:subslife/core/ads/ad_service.dart';
 import 'package:subslife/core/database/app_database.dart';
 import 'package:subslife/features/expense/domain/expense_draft.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
-import 'package:subslife/features/settings/data/cloud_sync_service.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/domain/subscription_draft.dart';
 
-/// 架空のデータだけで動かす、撮影用の入り口。Firebase と広告は使わない。
+/// 架空のデータだけで動かす、撮影用の入り口。広告は使わない。
 Future<void> main() async {
   final launch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,8 +19,6 @@ Future<void> main() async {
 
   final dependencies = AppDependencies(
     database: AppDatabase(),
-    cloud: _NoCloud(),
-    // 0 時にしないと、既知の不具合（#16）で「あと◯日」が 1 日少なく出る。
     clock: () => DateTime(2026, 12, 18),
     ads: const _NoAds(),
   );
@@ -46,8 +43,7 @@ Future<void> _seed(AppDependencies dependencies) async {
         name: name,
         price: price,
         billingCycle: cycle,
-        startDate: DateTime(2025, 4, next.day),
-        nextBillingDate: next,
+        startDate: DateTime(next.year - 1, next.month, next.day),
         category: category,
         status: status,
       ),
@@ -68,7 +64,7 @@ Future<void> _seed(AppDependencies dependencies) async {
 const _active = SubscriptionStatus.active;
 const _monthly = BillingCycle.monthly;
 
-// 年額や翌月の支払いを混ぜると、既知の不具合（#16）で画面どうしの合計がそろわない。
+// 月額だけなので、ホームの月額換算とカレンダーの引き落とし額が同じになる。
 final _subscriptions = [
   (
     'シネマ見放題',
@@ -157,18 +153,4 @@ class _NoAds extends AdService {
 
   @override
   String get bannerAdUnitId => '';
-}
-
-class _NoCloud implements CloudSyncService {
-  @override
-  bool get isSignedIn => false;
-
-  @override
-  Future<void> signIn() async => throw Exception('デモでは使えません');
-
-  @override
-  Future<void> upload({
-    required List<Subscription> subscriptions,
-    required List<ExpenseEntry> expenses,
-  }) async {}
 }

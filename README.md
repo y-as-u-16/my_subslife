@@ -10,7 +10,7 @@ SubsLifeは、サブスクリプションサービスの管理と日々の支出
 
 - **サブスクリプション管理**
   - 月額・年額サブスクリプションの登録・管理
-  - 次回支払日の自動計算とリマインダー
+  - 次回支払日の自動計算
   - カテゴリ別の支出分析
 
 - **家計簿機能**
@@ -35,12 +35,6 @@ SubsLifeは、サブスクリプションサービスの管理と日々の支出
 - **Dart** - プログラミング言語
 - **Provider** - 状態管理
 - **SQLite** - ローカルデータベース
-- **Firebase** - バックエンドサービス
-  - Firestore - クラウドデータベース
-  - Firebase Auth - 認証
-
-### バックエンド
-- Firebase Cloud Firestore
 
 ### その他
 - **Google Mobile Ads** - 広告配信
@@ -88,40 +82,11 @@ flutter pub get
 
 3. 環境変数の設定
 ```bash
-cp .env.example .env
-# .envファイルを編集して必要な値を設定
+echo "ADMOB_BANNER_AD_UNIT_ID=" > .env
+# 広告を出すときは、= のあとに AdMob の広告ユニット ID を書く（空なら、リリース版で広告が出ないだけ。デバッグ実行では Google のテスト広告が出る）
 ```
 
-4. Firebase設定
-
-このプロジェクトにはFirebase設定ファイルが含まれていません。自分のFirebaseプロジェクトを作成して設定してください。
-
-#### 4.1 Firebaseプロジェクトの作成
-1. [Firebase Console](https://console.firebase.google.com/)にアクセス
-2. 新しいプロジェクトを作成
-3. Android/iOSアプリを追加
-
-#### 4.2 FlutterFire CLIを使用した設定（推奨）
-```bash
-# FlutterFire CLIのインストール
-dart pub global activate flutterfire_cli
-
-# Firebase設定の自動生成
-flutterfire configure
-```
-
-これにより以下のファイルが自動生成されます：
-- `frontend/lib/firebase_options.dart`
-- `frontend/android/app/google-services.json`
-- `frontend/ios/Runner/GoogleService-Info.plist`
-
-#### 4.3 手動設定（代替方法）
-テンプレートファイルを参考に、自分のFirebaseプロジェクトの情報で設定ファイルを作成してください：
-- `firebase_options.dart.example` -> `firebase_options.dart`
-- `google-services.json.example` -> `google-services.json`
-- `GoogleService-Info.plist.example` -> `GoogleService-Info.plist`
-
-5. アプリの起動
+4. アプリの起動
 ```bash
 flutter run
 ```
@@ -172,5 +137,4 @@ flutter test
 ## 謝辞
 
 - Flutter チーム
-- Firebase チーム
 - オープンソースコミュニティの皆様

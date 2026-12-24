@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:subslife/core/repository/repository_snapshot.dart';
+import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/budget/domain/budget_settings.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/home/presentation/home_view_model.dart';
@@ -13,6 +13,7 @@ void main() {
   late FakeExpenseRepository expenses;
   late FakeBudgetRepository budget;
   late DateTime now;
+  late DayChanges dayChanges;
   late HomeViewModel viewModel;
 
   setUp(() {
@@ -25,7 +26,7 @@ void main() {
       expenses: expenses,
       budget: budget,
       clock: () => now,
-      startedAt: now,
+      dayChanges: dayChanges = DayChanges(() => now),
     );
   });
 
@@ -51,14 +52,13 @@ void main() {
   test('支出かサブスクが読めないときだけ、読み込みの失敗とする', () {
     expect(viewModel.isLoadFailed, isFalse);
 
-    expenses.emit(
-      failure: const RepositoryFailure(RepositoryOperation.add, '書けない'),
-    );
+    expenses.emit(isLoadFailed: true);
+    expect(viewModel.isLoadFailed, isTrue);
+
+    expenses.emit();
     expect(viewModel.isLoadFailed, isFalse);
 
-    subscriptions.emit(
-      failure: const RepositoryFailure(RepositoryOperation.load, '読めない'),
-    );
+    subscriptions.emit(isLoadFailed: true);
     expect(viewModel.isLoadFailed, isTrue);
   });
 
@@ -109,7 +109,7 @@ void main() {
     subscriptions.emit(
       items: [
         for (final day in [25, 21, 24, 22, 23])
-          subscription(id: '$day', nextBillingDate: DateTime(2025, 1, day, 9)),
+          subscription(id: '$day', startDate: DateTime(2024, 5, day, 9)),
       ],
     );
 
@@ -174,7 +174,8 @@ void main() {
     ]);
   });
 
-  test('起動したまま月をまたいでも、起動した月の支出を出し続ける', () {
+  test('起動したまま月をまたぐと、新しい月の支出に切り替わる', () {
+    var notifications = 0;
     expenses.emit(
       items: [
         expense(id: 'january', amount: 100),
@@ -182,9 +183,15 @@ void main() {
       ],
     );
 
-    now = DateTime(2025, 2, 10);
-
     expect(viewModel.expenseTotal, 100);
+
+    viewModel.addListener(() => notifications++);
+    now = DateTime(2025, 2);
+    dayChanges.check();
+
+    expect(notifications, 1);
+    expect(viewModel.month, now);
+    expect(viewModel.expenseTotal, 900);
   });
 
   test('どのデータが変わっても画面へ伝える', () async {

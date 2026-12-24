@@ -21,7 +21,7 @@ void main() {
 
     expect(emitted.map((snapshot) => snapshot.isLoading), [true, false]);
     expect(store.current.items, [1, 2]);
-    expect(store.current.failure, isNull);
+    expect(store.current.isLoadFailed, isFalse);
   });
 
   test('読み込みに失敗すると、前の内容を残して失敗を伝える', () async {
@@ -32,8 +32,7 @@ void main() {
 
     expect(store.current.items, [1]);
     expect(store.current.isLoading, isFalse);
-    expect(store.current.failure?.operation, RepositoryOperation.load);
-    expect(store.current.failure?.cause, cause);
+    expect(store.current.isLoadFailed, isTrue);
   });
 
   test('失敗のあとに読み直せると、失敗は消える', () async {
@@ -41,7 +40,7 @@ void main() {
 
     await loadItems([1]);
 
-    expect(store.current.failure, isNull);
+    expect(store.current.isLoadFailed, isFalse);
     expect(store.current.items, [1]);
   });
 
@@ -50,7 +49,6 @@ void main() {
     List<int>? itemsWhileSaving;
 
     await store.write(
-      RepositoryOperation.add,
       save: () async => itemsWhileSaving = store.current.items,
       apply: (items) => [...items, 2],
     );
@@ -64,7 +62,6 @@ void main() {
 
     await expectLater(
       store.write(
-        RepositoryOperation.delete,
         save: () async => throw Exception('保存できない'),
         apply: (_) => [],
       ),
@@ -72,10 +69,17 @@ void main() {
     );
 
     expect(store.current.items, [1]);
-    expect(store.current.failure?.operation, RepositoryOperation.delete);
+    expect(store.current.isLoadFailed, isFalse);
+    expect(emitted, hasLength(2));
+  });
 
-    store.clearFailure();
-    expect(store.current.failure, isNull);
+  test('読み込みに失敗したままなら、保存できても失敗は消えない', () async {
+    await store.load(() async => throw Exception('一時的な失敗'));
+
+    await store.write(save: () async {}, apply: (items) => [...items, 1]);
+
+    expect(store.current.items, [1]);
+    expect(store.current.isLoadFailed, isTrue);
   });
 
   test('外から正本を書き換えられない', () async {

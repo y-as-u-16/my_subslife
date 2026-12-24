@@ -30,7 +30,8 @@ void main() {
       await openTab(tester, 'サブスク');
 
       expect(find.text('Netflix'), findsOneWidget);
-      expect(find.text('次は 2月15日'), findsOneWidget);
+      // 保存されている次回請求日（2/15）は過ぎているので、今日から数え直す。
+      expect(find.text('次は 7月15日'), findsOneWidget);
       expect(find.text('1,490円 / 月'), findsOneWidget);
 
       await tapAndSettle(tester, find.text('Netflix'));
@@ -103,7 +104,7 @@ void main() {
       expect(find.text('サブスク追加'), findsOneWidget);
     }
 
-    testWidgets('今日から始まる月額は、次回請求日が翌月の同じ日になる', (tester) async {
+    testWidgets('今日から始まる月額は、初回の今日が次の請求日になる', (tester) async {
       await openForm(tester);
       await tester.enterText(find.byType(TextFormField).at(0), ' Spotify ');
       await tester.enterText(find.byType(TextFormField).at(1), '980');
@@ -120,13 +121,11 @@ void main() {
       expect(row['status'], 'active');
       expect(row['memo'], isNull);
       expect(row['id'], hasLength(36));
-      expect(
-        row['nextBillingDate'],
-        isoDate(DateTime(now.year, now.month + 1, now.day)),
-      );
+      expect(row['nextBillingDate'], isoDate(today));
+      expect(find.text('次は 6月18日'), findsOneWidget);
     });
 
-    testWidgets('今日から始まる年額は、次回請求日が翌年の同じ日になる', (tester) async {
+    testWidgets('年額を選ぶと、年額として保存する', (tester) async {
       await openForm(tester);
       await tester.enterText(find.byType(TextFormField).at(0), 'Prime');
       await tester.enterText(find.byType(TextFormField).at(1), '5900');
@@ -135,13 +134,9 @@ void main() {
 
       final row = (await app.rows(tester, 'subscriptions')).single;
       expect(row['billingCycle'], 'yearly');
-      expect(
-        row['nextBillingDate'],
-        isoDate(DateTime(now.year + 1, now.month, now.day)),
-      );
     });
 
-    testWidgets('カスタム周期は日数を保存し、次回請求日を日数分だけ進める', (tester) async {
+    testWidgets('カスタム周期は、日数を入れるまで保存しない', (tester) async {
       await openForm(tester);
       await tester.enterText(find.byType(TextFormField).at(0), 'コンタクト');
       await tester.enterText(find.byType(TextFormField).at(1), '3000');
@@ -154,11 +149,6 @@ void main() {
 
       final row = (await app.rows(tester, 'subscriptions')).single;
       expect(row['customCycleDays'], 14);
-      final start = DateTime.parse(row['startDate']! as String);
-      expect(
-        row['nextBillingDate'],
-        isoDate(start.add(const Duration(days: 14))),
-      );
     });
 
     testWidgets('不正な入力では保存せず、項目ごとに理由を示す', (tester) async {
@@ -192,7 +182,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField).at(1), '980');
       await tapAndSettle(tester, find.text('追加する'));
 
-      expect(find.textContaining('エラーが発生しました: '), findsOneWidget);
+      expect(find.text('サブスクリプションを保存できませんでした。もう一度お試しください'), findsOneWidget);
       expect(find.text('サブスク追加'), findsOneWidget);
       expect(find.text('Spotify'), findsOneWidget);
 
@@ -251,25 +241,6 @@ void main() {
       expect(find.text('金額は1,000万円以下で入力してください'), findsOneWidget);
       expect(await app.rows(tester, 'expense_entries'), isEmpty);
     });
-
-    testWidgets('保存に失敗しても完了と表示され、家計簿はエラー表示になる', (tester) async {
-      await tester.runAsync(app.database.create);
-      await app.launch(tester);
-      await openTab(tester, '家計簿');
-      await tapAndSettle(tester, find.byIcon(Icons.add_rounded));
-      await tester.runAsync(
-        () => app.database.execute(
-          'ALTER TABLE expense_entries RENAME TO hidden_expenses',
-        ),
-      );
-      await tester.enterText(find.byType(TextFormField).at(0), '500');
-      await tester.enterText(find.byType(TextFormField).at(1), 'コーヒー');
-      await tapAndSettle(tester, find.text('追加する'));
-
-      expect(find.text('支出を追加しました'), findsOneWidget);
-      expect(find.text('エラーが発生しました'), findsOneWidget);
-      expect(find.textContaining('支出の追加に失敗しました: '), findsOneWidget);
-    });
   });
 
   group('読み込みの失敗', () {
@@ -285,7 +256,7 @@ void main() {
       await app.launch(tester);
       await openTab(tester, 'サブスク');
       expect(find.text('エラーが発生しました'), findsOneWidget);
-      expect(find.textContaining('サブスクリプションの読み込みに失敗しました: '), findsOneWidget);
+      expect(find.text('記録を読み込めませんでした'), findsOneWidget);
 
       await tapAndSettle(tester, find.text('再試行'));
       expect(find.text('エラーが発生しました'), findsOneWidget);
@@ -314,7 +285,7 @@ void main() {
       );
       await app.launch(tester);
       await openTab(tester, '家計簿');
-      expect(find.textContaining('支出データの読み込みに失敗しました: '), findsOneWidget);
+      expect(find.text('記録を読み込めませんでした'), findsOneWidget);
 
       await tester.runAsync(
         () => app.database.execute(
@@ -337,7 +308,7 @@ void main() {
               name: 'Prime',
               price: 6000,
               billingCycle: 'yearly',
-              nextBillingDate: isoDate(today.add(const Duration(days: 3))),
+              startDate: isoDate(DateTime(now.year - 1, now.month, 21)),
             ),
             subscriptionRow(
               id: 'sub-3',
@@ -345,6 +316,7 @@ void main() {
               price: 700,
               billingCycle: 'custom',
               customCycleDays: 7,
+              startDate: isoDate(today.subtract(const Duration(days: 14))),
             ),
             subscriptionRow(id: 'sub-4', price: 9999, status: 'cancelled'),
             subscriptionRow(id: 'sub-5', price: 8888, status: 'trial'),
@@ -370,11 +342,12 @@ void main() {
       expect(find.text('100,000円中 85%'), findsOneWidget);
       expect(find.text('注意・予算まで あと'), findsOneWidget);
       expect(find.text('Prime'), findsOneWidget);
-      expect(find.text('エンタメ・あと2日'), findsOneWidget);
-      expect(find.text('1件'), findsOneWidget);
+      expect(find.text('エンタメ・あと3日'), findsOneWidget);
+      expect(find.text('エンタメ・今日'), findsOneWidget);
+      expect(find.text('2件'), findsOneWidget);
     });
 
-    testWidgets('前月末日の日中の支出は、今月にも数えられる', (tester) async {
+    testWidgets('前月末日の支出は、前月だけに数える', (tester) async {
       await tester.runAsync(
         () => app.database.create(
           expenses: [
@@ -392,7 +365,7 @@ void main() {
       );
       await app.launch(tester);
       await openTab(tester, '家計簿');
-      expect(find.text('300円'), findsNWidgets(2));
+      expect(find.text('300円'), findsNothing);
 
       await tapAndSettle(tester, find.byIcon(Icons.chevron_left_rounded));
       expect(find.text('350円'), findsOneWidget);
@@ -403,19 +376,11 @@ void main() {
       await tester.runAsync(
         () => app.database.create(
           subscriptions: [
-            subscriptionRow(
-              startDate: isoDate(start),
-              nextBillingDate: isoDate(
-                DateTime(now.year, now.month + 1, now.day),
-              ),
-            ),
+            subscriptionRow(startDate: isoDate(start)),
             subscriptionRow(
               id: 'sub-2',
               name: '来年から',
               startDate: isoDate(DateTime(now.year + 1, now.month, now.day)),
-              nextBillingDate: isoDate(
-                DateTime(now.year + 1, now.month, now.day),
-              ),
             ),
           ],
         ),
@@ -429,10 +394,10 @@ void main() {
       );
       expect(find.text('Netflix'), findsOneWidget);
       expect(find.text('来年から'), findsNothing);
-      expect(find.text('6月の支払い・0件'), findsOneWidget);
+      expect(find.text('6月の支払い・1件'), findsOneWidget);
     });
 
-    testWidgets('分析は契約の金額をカテゴリごとに合計し、支出にも切り替えられる', (tester) async {
+    testWidgets('分析は月額換算をカテゴリごとに合計し、支出にも切り替えられる', (tester) async {
       await tester.runAsync(
         () => app.database.create(
           subscriptions: [
@@ -454,8 +419,9 @@ void main() {
 
       expect(find.text('3,200円'), findsOneWidget);
       expect(find.text('2,000円'), findsOneWidget);
-      expect(find.text('12,000円'), findsOneWidget);
-      expect(find.text('92%'), findsOneWidget);
+      expect(find.text('12,000円'), findsNothing);
+      expect(find.text('1,000円'), findsNWidgets(2));
+      expect(find.text('50%'), findsNWidgets(2));
 
       await tapAndSettle(tester, find.text('今月の支出'));
       expect(find.text('食費'), findsOneWidget);
@@ -519,6 +485,26 @@ void main() {
     });
   });
 
+  testWidgets('裏にいる間に月をまたぐと、戻ったときに新しい月と日数になる', (tester) async {
+    await tester.runAsync(
+      () => app.database.create(
+        subscriptions: [subscriptionRow(startDate: '2025-01-25T00:00:00.000')],
+      ),
+    );
+    await app.launch(tester);
+    expect(find.text('6月'), findsOneWidget);
+    expect(find.textContaining('あと7日'), findsOneWidget);
+
+    leaveAndReturn(
+      tester,
+      whileAway: () => app.elapsed = const Duration(days: 33),
+    );
+    await settle(tester);
+
+    expect(find.text('7月'), findsOneWidget);
+    expect(find.textContaining('あと4日'), findsOneWidget);
+  });
+
   group('予算の設定', () {
     testWidgets('金額を変えると端末に保存され、ホームの判定に反映される', (tester) async {
       await tester.runAsync(
@@ -548,9 +534,6 @@ void main() {
       final preferences = await SharedPreferences.getInstance();
       expect(preferences.getDouble('monthly_budget'), 5000.0);
 
-      await tapAndSettle(tester, find.byType(Switch));
-      expect(preferences.getBool('budget_notification_enabled'), isFalse);
-
       await tapAndSettle(tester, find.byType(BackButton));
       expect(find.text('予算を超えた額'), findsOneWidget);
       expect(find.text('5,000円中 100%'), findsOneWidget);
@@ -568,7 +551,11 @@ void main() {
 
       await tapAndSettle(tester, find.byIcon(Icons.tune_rounded));
       expect(find.text('予算の60%で警告'), findsOneWidget);
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(find.byType(Switch), findsNothing);
+
+      await tapAndSettle(tester, find.text('節約志向'));
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getBool('budget_notification_enabled'), isFalse);
     });
 
     testWidgets('よく使う金額と警告の割合は、選ぶとすぐ保存される', (tester) async {

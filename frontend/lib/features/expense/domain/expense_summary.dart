@@ -1,18 +1,9 @@
+import 'package:subslife/core/time/date_only.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 
 extension ExpenseSummary on Iterable<ExpenseEntry> {
-  /// 前月末日の 0 時より後の支出も含まれる。
-  ///
-  /// 既知の不具合で、直すまで動きを変えない。
-  List<ExpenseEntry> inMonth(DateTime month) {
-    final firstDay = DateTime(month.year, month.month);
-    final lastDay = DateTime(month.year, month.month + 1, 0);
-    final from = firstDay.subtract(const Duration(days: 1));
-    final until = lastDay.add(const Duration(days: 1));
-    return where(
-      (item) => item.date.isAfter(from) && item.date.isBefore(until),
-    ).toList();
-  }
+  List<ExpenseEntry> inMonth(DateTime month) =>
+      where((item) => item.date.isSameMonth(month)).toList();
 
   double get totalAmount => fold(0, (sum, item) => sum + item.amount);
 

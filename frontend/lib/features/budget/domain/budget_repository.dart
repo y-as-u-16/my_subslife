@@ -14,8 +14,6 @@ abstract interface class BudgetRepository {
   /// 負の値には [ArgumentError]、保存の失敗には [Exception] を投げる。
   Future<void> setMonthlyBudget(double budget);
 
-  Future<void> setNotificationEnabled({required bool isEnabled});
-
   /// 0〜1 の範囲外には [ArgumentError]、保存の失敗には [Exception] を投げる。
   Future<void> setWarningThreshold(double threshold);
 }

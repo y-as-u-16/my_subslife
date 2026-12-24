@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/database/app_database.dart';
-import 'package:subslife/core/repository/repository_snapshot.dart';
 import 'package:subslife/features/subscription/data/subscription_repository_impl.dart';
 import 'package:subslife/features/subscription/data/subscription_sqlite_service.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
@@ -52,7 +51,6 @@ void main() {
     expect(item.billingCycle, BillingCycle.custom);
     expect(item.customCycleDays, 14);
     expect(item.startDate, DateTime.parse('2025-01-15T10:20:30.123456'));
-    expect(item.nextBillingDate, DateTime(2025, 2, 15));
     expect(item.category, SubscriptionCategory.work);
     expect(item.status, SubscriptionStatus.trial);
     expect(item.memo, '家族プラン');
@@ -91,7 +89,8 @@ void main() {
       'billingCycle': 'custom',
       'customCycleDays': 14,
       'startDate': '2025-01-15T00:00:00.000',
-      'nextBillingDate': '2025-01-29T00:00:00.000',
+      // 保存した 3/4 から見た、1/15 から 14 日ごとの次の日。
+      'nextBillingDate': '2025-03-12T00:00:00.000',
       'category': 'work',
       'status': 'trial',
       'memo': 'メモ',
@@ -167,16 +166,15 @@ void main() {
       throwsA(isA<Exception>()),
     );
     expect(repository.snapshot.items, hasLength(1));
-    expect(repository.snapshot.failure?.operation, RepositoryOperation.add);
+    expect(repository.snapshot.isLoadFailed, isFalse);
 
     await repository.load();
-    expect(repository.snapshot.failure?.operation, RepositoryOperation.load);
+    expect(repository.snapshot.isLoadFailed, isTrue);
 
     await legacy.execute('ALTER TABLE hidden RENAME TO subscriptions');
-    repository.clearFailure();
     await repository.load();
     await repository.add(subscriptionDraft());
-    expect(repository.snapshot.failure, isNull);
+    expect(repository.snapshot.isLoadFailed, isFalse);
     expect(await legacy.rows('subscriptions'), hasLength(2));
   });
 }

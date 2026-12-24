@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/database/app_database.dart';
-import 'package:subslife/core/repository/repository_snapshot.dart';
 import 'package:subslife/features/expense/data/expense_mapper.dart';
 import 'package:subslife/features/expense/data/expense_repository_impl.dart';
 import 'package:subslife/features/expense/data/expense_sqlite_service.dart';
@@ -152,8 +151,6 @@ void main() {
     await expectLater(repository.delete('exp-1'), throwsA(isA<Exception>()));
 
     expect(repository.snapshot.items, hasLength(1));
-    expect(repository.snapshot.failure?.operation, RepositoryOperation.delete);
-    repository.clearFailure();
-    expect(repository.snapshot.failure, isNull);
+    expect(repository.snapshot.isLoadFailed, isFalse);
   });
 }

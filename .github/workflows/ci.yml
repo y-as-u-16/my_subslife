@@ -38,7 +38,6 @@ jobs:
       - name: git に入れていない設定ファイルをダミーで用意
         run: |
           echo 'ADMOB_BANNER_AD_UNIT_ID=ca-app-pub-3940256099942544/2934735716' > .env
-          cp lib/firebase_options.dart.example lib/firebase_options.dart
 
       - name: 依存関係を取得
         run: flutter pub get --enforce-lockfile

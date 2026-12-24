@@ -98,7 +98,7 @@ void main() {
   });
 
   group('保存', () {
-    test('選んだ内容と、計算した次回請求日で追加する', () async {
+    test('選んだ内容で追加する', () async {
       final viewModel = create()
         ..selectCategory(SubscriptionCategory.health)
         ..selectStatus(SubscriptionStatus.trial)
@@ -112,11 +112,10 @@ void main() {
       expect(draft.category, SubscriptionCategory.health);
       expect(draft.status, SubscriptionStatus.trial);
       expect(draft.startDate, DateTime(2025, 1, 10));
-      expect(draft.nextBillingDate, DateTime(2025, 2, 10));
       expect(draft.memo, isNull);
     });
 
-    test('カスタム周期の日数で次回請求日を決め、メモの前後の空白を除く', () async {
+    test('カスタム周期の日数を持たせ、メモの前後の空白を除く', () async {
       final viewModel = create()
         ..selectBillingCycle(BillingCycle.custom)
         ..selectStartDate(DateTime(2025, 1, 10));
@@ -125,7 +124,6 @@ void main() {
 
       final draft = repository.added.single;
       expect(draft.customCycleDays, 14);
-      expect(draft.nextBillingDate, DateTime(2025, 1, 24));
       expect(draft.memo, '家族');
     });
 

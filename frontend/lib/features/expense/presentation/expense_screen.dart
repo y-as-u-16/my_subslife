@@ -84,9 +84,17 @@ class _ExpenseViewState extends State<_ExpenseView> {
     );
     if (!isConfirmed) return;
 
-    await viewModel.delete(expense);
+    try {
+      await viewModel.delete(expense);
+      _showResult('支出を削除しました', isSuccess: true);
+    } on Object {
+      _showResult('支出を削除できませんでした。もう一度お試しください', isSuccess: false);
+    }
+  }
+
+  void _showResult(String message, {required bool isSuccess}) {
     if (!mounted) return;
-    showResult(context, '支出を削除しました', isSuccess: true);
+    showResult(context, message, isSuccess: isSuccess);
   }
 
   @override
@@ -114,8 +122,8 @@ class _ExpenseViewState extends State<_ExpenseView> {
         ),
       ],
       isLoading: viewModel.isLoading,
-      errorMessage: viewModel.errorMessage,
-      onRetry: viewModel.retry,
+      errorMessage: viewModel.isLoadFailed ? '記録を読み込めませんでした' : null,
+      onRetry: viewModel.load,
       hero: _buildHero(viewModel),
       slivers: [
         SliverToBoxAdapter(

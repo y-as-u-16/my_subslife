@@ -71,6 +71,7 @@ class ExpenseFormViewModel extends ViewModel {
     return null;
   }
 
+  /// 検証を通った入力を保存する。保存できなければ例外を投げる。
   Future<void> save({
     required String amount,
     required String description,
@@ -83,23 +84,14 @@ class ExpenseFormViewModel extends ViewModel {
         description: description.trim(),
         date: _date,
       );
-      await _store(draft);
-    } finally {
-      _setSaving(false);
-    }
-  }
-
-  Future<void> _store(ExpenseDraft draft) async {
-    final original = this.original;
-    try {
+      final original = this.original;
       if (original == null) {
         await _repository.add(draft);
       } else {
         await _repository.update(original, draft);
       }
-    } on Object {
-      // 失敗は家計簿画面に出るが、フォームは成功と表示して閉じる。
-      // 既知の不具合で、直すまで動きを変えない。
+    } finally {
+      _setSaving(false);
     }
   }
 

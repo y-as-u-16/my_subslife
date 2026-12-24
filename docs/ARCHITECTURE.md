@@ -9,7 +9,7 @@ SubsLife は、機能ごとにフォルダを分け、その中を `domain`・`d
 ```
 frontend/lib/
 ├── main.dart          起動の順番（言語 → .env → Firebase → クラウド同期 → 広告 → 画面）
-├── app/               組み立て（AppDependencies）、MaterialApp、下のタブ
+├── app/               組み立て（AppDependencies）、MaterialApp、起動の表示、下のタブ
 ├── core/              機能をまたいで使うもの
 │   ├── ads/           広告
 │   ├── database/      SQLite への接続とテーブル

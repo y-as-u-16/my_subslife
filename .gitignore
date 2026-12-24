@@ -157,3 +157,6 @@ CLAUDE.md
 *.p12
 *.cer
 *.mobileprovision
+
+# App Store の掲載画像（docs/SCREENSHOTS.md の手順で作り直す）
+**/fastlane/screenshots/

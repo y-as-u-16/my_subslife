@@ -23,6 +23,7 @@ class AppDependencies {
     required AppDatabase database,
     required CloudSyncService cloud,
     this.clock = DateTime.now,
+    this.ads = const AdService(),
   }) : start = AppStart(clock()) {
     final subscriptionService = SubscriptionSqliteService(database);
     final expenseService = ExpenseSqliteService(database);
@@ -45,7 +46,7 @@ class AppDependencies {
 
   final Clock clock;
   final AppStart start;
-  final AdService ads = const AdService();
+  final AdService ads;
   final BudgetRepository budget = BudgetRepositoryImpl();
   late final SubscriptionRepository subscriptions;
   late final ExpenseRepository expenses;

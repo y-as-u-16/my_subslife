@@ -1,22 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/time/app_start.dart';
-import 'package:subslife/core/widgets/loading_card.dart';
-import 'package:subslife/core/widgets/neumorphic_container.dart';
-import 'package:subslife/core/widgets/screen_entrance.dart';
+import 'package:subslife/core/widgets/empty_state.dart';
+import 'package:subslife/core/widgets/hero_scaffold.dart';
+import 'package:subslife/core/widgets/hero_tiles.dart';
+import 'package:subslife/core/widgets/list_row.dart';
+import 'package:subslife/core/widgets/round_icon_button.dart';
+import 'package:subslife/core/widgets/section_card.dart';
+import 'package:subslife/core/widgets/share_row.dart';
+import 'package:subslife/core/widgets/yen_text.dart';
 import 'package:subslife/features/budget/presentation/budget_settings_screen.dart';
+import 'package:subslife/features/expense/presentation/expense_style.dart';
 import 'package:subslife/features/home/presentation/home_view_model.dart';
-import 'package:subslife/features/home/presentation/widgets/category_section.dart';
-import 'package:subslife/features/home/presentation/widgets/home_header.dart';
-import 'package:subslife/features/home/presentation/widgets/monthly_total_card.dart';
-import 'package:subslife/features/home/presentation/widgets/overview_section.dart';
+import 'package:subslife/features/home/presentation/widgets/budget_ring.dart';
 import 'package:subslife/features/home/presentation/widgets/quick_action_sheet.dart';
-import 'package:subslife/features/home/presentation/widgets/recent_expenses_section.dart';
-import 'package:subslife/features/home/presentation/widgets/schedule_section.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -61,7 +61,7 @@ class _HomeViewState extends State<_HomeView> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      useSafeArea: true,
       builder: (_) => QuickActionSheet(
         onAddSubscription: () => _openForm('/subscription-form'),
         onAddExpense: () => _openForm('/expense-form'),
@@ -74,87 +74,127 @@ class _HomeViewState extends State<_HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-      ),
-    );
     final viewModel = context.watch<HomeViewModel>();
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: ScreenEntrance(
-        fadeDuration: const Duration(milliseconds: 800),
-        slideDuration: const Duration(milliseconds: 600),
-        placeholder: viewModel.isLoading ? const LoadingCard() : null,
-        builder: (_) => _buildContent(viewModel),
-      ),
-      floatingActionButton: NeumorphicButton(
-        onPressed: _showQuickActions,
-        isCircle: true,
-        width: 64,
-        height: 64,
-        gradient: AppColors.primaryGradient,
-        padding: EdgeInsets.zero,
-        child: const Icon(Icons.add_rounded, color: Colors.white, size: 32),
-      ),
+    return HeroScaffold(
+      title: DateFormat('M月').format(viewModel.month),
+      actions: [
+        RoundIconButton(
+          icon: Icons.tune_rounded,
+          label: '予算設定',
+          onPressed: _openBudgetSettings,
+        ),
+        RoundIconButton(
+          icon: Icons.add_rounded,
+          label: '追加',
+          onPressed: _showQuickActions,
+          isPrimary: true,
+        ),
+      ],
+      isLoading: viewModel.isLoading,
+      errorMessage: viewModel.isLoadFailed ? '記録を読み込めませんでした' : null,
+      onRetry: viewModel.load,
+      hero: _buildHero(viewModel),
+      slivers: [
+        SliverList.list(
+          children: [
+            ..._buildUpcoming(viewModel),
+            ..._buildCategories(viewModel),
+            ..._buildRecent(viewModel),
+          ],
+        ),
+      ],
     );
   }
 
-  Widget _buildContent(HomeViewModel viewModel) => CustomScrollView(
-    primary: false,
-    physics: const BouncingScrollPhysics(),
-    slivers: [
-      SliverToBoxAdapter(
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                HomeHeader(
-                  greeting: viewModel.greeting,
-                  onOpenBudgetSettings: _openBudgetSettings,
-                ),
-                const SizedBox(height: 32),
-                MonthlyTotalCard(
-                  total: viewModel.total,
-                  monthlyBudget: viewModel.monthlyBudget,
-                  budgetProgress: viewModel.budgetProgress,
-                  budgetStatus: viewModel.budgetStatus,
-                  subscriptionCount: viewModel.activeSubscriptionCount,
-                  expenseCount: viewModel.expenseCount,
-                ),
-              ],
-            ),
-          ),
+  Widget _buildHero(HomeViewModel viewModel) => Column(
+    children: [
+      BudgetRing(
+        remaining: viewModel.remainingBudget,
+        monthlyBudget: viewModel.monthlyBudget,
+        progress: viewModel.budgetProgress,
+        status: viewModel.budgetStatus,
+      ),
+      const SizedBox(height: 20),
+      HeroTiles([
+        (
+          label: 'サブスク・${viewModel.activeSubscriptionCount}件',
+          amount: viewModel.subscriptionTotal,
         ),
-      ),
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 100),
-        sliver: SliverToBoxAdapter(child: _buildSections(viewModel)),
-      ),
+        (
+          label: '支出・${viewModel.expenseCount}件',
+          amount: viewModel.expenseTotal,
+        ),
+      ]),
     ],
   );
 
-  Widget _buildSections(HomeViewModel viewModel) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      OverviewSection(
-        subscriptionTotal: viewModel.subscriptionTotal,
-        expenseTotal: viewModel.expenseTotal,
-        yearlySubscriptionTotal: viewModel.yearlySubscriptionTotal,
+  List<Widget> _buildUpcoming(HomeViewModel viewModel) {
+    final payments = viewModel.upcomingPayments;
+    return [
+      SectionTitle('もうすぐ引き落とし', note: '${viewModel.upcomingCount}件'),
+      if (payments.isEmpty)
+        const EmptyState(
+          icon: Icons.event_available_rounded,
+          title: '1週間以内の引き落としはありません',
+        )
+      else
+        SectionCard(
+          children: [
+            for (final UpcomingPayment(:subscription, :daysUntil) in payments)
+              ListRow(
+                leading: RowCircle.billingDay(subscription.nextBillingDate.day),
+                title: subscription.name,
+                subtitle:
+                    '${subscription.category.displayName}・'
+                    '${daysUntil == 0 ? '今日' : 'あと$daysUntil日'}',
+                trailing: YenText(subscription.price),
+              ),
+          ],
+        ),
+    ];
+  }
+
+  List<Widget> _buildCategories(HomeViewModel viewModel) {
+    final categories = viewModel.topCategories;
+    if (categories.isEmpty) return const [];
+    return [
+      const SectionTitle('カテゴリ別の支出'),
+      SectionCard(
+        children: [
+          for (final CategoryShare(:category, :amount, :ratio) in categories)
+            ShareRow(
+              icon: category.icon,
+              label: category.displayName,
+              amount: amount,
+              ratio: ratio,
+            ),
+        ],
       ),
-      const SizedBox(height: 32),
-      ScheduleSection(
-        payments: viewModel.upcomingPayments,
-        totalCount: viewModel.upcomingCount,
-      ),
-      const SizedBox(height: 32),
-      CategorySection(categories: viewModel.topCategories),
-      const SizedBox(height: 32),
-      RecentExpensesSection(expenses: viewModel.recentExpenses),
-    ],
-  );
+    ];
+  }
+
+  List<Widget> _buildRecent(HomeViewModel viewModel) {
+    final expenses = viewModel.recentExpenses;
+    return [
+      const SectionTitle('最近の支出'),
+      if (expenses.isEmpty)
+        const EmptyState(
+          icon: Icons.receipt_long_outlined,
+          title: '今月の支出はまだありません',
+          description: '右上の＋から記録できます',
+        )
+      else
+        SectionCard(
+          children: [
+            for (final expense in expenses)
+              ListRow(
+                leading: RowCircle.icon(expense.category.icon),
+                title: expense.description,
+                subtitle: DateFormat('M月d日(E)', 'ja').format(expense.date),
+                trailing: YenText(expense.amount),
+              ),
+          ],
+        ),
+    ];
+  }
 }

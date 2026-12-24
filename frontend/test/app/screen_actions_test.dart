@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:subslife/features/budget/presentation/widgets/budget_amount_card.dart';
 
 import '../support/legacy_database.dart';
 import '../support/test_app.dart';
@@ -90,18 +89,18 @@ void main() {
     testWidgets('家計簿は、左右のボタンと日付の選択で月が変わる', (tester) async {
       await app.launch(tester);
       await openTab(tester, '家計簿');
-      expect(find.text('6月'), findsOneWidget);
+      expect(find.text('2025年6月'), findsOneWidget);
 
-      await tapAndSettle(tester, find.byIcon(Icons.chevron_right));
-      expect(find.text('7月'), findsOneWidget);
-      await tapAndSettle(tester, find.byIcon(Icons.chevron_left));
-      expect(find.text('6月'), findsOneWidget);
+      await tapAndSettle(tester, find.byIcon(Icons.chevron_right_rounded));
+      expect(find.text('2025年7月'), findsOneWidget);
+      await tapAndSettle(tester, find.byIcon(Icons.chevron_left_rounded));
+      expect(find.text('2025年6月'), findsOneWidget);
 
-      await tapAndSettle(tester, find.byIcon(Icons.calendar_month).first);
+      await tapAndSettle(tester, find.byTooltip('月を選ぶ'));
       await tapAndSettle(tester, inPicker(find.byIcon(Icons.chevron_left)));
       await tapAndSettle(tester, inPicker(find.text('10')));
       await tapAndSettle(tester, find.text('OK'));
-      expect(find.text('5月'), findsOneWidget);
+      expect(find.text('2025年5月'), findsOneWidget);
     });
   });
 
@@ -120,7 +119,7 @@ void main() {
       expect(find.text('サブスク追加'), findsOneWidget);
     });
 
-    testWidgets('サブスクタブの下のボタンは、サブスクのフォームを開く', (tester) async {
+    testWidgets('サブスクタブの追加ボタンは、サブスクのフォームを開く', (tester) async {
       await app.launch(tester);
       await openTab(tester, 'サブスク');
       await tapAndSettle(tester, find.byIcon(Icons.add_rounded));
@@ -136,7 +135,7 @@ void main() {
       await openTab(tester, 'カレンダー');
       await tapAndSettle(tester, find.text('ランチ'));
       expect(find.text('手入力支出'), findsOneWidget);
-      expect(find.text('2025/6/18'), findsOneWidget);
+      expect(find.text('2025年6月18日'), findsOneWidget);
 
       await tapAndSettle(tester, find.text('閉じる'));
       expect(find.text('手入力支出'), findsNothing);
@@ -168,7 +167,7 @@ void main() {
   group('予算の設定', () {
     testWidgets('編集をやめると、入力を捨てて元の金額に戻る', (tester) async {
       await app.launch(tester);
-      await tapAndSettle(tester, find.byIcon(Icons.settings_outlined));
+      await tapAndSettle(tester, find.byIcon(Icons.tune_rounded));
       await tapAndSettle(tester, find.text('予算を変更'));
       await tester.enterText(find.byType(TextFormField), '5000');
       await tapAndSettle(tester, find.text('キャンセル'));
@@ -180,36 +179,11 @@ void main() {
 
     testWidgets('通知のスイッチは、押すとすぐ見た目も変わる', (tester) async {
       await app.launch(tester);
-      await tapAndSettle(tester, find.byIcon(Icons.settings_outlined));
+      await tapAndSettle(tester, find.byIcon(Icons.tune_rounded));
       expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
 
       await tapAndSettle(tester, find.byType(Switch));
       expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
-    });
-
-    testWidgets('金額のカードは、画面の外から戻っても浮き上がり直さない', (tester) async {
-      await app.launch(tester);
-      await tapAndSettle(tester, find.byIcon(Icons.settings_outlined));
-      tester.view.physicalSize = const Size(800, 300);
-      await settle(tester);
-
-      final list = tester.state<ScrollableState>(find.byType(Scrollable).first);
-      list.position.jumpTo(list.position.maxScrollExtent);
-      await settle(tester);
-      expect(find.byType(BudgetAmountCard), findsNothing);
-
-      list.position.jumpTo(0);
-      await tester.pump();
-      final opacity = tester.widget<Opacity>(
-        find
-            .ancestor(
-              of: find.byType(BudgetAmountCard),
-              matching: find.byType(Opacity),
-            )
-            .first,
-      );
-      expect(opacity.opacity, 1);
-      await settle(tester);
     });
   });
 }

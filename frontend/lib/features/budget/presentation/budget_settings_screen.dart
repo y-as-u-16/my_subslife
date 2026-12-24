@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/core/format/amount_format.dart';
-import 'package:subslife/core/theme/app_colors.dart';
+import 'package:subslife/core/widgets/hero_scaffold.dart';
+import 'package:subslife/core/widgets/list_row.dart';
 import 'package:subslife/core/widgets/result_snack_bar.dart';
+import 'package:subslife/core/widgets/section_card.dart';
+import 'package:subslife/core/widgets/yen_text.dart';
 import 'package:subslife/features/budget/presentation/budget_settings_view_model.dart';
-import 'package:subslife/features/budget/presentation/widgets/budget_alert_card.dart';
-import 'package:subslife/features/budget/presentation/widgets/budget_amount_card.dart';
-import 'package:subslife/features/budget/presentation/widgets/budget_preset_card.dart';
+import 'package:subslife/features/budget/presentation/widgets/budget_amount_panel.dart';
+import 'package:subslife/features/budget/presentation/widgets/budget_warning_field.dart';
 
 class BudgetSettingsScreen extends StatelessWidget {
   const BudgetSettingsScreen({super.key});
@@ -27,30 +29,20 @@ class _BudgetSettingsView extends StatefulWidget {
   State<_BudgetSettingsView> createState() => _BudgetSettingsViewState();
 }
 
-class _BudgetSettingsViewState extends State<_BudgetSettingsView>
-    with SingleTickerProviderStateMixin {
-  final _budgetInput = TextEditingController();
-  late final AnimationController _entrance;
+class _BudgetSettingsViewState extends State<_BudgetSettingsView> {
+  static const _presets = [
+    (label: '節約志向', amount: 50000.0, icon: Icons.savings_outlined),
+    (label: 'バランス型', amount: 100000.0, icon: Icons.balance_outlined),
+    (label: '余裕あり', amount: 150000.0, icon: Icons.trending_up_outlined),
+    (label: 'プレミアム', amount: 200000.0, icon: Icons.star_outline_rounded),
+  ];
 
-  @override
-  void initState() {
-    super.initState();
-    _entrance = AnimationController(
-      duration: const Duration(milliseconds: 800),
-      vsync: this,
-    );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final viewModel = context.read<BudgetSettingsViewModel>();
-      _budgetInput.text = formatAmount(viewModel.monthlyBudget);
-      viewModel.restoreWarningThreshold();
-      unawaited(_entrance.forward());
-    });
-  }
+  late final _budgetInput = TextEditingController(
+    text: formatAmount(context.read<BudgetSettingsViewModel>().monthlyBudget),
+  );
 
   @override
   void dispose() {
-    _entrance.dispose();
     _budgetInput.dispose();
     super.dispose();
   }
@@ -81,104 +73,70 @@ class _BudgetSettingsViewState extends State<_BudgetSettingsView>
 
   void _showResult(String message, {required bool isSuccess}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      resultSnackBar(message, isSuccess: isSuccess, borderRadius: 10),
-    );
+    showResult(context, message, isSuccess: isSuccess);
   }
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<BudgetSettingsViewModel>();
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: CustomScrollView(
-        slivers: [
-          const _BudgetAppBar(),
-          SliverPadding(
-            padding: const EdgeInsets.all(16),
-            sliver: SliverList.list(
-              children: [
-                _RiseIn(
-                  entrance: _entrance,
-                  child: _buildAmountCard(viewModel),
-                ),
-                const SizedBox(height: 24),
-                BudgetAlertCard(
-                  isNotificationEnabled: viewModel.isNotificationEnabled,
-                  onNotificationChanged: viewModel.setNotificationEnabled,
-                  warningThreshold: viewModel.warningThreshold,
-                  onThresholdChanged: viewModel.previewWarningThreshold,
-                  onThresholdDecided: viewModel.saveWarningThreshold,
-                ),
-                const SizedBox(height: 24),
-                BudgetPresetCard(
-                  monthlyBudget: viewModel.monthlyBudget,
-                  onSelected: (amount) => _applyPreset(viewModel, amount),
-                ),
-                const SizedBox(height: 100),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAmountCard(BudgetSettingsViewModel viewModel) =>
-      BudgetAmountCard(
+    return HeroScaffold(
+      title: '予算設定',
+      hero: BudgetAmountPanel(
         monthlyBudget: viewModel.monthlyBudget,
         isEditing: viewModel.isEditing,
         inputController: _budgetInput,
         onEdit: viewModel.startEditing,
         onCancel: () => _cancel(viewModel),
         onSave: () => _save(viewModel),
-      );
-}
-
-class _BudgetAppBar extends StatelessWidget {
-  const _BudgetAppBar();
-
-  @override
-  Widget build(BuildContext context) => SliverAppBar(
-    expandedHeight: 120,
-    pinned: true,
-    backgroundColor: AppColors.primary,
-    elevation: 0,
-    flexibleSpace: FlexibleSpaceBar(
-      title: const Text(
-        '予算設定',
-        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
       ),
-      background: Container(
-        decoration: BoxDecoration(gradient: AppColors.primaryLinearGradient),
+      slivers: [
+        SliverList.list(
+          children: [
+            const SectionTitle('よく使う金額'),
+            SectionCard(
+              children: [
+                for (final preset in _presets) _buildPreset(viewModel, preset),
+              ],
+            ),
+            const SectionTitle('お知らせ'),
+            SectionCard(
+              children: [
+                SwitchListTile(
+                  title: const Text('予算通知'),
+                  subtitle: const Text('予算に近づいた時に通知'),
+                  value: viewModel.isNotificationEnabled,
+                  onChanged: viewModel.setNotificationEnabled,
+                ),
+                BudgetWarningField(
+                  threshold: viewModel.warningThreshold,
+                  onChanged: viewModel.previewWarningThreshold,
+                  onDecided: viewModel.saveWarningThreshold,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPreset(
+    BudgetSettingsViewModel viewModel,
+    ({String label, double amount, IconData icon}) preset,
+  ) {
+    final isSelected = preset.amount == viewModel.monthlyBudget;
+    return MergeSemantics(
+      child: Semantics(
+        selected: isSelected,
+        child: ListRow(
+          leading: RowCircle.icon(
+            isSelected ? Icons.check_rounded : preset.icon,
+          ),
+          title: preset.label,
+          trailing: YenText(preset.amount),
+          onTap: () => _applyPreset(viewModel, preset.amount),
+        ),
       ),
-    ),
-    leading: IconButton(
-      onPressed: () => Navigator.pop(context),
-      icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-    ),
-  );
-}
-
-/// 下から浮かび上がらせる。スクロールで作り直されても再生し直さないよう、進み具合は画面が持つ。
-class _RiseIn extends StatelessWidget {
-  const _RiseIn({required this.entrance, required this.child});
-
-  static const _distance = 50.0;
-
-  final Animation<double> entrance;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: entrance,
-    builder: (_, child) {
-      final progress = Curves.easeOutCubic.transform(entrance.value);
-      return Transform.translate(
-        offset: Offset(0, _distance * (1 - progress)),
-        child: Opacity(opacity: progress, child: child),
-      );
-    },
-    child: child,
-  );
+    );
+  }
 }

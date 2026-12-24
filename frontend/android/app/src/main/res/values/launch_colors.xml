@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 値は design/LaunchMark.svg と lib/core/theme/app_colors.dart にそろえる。 -->
+<resources>
+    <color name="launch_background">#EAF0EC</color>
+    <color name="launch_track">#C9D9D1</color>
+    <color name="launch_arc">#1D5F42</color>
+    <color name="launch_coin">#FFA032</color>
+</resources>

@@ -2,20 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:subslife/core/format/amount_format.dart';
+import 'package:subslife/core/widgets/choice_pills.dart';
 import 'package:subslife/core/widgets/delete_confirmation_dialog.dart';
-import 'package:subslife/core/widgets/form/category_chip.dart';
 import 'package:subslife/core/widgets/form/form_date_field.dart';
 import 'package:subslife/core/widgets/form/form_scaffold.dart';
 import 'package:subslife/core/widgets/form/form_section.dart';
 import 'package:subslife/core/widgets/form/form_submit_button.dart';
 import 'package:subslife/core/widgets/form/form_text_field.dart';
-import 'package:subslife/core/widgets/form/picker_theme.dart';
 import 'package:subslife/core/widgets/result_snack_bar.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/presentation/subscription_form_view_model.dart';
 import 'package:subslife/features/subscription/presentation/subscription_style.dart';
 import 'package:subslife/features/subscription/presentation/widgets/billing_cycle_field.dart';
-import 'package:subslife/features/subscription/presentation/widgets/subscription_status_field.dart';
 
 class SubscriptionFormScreen extends StatelessWidget {
   const SubscriptionFormScreen({super.key, this.subscription});
@@ -44,12 +43,10 @@ class _SubscriptionFormView extends StatefulWidget {
 }
 
 class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
-  static const _gap = SizedBox(height: 24);
-
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.original?.name);
   late final _price = TextEditingController(
-    text: widget.original?.price.toString(),
+    text: formatAmountInput(widget.original?.price),
   );
   late final _customCycleDays = TextEditingController(
     text: widget.original?.customCycleDays?.toString(),
@@ -72,7 +69,6 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
       firstDate: DateTime(2020),
       lastDate: viewModel.lastSelectableDate,
       locale: const Locale('ja', 'JP'),
-      builder: PickerTheme.wrap,
     );
     if (date != null) viewModel.selectStartDate(date);
   }
@@ -115,9 +111,7 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
 
   void _showResult(String message, {required bool isSuccess}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(resultSnackBar(message, isSuccess: isSuccess));
+    showResult(context, message, isSuccess: isSuccess);
   }
 
   @override
@@ -131,9 +125,7 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
       onDelete: original == null ? null : () => _delete(original),
       children: [
         FormSection(title: 'サービス名', child: _buildNameField(viewModel)),
-        _gap,
         FormSection(title: '料金', child: _buildPriceField(viewModel)),
-        _gap,
         FormSection(
           title: '支払い周期',
           child: BillingCycleField(
@@ -142,9 +134,7 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
             customDaysField: _buildCustomDaysField(viewModel),
           ),
         ),
-        _gap,
         FormSection(title: 'カテゴリ', child: _buildCategoryField(viewModel)),
-        _gap,
         FormSection(
           title: '契約開始日',
           child: FormDateField(
@@ -153,23 +143,22 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
             onTap: () => _selectStartDate(viewModel),
           ),
         ),
-        _gap,
         FormSection(
           title: 'ステータス',
-          child: SubscriptionStatusField(
+          child: ChoicePills(
+            values: SubscriptionStatus.values,
+            labelOf: (status) => status.displayName,
             selected: viewModel.status,
             onSelected: viewModel.selectStatus,
           ),
         ),
-        _gap,
         FormSection(title: 'メモ（任意）', child: _buildMemoField()),
-        const SizedBox(height: 40),
+        const SizedBox(height: 8),
         FormSubmitButton(
           isEditing: viewModel.isEditing,
           isSaving: viewModel.isSaving,
           onPressed: () => _save(viewModel),
         ),
-        const SizedBox(height: 20),
       ],
     );
   }
@@ -210,20 +199,14 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
         textInputAction: TextInputAction.next,
       );
 
-  Widget _buildCategoryField(SubscriptionFormViewModel viewModel) => Wrap(
-    spacing: 10,
-    runSpacing: 10,
-    children: [
-      for (final category in SubscriptionCategory.values)
-        CategoryChip(
-          label: category.displayName,
-          icon: category.formIcon,
-          color: category.color,
-          isSelected: category == viewModel.category,
-          onTap: () => viewModel.selectCategory(category),
-        ),
-    ],
-  );
+  Widget _buildCategoryField(SubscriptionFormViewModel viewModel) =>
+      ChoicePills(
+        values: SubscriptionCategory.values,
+        selected: viewModel.category,
+        labelOf: (category) => category.displayName,
+        iconOf: (category) => category.icon,
+        onSelected: viewModel.selectCategory,
+      );
 
   Widget _buildMemoField() => FormTextField(
     controller: _memo,

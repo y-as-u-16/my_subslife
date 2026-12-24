@@ -5,45 +5,21 @@ import 'package:subslife/core/theme/app_colors.dart';
 Future<bool> confirmDelete(
   BuildContext context, {
   required String message,
-  Color backgroundColor = AppColors.surface,
-  double borderRadius = 20,
-  FontWeight? deleteFontWeight = FontWeight.w600,
 }) async {
   final isConfirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: backgroundColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(borderRadius),
-      ),
-      title: const Text(
-        '削除確認',
-        style: TextStyle(
-          color: AppColors.textPrimary,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      content: Text(
-        message,
-        style: const TextStyle(color: AppColors.textSecondary),
-      ),
+      title: const Text('削除確認'),
+      content: Text(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text(
-            'キャンセル',
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
+          child: const Text('キャンセル'),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: Text(
-            '削除',
-            style: TextStyle(
-              color: AppColors.error,
-              fontWeight: deleteFontWeight,
-            ),
-          ),
+          style: TextButton.styleFrom(foregroundColor: context.colors.danger),
+          child: const Text('削除'),
         ),
       ],
     ),

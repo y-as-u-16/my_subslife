@@ -1,32 +1,28 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:subslife/core/theme/app_colors.dart';
+import 'package:subslife/core/format/amount_format.dart';
+import 'package:subslife/core/widgets/choice_pills.dart';
 import 'package:subslife/core/widgets/empty_state.dart';
-import 'package:subslife/core/widgets/error_card.dart';
-import 'package:subslife/core/widgets/loading_card.dart';
-import 'package:subslife/core/widgets/screen_entrance.dart';
-import 'package:subslife/core/widgets/section_heading.dart';
+import 'package:subslife/core/widgets/hero_scaffold.dart';
+import 'package:subslife/core/widgets/list_row.dart';
+import 'package:subslife/core/widgets/round_icon_button.dart';
+import 'package:subslife/core/widgets/section_card.dart';
+import 'package:subslife/core/widgets/yen_text.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/presentation/subscription_form_screen.dart';
 import 'package:subslife/features/subscription/presentation/subscription_list_view_model.dart';
-import 'package:subslife/features/subscription/presentation/widgets/subscription_card.dart';
-import 'package:subslife/features/subscription/presentation/widgets/subscription_list_header.dart';
+import 'package:subslife/features/subscription/presentation/subscription_style.dart';
 import 'package:subslife/features/subscription/presentation/widgets/subscription_search_field.dart';
-import 'package:subslife/features/subscription/presentation/widgets/subscription_stats.dart';
-import 'package:subslife/features/subscription/presentation/widgets/subscription_status_filter.dart';
 
 class SubscriptionScreen extends StatelessWidget {
   const SubscriptionScreen({super.key});
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-    create: (context) => SubscriptionListViewModel(
-      repository: context.read(),
-      clock: context.read(),
-    ),
+    create: (context) => SubscriptionListViewModel(repository: context.read()),
     child: const _SubscriptionView(),
   );
 }
@@ -39,6 +35,8 @@ class _SubscriptionView extends StatefulWidget {
 }
 
 class _SubscriptionViewState extends State<_SubscriptionView> {
+  bool _isSearchOpen = false;
+
   @override
   void initState() {
     super.initState();
@@ -48,113 +46,126 @@ class _SubscriptionViewState extends State<_SubscriptionView> {
     });
   }
 
-  void _openForm([Subscription? subscription]) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => SubscriptionFormScreen(subscription: subscription),
+  void _openForm([Subscription? subscription]) => unawaited(
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SubscriptionFormScreen(subscription: subscription),
+      ),
     ),
   );
 
+  void _toggleSearch(SubscriptionListViewModel viewModel) {
+    // 欄を閉じたあとも絞り込みが残ると、件数が減った理由が分からなくなる。
+    if (_isSearchOpen) viewModel.search('');
+    setState(() => _isSearchOpen = !_isSearchOpen);
+  }
+
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-      ),
-    );
     final viewModel = context.watch<SubscriptionListViewModel>();
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: ScreenEntrance(
-        fadeDuration: const Duration(milliseconds: 800),
-        slideDuration: const Duration(milliseconds: 600),
-        placeholder: _buildPlaceholder(viewModel),
-        builder: (_) => _buildContent(viewModel),
-      ),
-    );
-  }
-
-  Widget? _buildPlaceholder(SubscriptionListViewModel viewModel) {
-    if (viewModel.isLoading) return const LoadingCard();
-    final errorMessage = viewModel.errorMessage;
-    if (errorMessage == null) return null;
-    return ErrorCard(message: errorMessage, onRetry: viewModel.retry);
-  }
-
-  Widget _buildContent(SubscriptionListViewModel viewModel) {
     final subscriptions = viewModel.visibleSubscriptions;
-    return CustomScrollView(
-      primary: false,
-      physics: const BouncingScrollPhysics(),
+    return HeroScaffold(
+      title: 'サブスク',
+      actions: [
+        RoundIconButton(
+          icon: _isSearchOpen ? Icons.search_off_rounded : Icons.search_rounded,
+          label: _isSearchOpen ? '検索をやめる' : '検索',
+          onPressed: () => _toggleSearch(viewModel),
+        ),
+        RoundIconButton(
+          icon: Icons.add_rounded,
+          label: 'サブスクを追加',
+          onPressed: _openForm,
+          isPrimary: true,
+        ),
+      ],
+      isLoading: viewModel.isLoading,
+      errorMessage: viewModel.errorMessage,
+      onRetry: viewModel.retry,
+      hero: _buildHero(viewModel),
       slivers: [
-        SliverToBoxAdapter(
-          child: SubscriptionListHeader(
-            monthlyTotal: viewModel.monthlyTotal,
-            activeCount: viewModel.activeCount,
-            onAdd: _openForm,
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          sliver: SliverToBoxAdapter(child: _buildFilters(viewModel)),
-        ),
+        SliverToBoxAdapter(child: _buildFilters(viewModel)),
         if (subscriptions.isEmpty)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(40),
-              child: _buildEmptyState(viewModel),
-            ),
-          )
+          SliverToBoxAdapter(child: _buildEmptyState(viewModel))
         else
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            sliver: SliverList.builder(
-              itemCount: subscriptions.length,
-              itemBuilder: (_, index) => SubscriptionCard(
-                subscription: subscriptions[index],
-                onTap: () => _openForm(subscriptions[index]),
-              ),
-            ),
+          SliverSectionCard(
+            itemCount: subscriptions.length,
+            itemBuilder: (_, index) => _buildRow(subscriptions[index]),
           ),
-        const SliverToBoxAdapter(child: SizedBox(height: 100)),
       ],
     );
   }
 
-  Widget _buildEmptyState(SubscriptionListViewModel viewModel) => EmptyState(
-    icon: Icons.subscriptions_outlined,
-    title: viewModel.isSearching ? '検索結果が見つかりません' : 'サブスクリプションがありません',
-    description: viewModel.isSearching
-        ? '別のキーワードで検索してみてください'
-        : '右上のボタンから追加してください',
-  );
-
-  Widget _buildFilters(SubscriptionListViewModel viewModel) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildHero(SubscriptionListViewModel viewModel) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SubscriptionSearchField(
-        query: viewModel.searchQuery,
-        onChanged: viewModel.search,
+      HeroFigure(
+        label: '毎月',
+        value: YenText(viewModel.monthlyTotal, style: context.heroValueStyle),
       ),
-      const SizedBox(height: 16),
-      Center(
-        child: SubscriptionStatusFilter(
-          selected: viewModel.selectedStatus,
-          onSelected: viewModel.selectStatus,
-        ),
+      Text(
+        '1年で ${formatYen(viewModel.yearlyTotal)}',
+        style: context.heroLabelStyle,
       ),
-      const SizedBox(height: 24),
-      const SectionHeading('統計'),
-      const SizedBox(height: 16),
-      SubscriptionStats(
-        yearlyTotal: viewModel.yearlyTotal,
-        cancelledCount: viewModel.cancelledCount,
-        upcomingCount: viewModel.upcomingCount,
-      ),
-      const SizedBox(height: 24),
-      const SectionHeading('サブスクリプション'),
-      const SizedBox(height: 16),
     ],
   );
+
+  Widget _buildFilters(SubscriptionListViewModel viewModel) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 18),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_isSearchOpen) ...[
+          SubscriptionSearchField(
+            query: viewModel.searchQuery,
+            onChanged: viewModel.search,
+          ),
+          const SizedBox(height: 14),
+        ],
+        ChoicePills(
+          values: SubscriptionStatus.values,
+          selected: viewModel.selectedStatus,
+          labelOf: (status) {
+            final label = switch (status) {
+              SubscriptionStatus.trial => 'トライアル',
+              _ => status.displayName,
+            };
+            return '$label ${viewModel.countOf(status)}';
+          },
+          onSelected: viewModel.selectStatus,
+        ),
+      ],
+    ),
+  );
+
+  Widget _buildRow(Subscription subscription) {
+    final date = DateFormat('M月d日').format(subscription.nextBillingDate);
+    return ListRow(
+      leading: RowCircle.icon(subscription.category.icon),
+      title: subscription.name,
+      subtitle: '次は $date',
+      trailing: YenText(
+        subscription.price,
+        unit: '/ ${subscription.billingCycle.shortName}',
+      ),
+      onTap: () => _openForm(subscription),
+    );
+  }
+
+  Widget _buildEmptyState(SubscriptionListViewModel viewModel) {
+    if (viewModel.isSearching) {
+      return const EmptyState(
+        icon: Icons.search_off_rounded,
+        title: '検索結果が見つかりません',
+        description: '別のキーワードで検索してみてください',
+      );
+    }
+    return EmptyState(
+      icon: Icons.autorenew_rounded,
+      title: 'サブスクリプションがありません',
+      description: viewModel.selectedStatus == SubscriptionStatus.active
+          ? '右上の＋から追加できます'
+          : null,
+    );
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/repository/repository_snapshot.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
 import 'package:subslife/features/calendar/presentation/calendar_view_model.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
@@ -78,7 +79,7 @@ void main() {
   test('今日のボタンで、今日と今日の月に戻る', () {
     final viewModel = create()
       ..selectDay(DateTime(2025, 1, 16), focusedDay: DateTime(2025, 1, 16))
-      ..rememberFocusedDay(DateTime(2025, 6))
+      ..showMonth(DateTime(2025, 6))
       ..selectToday();
 
     expect(viewModel.selectedDay, now);
@@ -86,15 +87,45 @@ void main() {
     expect(viewModel.selectedEvents, hasLength(2));
   });
 
-  test('月をめくった位置は、描き直さずに覚える', () {
+  test('月をめくると、選んだ日はそのままで見出しの月が変わる', () {
     final viewModel = create();
     var notifications = 0;
     viewModel
       ..addListener(() => notifications++)
-      ..rememberFocusedDay(DateTime(2025, 6));
+      ..showMonth(DateTime(2025, 6));
 
     expect(viewModel.focusedDay, DateTime(2025, 6));
-    expect(notifications, 0);
+    expect(viewModel.selectedDay, now);
+    expect(notifications, 1);
+  });
+
+  test('開ける範囲の端では、その先の月へ進めない', () {
+    final viewModel = create()..showMonth(CalendarViewModel.firstDay);
+    expect(viewModel.canShowPreviousMonth, isFalse);
+    expect(viewModel.canShowNextMonth, isTrue);
+
+    viewModel
+      ..showNextMonth()
+      ..showPreviousMonth();
+    expect(viewModel.focusedDay, CalendarViewModel.firstDay);
+
+    viewModel.showMonth(CalendarViewModel.lastDay);
+    expect(viewModel.canShowPreviousMonth, isTrue);
+    expect(viewModel.canShowNextMonth, isFalse);
+  });
+
+  test('読み込みに失敗すると知らせ、やり直すと両方を読み直す', () {
+    final viewModel = create();
+    expect(viewModel.isLoadFailed, isFalse);
+
+    expenses.emit(
+      failure: const RepositoryFailure(RepositoryOperation.load, '読めない'),
+    );
+    expect(viewModel.isLoadFailed, isTrue);
+
+    viewModel.retry();
+    expect(subscriptions.loadCount, 1);
+    expect(expenses.loadCount, 1);
   });
 
   test('データが変わっても、選んだ日の一覧は選び直すまで変わらない', () {

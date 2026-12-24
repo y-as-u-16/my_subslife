@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:subslife/core/theme/app_colors.dart';
 
 class FormTextField extends StatelessWidget {
   const FormTextField({
-    this.controller,
-    this.focusNode,
-    this.hintText,
-    this.prefixIcon,
+    required this.controller,
+    required this.hintText,
+    required this.prefixIcon,
     this.suffixText,
     this.keyboardType,
     this.inputFormatters,
@@ -18,10 +16,9 @@ class FormTextField extends StatelessWidget {
     super.key,
   });
 
-  final TextEditingController? controller;
-  final FocusNode? focusNode;
-  final String? hintText;
-  final IconData? prefixIcon;
+  final TextEditingController controller;
+  final String hintText;
+  final IconData prefixIcon;
   final String? suffixText;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
@@ -31,49 +28,19 @@ class FormTextField extends StatelessWidget {
   final int? maxLength;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppColors.neumorphicConcave,
-      ),
-      child: TextFormField(
-        controller: controller,
-        focusNode: focusNode,
-        keyboardType: keyboardType,
-        inputFormatters: inputFormatters,
-        validator: validator,
-        textInputAction: textInputAction,
-        maxLines: maxLines,
-        maxLength: maxLength,
-        style: const TextStyle(color: AppColors.textPrimary, fontSize: 16),
-        decoration: InputDecoration(
-          hintText: hintText,
-          hintStyle: const TextStyle(
-            color: AppColors.textTertiary,
-            fontSize: 15,
-          ),
-          prefixIcon: prefixIcon != null
-              ? Icon(prefixIcon, color: AppColors.textSecondary, size: 22)
-              : null,
-          suffixText: suffixText,
-          suffixStyle: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 15,
-          ),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 16,
-          ),
-          counterStyle: const TextStyle(
-            color: AppColors.textTertiary,
-            fontSize: 12,
-          ),
-          errorStyle: const TextStyle(color: AppColors.error, fontSize: 12),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TextFormField(
+    controller: controller,
+    keyboardType: keyboardType,
+    inputFormatters: inputFormatters,
+    validator: validator,
+    textInputAction: textInputAction,
+    maxLines: maxLines,
+    maxLength: maxLength,
+    style: Theme.of(context).textTheme.bodyLarge,
+    decoration: InputDecoration(
+      hintText: hintText,
+      prefixIcon: Icon(prefixIcon),
+      suffixText: suffixText,
+    ),
+  );
 }

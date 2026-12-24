@@ -26,13 +26,8 @@ void main() {
     expect(viewModel.isNotificationEnabled, isFalse);
   });
 
-  test('保存済みの警告の割合は、描き直さずに取り込む', () {
-    expect(viewModel.warningThreshold, 0.8);
-
-    viewModel.restoreWarningThreshold();
-
+  test('保存済みの警告の割合を、開いたときから出す', () {
     expect(viewModel.warningThreshold, 0.6);
-    expect(notifications, 0);
   });
 
   test('桁区切りの金額を読み、金額でない入力や負の値は受け付けない', () {

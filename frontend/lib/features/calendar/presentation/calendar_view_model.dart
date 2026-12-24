@@ -25,6 +25,10 @@ class CalendarViewModel extends ViewModel {
     listenTo(expenses.changes);
   }
 
+  /// カレンダーで開ける範囲。
+  static final firstDay = DateTime(2020);
+  static final lastDay = DateTime(2030, 12, 31);
+
   final SubscriptionRepository _subscriptions;
   final ExpenseRepository _expenses;
   final Clock _clock;
@@ -32,12 +36,17 @@ class CalendarViewModel extends ViewModel {
   DateTime _focusedDay;
   DateTime _selectedDay;
 
-  // 日付を選んだときにだけ作り直す。データが変わっても追従しないのは
+  // 日付を選んだときと再試行のあとにだけ作り直す。データが変わっても追従しないのは
   // 既知の不具合で、直すまで動きを変えない。
   List<CalendarEvent> _selectedEvents = const [];
 
   bool get isLoading =>
       _subscriptions.snapshot.isLoading || _expenses.snapshot.isLoading;
+
+  bool get isLoadFailed =>
+      _subscriptions.snapshot.isLoadFailed || _expenses.snapshot.isLoadFailed;
+
+  DateTime get today => _clock();
 
   DateTime get focusedDay => _focusedDay;
 
@@ -66,8 +75,29 @@ class CalendarViewModel extends ViewModel {
 
   void selectToday() => _select(_clock(), focusedDay: _clock());
 
-  /// 月をめくっただけでは描き直さない。カレンダーの部品が自分で動かしている。
-  void rememberFocusedDay(DateTime day) => _focusedDay = day;
+  bool get canShowPreviousMonth => !_previousMonth.isBefore(firstDay);
+
+  bool get canShowNextMonth => _nextMonth.isBefore(lastDay);
+
+  void showPreviousMonth() => showMonth(_previousMonth);
+
+  void showNextMonth() => showMonth(_nextMonth);
+
+  void showMonth(DateTime day) {
+    _focusedDay = day;
+    notifyListeners();
+  }
+
+  Future<void> retry() async {
+    await Future.wait([_subscriptions.load(), _expenses.load()]);
+    _selectedEvents = eventsOn(_selectedDay);
+    notifyListeners();
+  }
+
+  DateTime get _previousMonth =>
+      DateTime(_focusedDay.year, _focusedDay.month - 1);
+
+  DateTime get _nextMonth => DateTime(_focusedDay.year, _focusedDay.month + 1);
 
   void _select(DateTime day, {required DateTime focusedDay}) {
     _selectedDay = day;

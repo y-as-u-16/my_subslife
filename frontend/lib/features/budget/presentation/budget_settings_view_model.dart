@@ -3,15 +3,14 @@ import 'package:subslife/features/budget/domain/budget_repository.dart';
 
 class BudgetSettingsViewModel extends ViewModel {
   BudgetSettingsViewModel({required BudgetRepository repository})
-    : _repository = repository {
+    : _repository = repository,
+      _warningThreshold = repository.settings.warningThreshold {
     listenTo(repository.changes);
   }
 
-  static const _initialWarningThreshold = 0.8;
-
   final BudgetRepository _repository;
   bool _isEditing = false;
-  double _warningThreshold = _initialWarningThreshold;
+  double _warningThreshold;
 
   double get monthlyBudget => _repository.settings.monthlyBudget;
 
@@ -21,12 +20,6 @@ class BudgetSettingsViewModel extends ViewModel {
   double get warningThreshold => _warningThreshold;
 
   bool get isEditing => _isEditing;
-
-  /// 保存した割合を取り込む。画面には伝えないので、次に描き直すまで 80% と出る。
-  ///
-  /// 既知の不具合で、直すまで動きを変えない。
-  void restoreWarningThreshold() =>
-      _warningThreshold = _repository.settings.warningThreshold;
 
   void startEditing() => _setEditing(true);
 

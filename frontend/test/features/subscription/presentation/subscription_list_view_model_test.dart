@@ -15,10 +15,7 @@ void main() {
 
   setUp(() {
     repository = FakeSubscriptionRepository();
-    viewModel = SubscriptionListViewModel(
-      repository: repository,
-      clock: () => DateTime(2025, 1, 20),
-    );
+    viewModel = SubscriptionListViewModel(repository: repository);
     repository.emit(
       items: [
         subscription(price: 1000, nextBillingDate: DateTime(2025, 1, 22)),
@@ -65,9 +62,9 @@ void main() {
       ..search('該当なし')
       ..selectStatus(SubscriptionStatus.trial);
 
-    expect(viewModel.activeCount, 2);
-    expect(viewModel.cancelledCount, 1);
-    expect(viewModel.upcomingCount, 1);
+    expect(viewModel.countOf(SubscriptionStatus.active), 2);
+    expect(viewModel.countOf(SubscriptionStatus.cancelled), 1);
+    expect(viewModel.countOf(SubscriptionStatus.trial), 1);
     expect(viewModel.monthlyTotal, 1500);
     expect(viewModel.yearlyTotal, 18000);
   });

@@ -83,7 +83,7 @@ flutter pub get
 3. 環境変数の設定
 ```bash
 echo "ADMOB_BANNER_AD_UNIT_ID=" > .env
-# 広告を出すときは、= のあとに AdMob の広告ユニット ID を書く（空なら、リリース版で広告が出ないだけ。デバッグ実行では Google のテスト広告が出る）
+# 広告を出すときは、= のあとに AdMob の広告ユニット ID を書く（空なら、リリース版で広告が出ないだけ。デバッグ実行と TestFlight 版では Google のテスト広告が出る）
 ```
 
 4. アプリの起動

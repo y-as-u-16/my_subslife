@@ -21,13 +21,14 @@ class _AdBannerState extends State<AdBanner> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
-  void _load() {
-    final adUnitId = context.read<AdService>().bannerAdUnitId;
+  Future<void> _load() async {
+    final adUnitId = await context.read<AdService>().resolveBannerAdUnitId();
+    if (!mounted) return;
     if (adUnitId.isEmpty) {
-      debugPrint('広告IDが設定されていないため、広告を表示しません');
+      debugPrint('出せる広告IDが無いため、広告を表示しません');
       return;
     }
 

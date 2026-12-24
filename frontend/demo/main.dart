@@ -152,5 +152,5 @@ class _NoAds extends AdService {
   const _NoAds();
 
   @override
-  String get bannerAdUnitId => '';
+  Future<String> resolveBannerAdUnitId() async => '';
 }

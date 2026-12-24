@@ -2,21 +2,23 @@ import Flutter
 import UIKit
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
-    registerAppDistributionChannel()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
-  private func registerAppDistributionChannel() {
-    guard let registrar = registrar(forPlugin: "AppDistribution") else { return }
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    registerAppDistributionChannel(messenger: engineBridge.applicationRegistrar.messenger())
+  }
+
+  private func registerAppDistributionChannel(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(
       name: "subslife/app_distribution",
-      binaryMessenger: registrar.messenger()
+      binaryMessenger: messenger
     )
     channel.setMethodCallHandler { call, result in
       guard call.method == "receiptFileName" else {

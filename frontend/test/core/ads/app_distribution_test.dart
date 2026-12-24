@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/ads/app_distribution.dart';
@@ -47,5 +49,12 @@ void main() {
 
   test('iOS 側に受け口が無ければ不明と見なす', () async {
     expect(await readAppDistribution(), AppDistribution.unknown);
+  });
+
+  test('iOS 側の受け口と名前がそろっている', () {
+    final swift = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+
+    expect(swift, contains('name: "${appDistributionChannel.name}"'));
+    expect(swift, contains('call.method == "receiptFileName"'));
   });
 }

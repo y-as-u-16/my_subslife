@@ -82,4 +82,9 @@ void main() {
       _androidTestId,
     );
   });
+
+  test('何も渡さなければ、iOS に問い合わせて配布元を調べる', () {
+    expect(const AdService().readDistribution, same(readAppDistribution));
+    expect(const AdService().isDebug, kDebugMode);
+  });
 }

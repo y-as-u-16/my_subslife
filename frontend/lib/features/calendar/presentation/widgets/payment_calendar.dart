@@ -64,6 +64,8 @@ class PaymentCalendar extends StatelessWidget {
                 calendarStyle: const CalendarStyle(outsideDaysVisible: false),
                 calendarBuilders: CalendarBuilders(
                   prioritizedBuilder: (_, day, _) => _buildDay(day),
+                  // 日付の中身は読み上げから外されるため、外側に重ねて伝える。
+                  markerBuilder: (_, day, _) => _buildDaySemantics(day),
                 ),
                 onDaySelected: onDaySelected,
                 onPageChanged: onPageChanged,
@@ -87,6 +89,13 @@ class PaymentCalendar extends StatelessWidget {
       hasExpense: events.any((event) => event is ExpenseEvent),
     );
   }
+
+  Widget _buildDaySemantics(DateTime day) => Positioned.fill(
+    child: Semantics(
+      label: isSameDay(day, today) ? '今日' : null,
+      selected: isSameDay(day, selectedDay),
+    ),
+  );
 }
 
 class _Day extends StatelessWidget {
@@ -124,17 +133,9 @@ class _Day extends StatelessWidget {
                 ? Border.all(color: colors.key, width: 2.5)
                 : null,
           ),
-          child: Text(
-            '$day',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: hasBilling ? colors.onCoin : colors.text,
-              fontWeight: hasBilling || isSelected || isToday
-                  ? FontWeight.w700
-                  : FontWeight.w400,
-              decoration: isToday ? TextDecoration.underline : null,
-              decorationThickness: 2,
-            ),
-          ),
+          child: isToday
+              ? _TodayDisc(child: _buildNumber(context))
+              : _buildNumber(context),
         ),
         const SizedBox(height: 1),
         SizedBox.square(
@@ -144,6 +145,51 @@ class _Day extends StatelessWidget {
       ],
     );
   }
+
+  Widget _buildNumber(BuildContext context) {
+    final colors = context.colors;
+    return Text(
+      '$day',
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+        color: isToday
+            ? colors.onKey
+            : hasBilling
+            ? colors.onCoin
+            : colors.text,
+        fontWeight: hasBilling || isSelected || isToday
+            ? FontWeight.w700
+            : FontWeight.w400,
+      ),
+    );
+  }
+}
+
+/// 今日の印。引き落としのコインと選択中の輪が外側に見える大きさにする。
+class _TodayDisc extends StatelessWidget {
+  const _TodayDisc({required this.child});
+
+  static const _size = 26.0;
+  static const _padding = 2.0;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: _size,
+    height: _size,
+    padding: const EdgeInsets.all(_padding),
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: context.colors.key,
+      shape: BoxShape.circle,
+      // ダークの緑とコインは明るさが近く、すき間が無いと色でしか見分けられない。
+      border: Border.all(
+        color: context.colors.surface,
+        strokeAlign: BorderSide.strokeAlignOutside,
+      ),
+    ),
+    child: FittedBox(fit: BoxFit.scaleDown, child: child),
+  );
 }
 
 class _Legend extends StatelessWidget {

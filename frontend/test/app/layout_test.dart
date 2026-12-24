@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/theme/app_colors.dart';
 
 import '../support/legacy_database.dart';
 import '../support/test_app.dart';
@@ -216,10 +217,10 @@ void main() {
     await openTab(tester, 'カレンダー');
     await tapAndSettle(tester, find.text('12'));
 
-    TextDecoration? mark(String day) =>
-        tester.widget<Text>(find.text(day)).style?.decoration;
-    expect(mark('18'), TextDecoration.underline);
-    expect(mark('12'), TextDecoration.none);
+    Color? numberColor(String day) =>
+        tester.widget<Text>(find.text(day)).style?.color;
+    expect(numberColor('18'), AppColors.light.onKey);
+    expect(numberColor('12'), AppColors.light.text);
   });
 
   testWidgets('検索をやめると、絞り込みも外れる', (tester) async {

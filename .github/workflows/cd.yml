@@ -18,6 +18,7 @@ on:
       - 'frontend/analysis_options.yaml'
       - 'frontend/test/**'
       - 'frontend/android/**'
+      - 'frontend/ios/fastlane/metadata/**'
       - 'frontend/linux/**'
       - 'frontend/macos/**'
       - 'frontend/web/**'

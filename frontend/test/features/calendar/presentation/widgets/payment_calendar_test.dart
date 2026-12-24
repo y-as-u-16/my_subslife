@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:subslife/core/theme/app_colors.dart';
@@ -142,25 +142,54 @@ void main() {
     }
   }
 
-  testWidgets('今日と引き落としの境目は、色の違いだけに頼らずすき間で分ける', (tester) async {
+  testWidgets('今日の丸は、選択中の輪とコインを隠さず、すき間で分かれる', (tester) async {
     await show(
       tester,
       theme: AppTheme.dark,
       events: [SubscriptionEvent(subscription(), date: today)],
     );
 
-    final disc = decorations(tester, 18, aroundNumber: true).last;
-    expect(disc.color, AppColors.dark.key);
-    expect(disc.border?.top.color, AppColors.dark.surface);
+    final boxes = boxesOf(18, aroundNumber: true);
+    final [circle, disc] = decorations(tester, 18, aroundNumber: true);
+    final gap = disc.border!.top;
+    expect(gap.color, AppColors.dark.surface);
+    expect(gap.width, greaterThanOrEqualTo(1));
+    expect(gap.strokeAlign, BorderSide.strokeAlignOutside);
+
+    final insideOfRing =
+        tester.getSize(boxes.first).width - circle.border!.top.width * 2;
+    final discWithGap = tester.getSize(boxes.last).width + gap.width * 2;
+    expect(circle.color, AppColors.dark.coin);
+    expect(discWithGap, lessThan(insideOfRing));
   });
 
-  testWidgets('文字を大きくしても、今日の数字は緑の丸に収まる', (tester) async {
+  testWidgets('文字を大きくしても、今日の数字は切れずに緑の丸に収まる', (tester) async {
     await show(tester, textScale: 3.1);
 
     final disc = tester.getRect(boxesOf(18, aroundNumber: true).last);
     final number = tester.getRect(find.text('18'));
     expect(disc.contains(number.topLeft), isTrue);
     expect(disc.contains(number.bottomRight), isTrue);
+
+    final paragraph = tester.renderObject<RenderParagraph>(find.text('18'));
+    expect(
+      paragraph.size.width,
+      greaterThanOrEqualTo(paragraph.getMaxIntrinsicWidth(double.infinity)),
+    );
+  });
+
+  testWidgets('文字を大きくすると、今日の数字もほかの日と同じだけ大きくなる', (tester) async {
+    await show(
+      tester,
+      now: DateTime(2025, 6, 8),
+      selectedDay: otherDay,
+      textScale: 3.1,
+    );
+
+    expect(
+      tester.getRect(find.text('8')).width,
+      moreOrLessEquals(tester.getRect(find.text('9')).width),
+    );
   });
 
   testWidgets('日付が変わると、今日の印が次の日へ移る', (tester) async {

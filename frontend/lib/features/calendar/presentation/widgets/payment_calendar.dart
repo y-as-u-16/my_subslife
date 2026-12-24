@@ -159,6 +159,9 @@ class _Day extends StatelessWidget {
         fontWeight: hasBilling || isSelected || isToday
             ? FontWeight.w700
             : FontWeight.w400,
+        // 行の余白があると、丸に収めるときに数字まで縮む。
+        height: isToday ? 1 : null,
+        leadingDistribution: isToday ? TextLeadingDistribution.even : null,
       ),
     );
   }

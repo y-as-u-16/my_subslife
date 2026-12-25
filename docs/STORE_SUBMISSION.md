@@ -1,0 +1,75 @@
+# App Store の審査に出す手順
+
+掲載文は [STORE_TEXT.md](STORE_TEXT.md)、画像は [SCREENSHOTS.md](SCREENSHOTS.md)。ここでは、そのあとの年齢制限・プライバシーの申告・審査への申請を扱う。
+
+コマンドはリポジトリ直下で実行する。先に要るものは [SCREENSHOTS.md](SCREENSHOTS.md) の 3 と同じ。
+
+## 1. 年齢制限
+
+回答は `frontend/ios/fastlane/metadata/age_rating.json` が正。`true` / `false` は「はい / いいえ」、`"NONE"` は「なし」。アプリの機能を変えたら、先に回答を見直す。
+
+```bash
+op run --env-file=frontend/ios/.env.fastlane -- bundle exec ruby tools/appstore/age_rating.rb
+```
+
+ファイルと違う項目を表示するだけで、何も変えない。登録するときは、最後に `--apply` を付ける。
+
+Apple が質問を増やすと「ファイルに回答が無い質問があります」と出て止まる。App Store Connect の画面で質問の意味を確かめ、ファイルに回答を足す。
+
+## 2. 「アプリのプライバシー」の申告
+
+App Store Connect API の鍵では変えられない（[fastlane の説明](https://docs.fastlane.tools/uploading-app-privacy-details/)）ため、画面（アプリのプライバシー →「データタイプ」の編集）で直す。**種類ごとに「公開」を押した時点で、公開中のバージョンの表示も変わる。**
+
+今の申告（2026-12-25 に公開）。集めるのは広告の SDK（AdMob）だけで、アプリに入力した記録は端末の外に出ない。
+
+| データタイプ | 個人情報との関連付け |
+|---|---|
+| おおよその場所 | あり |
+| デバイスID | あり |
+| 製品の操作 | あり |
+| 広告データ | あり |
+| クラッシュデータ | なし |
+| パフォーマンスデータ | なし |
+| その他の診断データ | なし |
+
+目的はどれも「サードパーティ広告」と「アナリティクス」、トラッキングはどれも「いいえ」。アプリは追跡の許可（ATT）を求めず、IDFA を使わない。
+
+広告の SDK を更新したとき、解析・ログイン・外部への送信を足したときは、次の 3 つが合っているかを見直す。
+
+- この申告
+- 紹介サイトのプライバシーポリシー
+- SDK の `PrivacyInfo.xcprivacy`（`frontend/ios/Pods/Google-Mobile-Ads-SDK/` の中）。デバイスID だけは SDK が「トラッキングあり」としている。追跡の許可を求めるように変えるなら、申告も「はい」に変える
+
+## 3. 審査に申請する
+
+まず、申請する内容を表示する。何も変えない。
+
+```bash
+op run --env-file=frontend/ios/.env.fastlane -- bundle exec ruby tools/appstore/submit_for_review.rb
+```
+
+バージョン・選択中のビルド・公開方法と、申請を止める問題が出る。公開方法が「承認されたら自動で公開」のときは、承認された時点で App Store に出る。変えるときは App Store Connect の画面で直す。
+
+内容を確かめたら、バージョンとビルドを書いて申請する。
+
+```bash
+op run --env-file=frontend/ios/.env.fastlane -- bundle exec ruby tools/appstore/submit_for_review.rb --submit "<版> (<ビルド>)"
+```
+
+書いたビルドが選ばれていなければ、選び直してから申請する。次のときは申請しない。
+
+- 書いたバージョンが下書きと違う、`frontend/pubspec.yaml` と下書きのバージョンが違う
+- ビルドが無い・処理中・期限切れ・暗号化の申告が済んでいない
+- 審査待ちなどで変更できない、公開方法が読み取れない
+- 年齢制限に未回答の質問がある、ファイルの回答と違う
+- すでに審査に出ているものがある、審査用の下書きに先に入っているものがある
+
+掲載文・画像・プライバシーの申告が正しいかは調べないので、先に自分で確かめる。途中で止まったときや、却下されたあとの出し直しは、App Store Connect の画面で状態を確かめてから進める。
+
+## テスト
+
+App Store Connect につながずに、止まる条件を確かめる。
+
+```bash
+for t in tools/appstore/test/*_test.rb; do bundle exec ruby "$t" || break; done
+```

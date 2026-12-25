@@ -2,11 +2,17 @@
 #
 # 架空のデータを入れたアプリを新しいシミュレータで動かし、App Store 用の画面を撮る。
 #
-# 使い方: tools/appstore/capture.sh <書き出し先>
+# 使い方: tools/appstore/capture.sh <書き出し先> [iphone|ipad]
 
 set -euo pipefail
 
-[ $# -eq 1 ] || { echo "使い方: $0 <書き出し先>" >&2; exit 1; }
+usage() { echo "使い方: $0 <書き出し先> [iphone|ipad]" >&2; exit 1; }
+[ $# -eq 1 ] || [ $# -eq 2 ] || usage
+case "${2:-iphone}" in
+  iphone) device_type=iPhone-17-Pro-Max ;;
+  ipad) device_type=iPad-Pro-13-inch-M5-12GB ;;
+  *) usage ;;
+esac
 command -v maestro >/dev/null || { echo "maestro がありません。https://docs.maestro.dev を見て入れてください" >&2; exit 1; }
 
 mkdir -p "$1"
@@ -36,7 +42,7 @@ trap cleanup EXIT
 fvm flutter build ios --simulator --debug -t demo/main.dart
 
 # 前の撮影のデータが残らず、ほかの作業で使っている端末にも触れないよう、毎回作って最後に消す。
-device=$(xcrun simctl create "SubsLife Screenshots" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max)
+device=$(xcrun simctl create "SubsLife Screenshots" "com.apple.CoreSimulator.SimDeviceType.$device_type")
 xcrun simctl boot "$device"
 xcrun simctl bootstatus "$device" -b >/dev/null
 xcrun simctl status_bar "$device" override --time "9:41" \

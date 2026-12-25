@@ -1,82 +1,95 @@
-# App Store Connect の iPhone（6.9 インチの枠）の掲載画像を、手元の画像に置き換える。公開前のバージョンだけが対象。
+# App Store Connect の掲載画像を、手元の画像に置き換える。公開前のバージョンだけが対象。
 #
 # fastlane の deliver は、削除が反映される前にアップロードして二重に登録することがあるため使わない。
 # 使い方は docs/SCREENSHOTS.md。
-require 'spaceship'
+require_relative 'app_store'
 
-# op run を通すと出力が端末につながらず、確認の文が入力のあとまで表示されない。
-$stdout.sync = true
+module Screenshots
+  Device = Struct.new(:label, :display_type, :directory, :size, keyword_init: true)
 
-APP_IDENTIFIER = 'com.subslife.app'.freeze
-LOCALE = 'ja'.freeze
-DISPLAY_TYPE = 'APP_IPHONE_67'.freeze
-SCREENSHOTS_DIR = File.expand_path("../../frontend/ios/fastlane/screenshots/#{LOCALE}", __dir__).freeze
-DELETE_TIMEOUT_SECONDS = 120
-POLL_INTERVAL_SECONDS = 5
+  ROOT = File.expand_path("../../frontend/ios/fastlane/screenshots/#{AppStore::LOCALE}", __dir__).freeze
+  DEVICES = {
+    'iphone' => Device.new(label: 'iPhone 6.9 インチ', display_type: 'APP_IPHONE_67', directory: ROOT, size: [1320, 2868]),
+    'ipad' => Device.new(
+      label: 'iPad 13 インチ', display_type: 'APP_IPAD_PRO_3GEN_129', directory: File.join(ROOT, 'ipad'), size: [2064, 2752]
+    )
+  }.freeze
+  DELETE_TIMEOUT_SECONDS = 120
+  POLL_INTERVAL_SECONDS = 5
+  PNG_SIGNATURE = "\x89PNG\r\n\x1A\n".b.freeze
 
-def connect!
-  Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.create(
-    key_id: ENV.fetch('APP_STORE_CONNECT_KEY_ID'),
-    issuer_id: ENV.fetch('APP_STORE_CONNECT_ISSUER_ID'),
-    key: ENV.fetch('APP_STORE_CONNECT_API_KEY')
-  )
-end
+  module_function
 
-def edit_version
-  app = Spaceship::ConnectAPI::App.find(APP_IDENTIFIER) || abort("#{APP_IDENTIFIER} が見つかりません。")
-  app.get_edit_app_store_version(platform: 'IOS') ||
-    abort('編集できるバージョンがありません。App Store Connect で新しいバージョンを作ってください。')
-end
+  def png_size(path)
+    header = File.binread(path, 24).to_s
+    header.start_with?(PNG_SIGNATURE) && header.bytesize == 24 ? header.byteslice(16, 8).unpack('N2') : nil
+  end
 
-def localization
-  edit_version.get_app_store_version_localizations.find { |item| item.locale == LOCALE } ||
-    abort("掲載情報に #{LOCALE} がありません。")
-end
+  def local_files(device)
+    files = Dir.glob(File.join(device.directory, '*.png')).sort
+    abort("#{device.directory} に画像がありません。先に docs/SCREENSHOTS.md の手順で作ってください。") if files.empty?
 
-def screenshot_set(target)
-  target.get_app_screenshot_sets.find { |set| set.screenshot_display_type == DISPLAY_TYPE }
-end
+    wrong = files.reject { |path| png_size(path) == device.size }
+    return files if wrong.empty?
 
-def registered_screenshots
-  screenshot_set(localization)&.app_screenshots || []
-end
+    abort("#{device.label}の大きさ（#{device.size.join('×')}）でない画像があります: #{wrong.map { |path| File.basename(path) }.join(', ')}")
+  end
 
-def confirm!(version, files)
-  puts "バージョン #{version.version_string}（#{LOCALE}）の画像 #{registered_screenshots.size} 枚を消し、次の #{files.size} 枚に置き換えます。"
-  files.each { |path| puts "  #{File.basename(path)}" }
-  print '続けるには yes と入力: '
-  abort('中止しました。') unless $stdin.gets.to_s.strip == 'yes'
-end
+  def localization(version)
+    AppStore.in_locale(version.get_app_store_version_localizations)
+  end
 
-def delete_all
-  registered_screenshots.each(&:delete!)
+  def screenshot_set(version, device)
+    localization(version).get_app_screenshot_sets.find { |set| set.screenshot_display_type == device.display_type }
+  end
 
-  deadline = Time.now + DELETE_TIMEOUT_SECONDS
-  until registered_screenshots.empty?
-    abort('削除がまだ反映されていません。少し待ってからやり直してください。') if Time.now > deadline
-    sleep POLL_INTERVAL_SECONDS
+  def registered(version, device)
+    screenshot_set(version, device)&.app_screenshots || []
+  end
+
+  def confirm!(version, device, files)
+    puts "バージョン #{version.version_string}（#{AppStore::LOCALE}）の#{device.label}の画像 " \
+         "#{registered(version, device).size} 枚を消し、次の #{files.size} 枚に置き換えます。"
+    files.each { |path| puts "  #{File.basename(path)}" }
+    print '続けるには yes と入力: '
+    abort('中止しました。') unless $stdin.gets.to_s.strip == 'yes'
+  end
+
+  def delete_all(version, device, timeout, interval)
+    registered(version, device).each(&:delete!)
+
+    deadline = Time.now + timeout
+    until registered(version, device).empty?
+      abort('削除がまだ反映されていません。少し待ってからやり直してください。') if Time.now > deadline
+      sleep interval
+    end
+  end
+
+  def upload(version, device, files)
+    set = screenshot_set(version, device) ||
+          localization(version).create_app_screenshot_set(attributes: { screenshotDisplayType: device.display_type })
+    files.each do |path|
+      set.upload_screenshot(path: path, wait_for_processing: true)
+      puts "✓ #{File.basename(path)}"
+    end
+  end
+
+  def run(device, timeout: DELETE_TIMEOUT_SECONDS, interval: POLL_INTERVAL_SECONDS)
+    files = local_files(device)
+    AppStore.connect!
+    version = AppStore.editable_version(AppStore.find_app)
+    confirm!(version, device, files)
+    delete_all(version, device, timeout, interval)
+    upload(version, device, files)
+
+    actual = registered(version, device).map(&:file_name).sort
+    abort("登録された画像が手元と違います: #{actual.join(', ')}") unless actual == files.map { |path| File.basename(path) }
+    puts '完了しました。'
   end
 end
 
-def upload(files)
-  target = localization
-  set = screenshot_set(target) ||
-        target.create_app_screenshot_set(attributes: { screenshotDisplayType: DISPLAY_TYPE })
-  files.each do |path|
-    set.upload_screenshot(path: path, wait_for_processing: true)
-    puts "✓ #{File.basename(path)}"
-  end
+if $PROGRAM_NAME == __FILE__
+  device = Screenshots::DEVICES[ARGV.fetch(0, 'iphone')]
+  abort("使い方: #{$PROGRAM_NAME} [#{Screenshots::DEVICES.keys.join('|')}]") if device.nil? || ARGV.size > 1
+  Screenshots.run(device)
 end
-
-files = Dir.glob(File.join(SCREENSHOTS_DIR, '*.png')).sort
-abort("#{SCREENSHOTS_DIR} に画像がありません。先に docs/SCREENSHOTS.md の手順で作ってください。") if files.empty?
-
-connect!
-confirm!(edit_version, files)
-delete_all
-upload(files)
-
-expected = files.map { |path| File.basename(path) }
-actual = registered_screenshots.map(&:file_name).sort
-abort("登録された画像が手元と違います: #{actual.join(', ')}") unless actual == expected
-puts '完了しました。'

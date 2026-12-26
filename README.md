@@ -1,130 +1,119 @@
 # SubsLife
 
-完全無料のサブスクリプション管理と手入力家計簿アプリ
+サブスク管理と手入力の家計簿を 1 つにした、iPhone・iPad 向けの Flutter アプリです。App Store での名前は「サブスライフ」です。
 
-## 概要
+無料で使え、画面に広告（AdMob）が出ます。会員登録やクラウド同期はなく、入力した記録は端末の中だけに保存します。
 
-SubsLifeは、サブスクリプションサービスの管理と日々の支出記録を一つのアプリで行える、完全無料のモバイルアプリケーションです。
+## 主な機能
 
-### 主な機能
+- **ホーム**: 今月の予算の残り、1 週間以内の引き落とし、カテゴリ別の支出、最近の支出
+- **サブスク**: 月額・年額・日数を決めた周期で登録。次の支払日と、毎月・1 年の合計を自動で計算。契約中・無料トライアル中・解約済みに分けて表示し、名前やカテゴリで検索
+- **カレンダー**: サブスクの引き落としと支出を同じカレンダーに表示
+- **家計簿**: 支出を手入力で記録し、月ごとに一覧で表示
+- **分析**: カテゴリ別の割合と、直近 6 か月の支出の推移
+- **予算**: 毎月の予算と、警告を出す割合を設定。割合に達したときと予算を超えたときは、ホームの表示が変わる（プッシュ通知はない）
 
-- **サブスクリプション管理**
-  - 月額・年額サブスクリプションの登録・管理
-  - 次回支払日の自動計算
-  - カテゴリ別の支出分析
-
-- **家計簿機能**
-  - 手入力による支出記録
-  - カテゴリ別の支出管理
-  - カレンダー表示による支出履歴
-
-- **予算管理**
-  - 月次予算の設定
-  - 予算に対する支出進捗の可視化
-  - 予算オーバーアラート
-
-- **分析・レポート**
-  - カテゴリ別支出グラフ
-  - 月次・年次の支出トレンド
-  - 支出パターンの分析
+画面は日本語だけで、端末の設定に合わせてダークモードになります。
 
 ## 技術スタック
 
-### フロントエンド
-- **Flutter** - クロスプラットフォームアプリ開発
-- **Dart** - プログラミング言語
-- **Provider** - 状態管理
-- **SQLite** - ローカルデータベース
+- **Flutter / Dart**
+- **provider**: ViewModel と依存の受け渡し
+- **sqflite（SQLite）**: サブスクと支出の保存
+- **shared_preferences**: 予算の設定の保存
+- **table_calendar / fl_chart**: カレンダーとグラフ
+- **google_mobile_ads**: 広告
 
-### その他
-- **Google Mobile Ads** - 広告配信
-- **Flutter Localizations** - 多言語対応
+使っているパッケージの一覧と版は [frontend/pubspec.yaml](frontend/pubspec.yaml) にあります。
 
 ## プロジェクト構造
 
 ```
 my_subslife/
-├── frontend/           # Flutterアプリケーション
+├── frontend/           Flutter アプリ本体
 │   ├── lib/
-│   │   ├── app/        # 起動・依存の組み立て・タブ
-│   │   ├── core/       # 機能をまたぐ共通部品
-│   │   ├── features/   # 機能ごとの画面・計算・保存
-│   │   └── main.dart   # エントリーポイント
-│   ├── test/           # テスト（lib と同じ構成）
-│   ├── android/        # Android固有設定
-│   ├── ios/           # iOS固有設定
-│   └── web/           # Web固有設定
-├── docs/               # ドキュメント
-└── scripts/            # 構成の検査
+│   │   ├── main.dart   起動の入り口
+│   │   ├── app/        起動・依存の組み立て・下のタブ
+│   │   ├── core/       機能をまたいで使うもの
+│   │   └── features/   機能ごとの計算・保存・画面
+│   ├── test/           テスト（lib と同じ形）
+│   ├── demo/           App Store の画像を撮るための、架空のデータを入れたアプリ
+│   └── ios/            iOS の設定と配信（fastlane）
+├── docs/               構成のルールと、App Store の掲載・提出の手順
+├── design/             アイコンと起動画面の元データ
+├── scripts/            構成と機密情報の検査
+└── tools/appstore/     App Store の掲載画像・掲載文・審査申請の道具
 ```
 
-層の分け方と依存のルールは [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) にあります。`./scripts/check-architecture.sh` で検査できます。
+配信しているのは iOS 版だけです。`frontend/` にある `android/`・`web/`・`macos/`・`linux/`・`windows/` は配信に使っていません。
 
 ## セットアップ
 
-### 必要な環境
-- Flutter 3.8.0以上
-- Dart 3.0以上
-- Android Studio / Xcode（プラットフォーム固有の開発用）
+### 必要なもの
 
-### インストール手順
+- macOS と Xcode
+- [CocoaPods](https://cocoapods.org)
+- [FVM](https://fvm.app)（Flutter の版をそろえる道具。使う版は [frontend/.fvmrc](frontend/.fvmrc) で固定していて、Dart は Flutter に入っている）
 
-1. リポジトリのクローン
+### 手順
+
+1. リポジトリを取得する
+
 ```bash
-git clone https://github.com/your-username/my_subslife.git
+git clone https://github.com/y-as-u-16/my_subslife.git
 cd my_subslife/frontend
 ```
 
-2. 依存関係のインストール
+2. 固定した版の Flutter と、依存パッケージを入れる
+
 ```bash
-flutter pub get
+fvm install
+fvm flutter pub get
 ```
 
-3. 環境変数の設定
+3. `.env` を作る（`frontend/` の中。無いとビルドできない）
+
 ```bash
 echo "ADMOB_BANNER_AD_UNIT_ID=" > .env
-# 広告を出すときは、= のあとに AdMob の広告ユニット ID を書く（空なら、リリース版で広告が出ないだけ。デバッグ実行と TestFlight 版では Google のテスト広告が出る）
 ```
 
-4. アプリの起動
+値は空のままで動きます。デバッグ実行と TestFlight 版では Google のテスト広告が出ます。本番の広告ユニット ID は、配信のときに GitHub の Secrets から入れるので、手元の `.env` には書きません。`.env` はアプリに同梱されるので、秘密の鍵は書かないでください。git には入りません。
+
+4. iOS シミュレータを起動して、アプリを動かす
+
 ```bash
-flutter run
+open -a Simulator
+fvm flutter run
 ```
 
-## 開発ガイド
+## 開発
 
-### 環境変数
+静的解析とテストは `frontend/` で実行します。
 
-以下の環境変数を`.env`ファイルに設定してください：
-
-```env
-ADMOB_BANNER_AD_UNIT_ID=your_admob_banner_ad_unit_id_here
-```
-
-### ビルド
-
-#### Android
 ```bash
-flutter build apk --release
+fvm flutter analyze
+fvm flutter test
 ```
 
-#### iOS
+構成と機密情報の検査は、リポジトリ直下で実行します。
+
 ```bash
-flutter build ios --release
+./scripts/check-architecture.sh
+./scripts/check-no-secrets.sh
 ```
 
-### テスト
-```bash
-flutter test
-```
+どちらも GitHub Actions が PR ごとに実行します。`main` に入ると TestFlight へ配信します（文書やテストだけの変更は除く）。
 
-## 貢献方法
+変更するときは、先に Issue を立て、`fix/25-admob-account` のような `<type>/<Issue番号>-<短い名前>` のブランチで作業して PR を出します。
 
-1. Forkしてください
-2. feature branchを作成してください (`git checkout -b feature/AmazingFeature`)
-3. 変更をcommitしてください (`git commit -m 'Add some AmazingFeature'`)
-4. branchにpushしてください (`git push origin feature/AmazingFeature`)
-5. Pull Requestを作成してください
+## 詳しい説明
+
+- [AGENTS.md](AGENTS.md): 開発の決まり（コマンド、規約、ブランチ・コミット・PR、機密情報の扱い）
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): 層の分け方、依存のルール、画面を足す手順
+- [docs/STORE_TEXT.md](docs/STORE_TEXT.md): App Store の掲載文の直し方
+- [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md): App Store の掲載画像の作り方
+- [docs/STORE_SUBMISSION.md](docs/STORE_SUBMISSION.md): App Store の審査に出す手順
+- [design/README.md](design/README.md): アイコンと起動画面の作り直し方
 
 ## ライセンス
 
@@ -132,9 +121,4 @@ flutter test
 
 ## 作者
 
-[@egiyasuyuki](https://github.com/egiyasuyuki)
-
-## 謝辞
-
-- Flutter チーム
-- オープンソースコミュニティの皆様
+[@y-as-u-16](https://github.com/y-as-u-16)

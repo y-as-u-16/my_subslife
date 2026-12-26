@@ -1,5 +1,4 @@
-# iOS最低バージョンを最新にアップデート（パフォーマンス向上）
-platform :ios, '17.0'
+platform :ios, '15.0'
 
 # CocoaPodsの統計情報収集を無効化してインストール速度を改善
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -41,10 +40,5 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
-
-    # iOS Deployment Targetの統一設定
-    target.build_configurations.each do |config|
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
-    end
   end
 end

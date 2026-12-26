@@ -1,7 +1,7 @@
 name: subslife
 description: "完全無料のサブスク管理と手入力家計簿アプリ"
 
-version: 1.0.8+8
+version: 1.0.9+9
 
 environment:
   sdk: ^3.8.0

@@ -143,8 +143,6 @@ $RECYCLE.BIN/
 *.lnk
 
 # エージェント関連
-AGENTS.md
-CLAUDE.md
 .serena/
 .claude/
 

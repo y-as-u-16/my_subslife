@@ -184,7 +184,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeBudgetUsed(int percent, String budget) {
-    return '$percent% of $budget';
+    return '$percent% of $budget used';
   }
 
   @override

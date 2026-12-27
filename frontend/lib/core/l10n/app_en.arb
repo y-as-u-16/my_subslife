@@ -74,7 +74,7 @@
   "homeBudgetLeft": "Left in budget",
   "homeBudgetWarning": "Running low: left in budget",
   "homeBudgetExceeded": "Over budget by",
-  "homeBudgetUsed": "{percent}% of {budget}",
+  "homeBudgetUsed": "{percent}% of {budget} used",
   "@homeBudgetUsed": {
     "placeholders": {"percent": {"type": "int"}, "budget": {"type": "String"}}
   },

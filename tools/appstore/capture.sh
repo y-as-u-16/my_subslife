@@ -51,9 +51,12 @@ fvm flutter build ios --simulator --debug -t demo/main.dart
 device=$(xcrun simctl create "SubsLife Screenshots" "com.apple.CoreSimulator.SimDeviceType.$device_type")
 xcrun simctl boot "$device"
 xcrun simctl bootstatus "$device" -b >/dev/null
-# 新しい端末は Mac の言語になるので、撮る言語を必ず指定する。
+# 新しい端末は Mac の言語になるので、撮る言語を必ず指定する。上端の日付は、起動し直すまで変わらない。
 xcrun simctl spawn "$device" defaults write "Apple Global Domain" AppleLanguages -array "$language"
 xcrun simctl spawn "$device" defaults write "Apple Global Domain" AppleLocale "$region"
+xcrun simctl shutdown "$device"
+xcrun simctl boot "$device"
+xcrun simctl bootstatus "$device" -b >/dev/null
 xcrun simctl status_bar "$device" override --time "9:41" \
   --batteryState discharging --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
 xcrun simctl install "$device" build/ios/iphonesimulator/Runner.app

@@ -25,7 +25,7 @@ let shotsByLanguage = [
         Shot(file: "05-analytics", title: "何に使ったか、すぐわかる。", subtitle: "カテゴリ別の割合と、月ごとの推移"),
     ],
     "en-US": [
-        Shot(file: "01-home", title: "See what's left to spend.", subtitle: "Subscriptions and expenses in one budget"),
+        Shot(file: "01-home", title: "See what’s left to spend.", subtitle: "Subscriptions and expenses in one budget"),
         Shot(file: "02-subscriptions", title: "Stop overpaying.", subtitle: "Monthly total and next payment dates in one list"),
         Shot(file: "03-calendar", title: "Know every due date.", subtitle: "Payments and expenses on one calendar"),
         Shot(file: "04-expenses", title: "Log expenses fast.", subtitle: "Just an amount, a description, and a category"),

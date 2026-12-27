@@ -31,7 +31,7 @@ class SubsLifeApp extends StatelessWidget {
       Provider.value(value: dependencies.budget),
       Provider.value(value: dependencies.clock),
       Provider.value(value: dependencies.dayChanges),
-      Provider.value(value: dependencies.ads),
+      ChangeNotifierProvider.value(value: dependencies.adsGate),
       ChangeNotifierProvider(
         create: (_) => LanguageViewModel(repository: dependencies.language),
       ),

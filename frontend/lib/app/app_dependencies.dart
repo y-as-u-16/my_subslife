@@ -1,5 +1,8 @@
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:subslife/core/ads/ad_service.dart';
+import 'package:subslife/core/ads/ads_consent.dart';
+import 'package:subslife/core/ads/ads_gate.dart';
+import 'package:subslife/core/ads/tracking_permission.dart';
 import 'package:subslife/core/database/app_database.dart';
 import 'package:subslife/core/time/clock.dart';
 import 'package:subslife/core/time/day_changes.dart';
@@ -22,7 +25,7 @@ class AppDependencies {
   AppDependencies._({
     required AppDatabase database,
     required this.clock,
-    required this.ads,
+    required this.adsGate,
   }) : dayChanges = DayChanges(clock) {
     final subscriptionService = SubscriptionSqliteService(database);
     final expenseService = ExpenseSqliteService(database);
@@ -45,12 +48,14 @@ class AppDependencies {
     required AppDatabase database,
     Clock clock = DateTime.now,
     AdService ads = const AdService(),
+    AdsConsent consent = const AdsConsent(),
+    TrackingPermission tracking = const TrackingPermission(),
   }) async {
     await initializeDateFormatting();
     final dependencies = AppDependencies._(
       database: database,
       clock: clock,
-      ads: ads,
+      adsGate: AdsGate(ads: ads, consent: consent, tracking: tracking),
     );
     await dependencies.language.load();
     return dependencies;
@@ -58,7 +63,7 @@ class AppDependencies {
 
   final Clock clock;
   final DayChanges dayChanges;
-  final AdService ads;
+  final AdsGate adsGate;
   final BudgetRepository budget = BudgetRepositoryImpl();
   final LanguageRepository language = LanguageRepositoryImpl();
   late final SubscriptionRepository subscriptions;

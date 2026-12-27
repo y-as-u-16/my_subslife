@@ -578,4 +578,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsLanguageSaveFailed => '言語を変更できませんでした。もう一度お試しください';
+
+  @override
+  String get settingsAdPrivacyTitle => '広告';
+
+  @override
+  String get settingsAdPrivacyOpen => '広告のプライバシー設定';
+
+  @override
+  String get settingsAdPrivacyFailed => '設定を開けませんでした。通信状況を確かめて、もう一度お試しください';
 }

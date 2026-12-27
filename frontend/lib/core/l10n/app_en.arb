@@ -236,5 +236,8 @@
   "@settingsLanguageJapanese": {"description": "読めない言語の画面からでも選べるよう、どの言語でもこの表記にする"},
   "settingsLanguageEnglish": "English",
   "@settingsLanguageEnglish": {"description": "settingsLanguageJapanese と同じ理由で、どの言語でもこの表記にする"},
-  "settingsLanguageSaveFailed": "Couldn't change the language. Please try again."
+  "settingsLanguageSaveFailed": "Couldn't change the language. Please try again.",
+  "settingsAdPrivacyTitle": "Ads",
+  "settingsAdPrivacyOpen": "Ad privacy settings",
+  "settingsAdPrivacyFailed": "Couldn't open the settings. Check your connection and try again."
 }

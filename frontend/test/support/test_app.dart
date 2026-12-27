@@ -8,6 +8,7 @@ import 'package:subslife/app/app.dart';
 import 'package:subslife/app/app_dependencies.dart';
 import 'package:subslife/core/database/app_database.dart';
 
+import 'fake_ads.dart';
 import 'legacy_database.dart';
 
 /// 本物の SQLite につないだアプリ全体を起動する。
@@ -38,6 +39,7 @@ class TestApp {
     Size size = const Size(430, 1800),
     List<Locale> deviceLocales = const [Locale('ja', 'JP')],
     bool settles = true,
+    FakeAds? ads,
   }) async {
     tester.platformDispatcher.localesTestValue = deviceLocales;
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -46,9 +48,13 @@ class TestApp {
     addTearDown(tester.view.reset);
     // テスト用の時間の中で開いた接続は、テストが終わると閉じられなくなる。
     await tester.runAsync(() => _appDatabase.connection);
+    final fakeAds = ads ?? FakeAds(adUnitId: '');
     final dependencies = await AppDependencies.prepare(
       database: _appDatabase,
       clock: _tick,
+      ads: fakeAds.service,
+      consent: fakeAds.consent,
+      tracking: fakeAds.tracking,
     );
     await tester.pumpWidget(SubsLifeApp(dependencies: dependencies));
     if (settles) await settle(tester);

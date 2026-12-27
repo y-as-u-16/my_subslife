@@ -1,27 +1,20 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/core/ads/ad_banner.dart';
-import 'package:subslife/core/ads/ad_service.dart';
+import 'package:subslife/core/ads/ads_gate.dart';
 
-class _PendingAds extends AdService {
-  _PendingAds(this.adUnitId);
-
-  final Completer<String> adUnitId;
-
-  @override
-  Future<String> resolveBannerAdUnitId() => adUnitId.future;
-}
+import '../../support/fake_ads.dart';
 
 void main() {
   late List<String> loads;
+  late FakeAds ads;
+  late AdsGate gate;
 
-  // setUp で作ると、待っている処理がテスト用の時計の外で動き、pump で進まない。
-  Future<Completer<String>> pumpBanner(WidgetTester tester) async {
+  Future<void> pumpBanner(WidgetTester tester) async {
     loads = [];
     tester.binding.defaultBinaryMessenger.setMockMessageHandler(
       'plugins.flutter.io/google_mobile_ads',
@@ -37,41 +30,52 @@ void main() {
         return const StandardMethodCodec().encodeSuccessEnvelope(null);
       },
     );
-    final adUnitId = Completer<String>();
-    await tester.pumpWidget(
-      Provider<AdService>.value(
-        value: _PendingAds(adUnitId),
-        child: const AdBanner(),
-      ),
+    ads = FakeAds(adUnitId: 'chosen-banner-id');
+    gate = AdsGate(
+      ads: ads.service,
+      consent: ads.consent,
+      tracking: ads.tracking,
     );
-    return adUnitId;
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(value: gate, child: const AdBanner()),
+    );
   }
 
-  testWidgets('広告 ID が決まるまで広告を読み込まない', (tester) async {
-    final adUnitId = await pumpBanner(tester);
+  testWidgets('確認が済むまで広告を読み込まず、済んだら 1 回だけ読み込む', (tester) async {
+    await pumpBanner(tester);
     await tester.pump(const Duration(seconds: 30));
     expect(loads, isEmpty);
 
-    adUnitId.complete('chosen-banner-id');
+    await gate.prepare(canInterrupt: () => true);
+    await tester.pump();
+    expect(loads, [contains('chosen-banner-id')]);
+
+    await gate.showPrivacyOptions();
     await tester.pump();
 
     expect(loads, [contains('chosen-banner-id')]);
   });
 
-  testWidgets('広告 ID が空なら広告を読み込まない', (tester) async {
-    final adUnitId = await pumpBanner(tester);
+  testWidgets('広告の開始を待つ間は読み込まず、始まったら読み込む', (tester) async {
+    await pumpBanner(tester);
+    ads.starting = Completer();
+    final preparing = gate.prepare(canInterrupt: () => true);
+    await tester.pump();
+    await tester.pump();
+    expect(loads, isEmpty);
 
-    adUnitId.complete('');
+    ads.starting!.complete();
+    await preparing;
     await tester.pump();
 
-    expect(loads, isEmpty);
+    expect(loads, [contains('chosen-banner-id')]);
   });
 
-  testWidgets('広告 ID が決まる前に画面が閉じたら広告を読み込まない', (tester) async {
-    final adUnitId = await pumpBanner(tester);
-    await tester.pumpWidget(const SizedBox());
+  testWidgets('同意が得られなければ広告を読み込まない', (tester) async {
+    await pumpBanner(tester);
+    ads.canRequestAds = false;
 
-    adUnitId.complete('chosen-banner-id');
+    await gate.prepare(canInterrupt: () => true);
     await tester.pump();
 
     expect(loads, isEmpty);

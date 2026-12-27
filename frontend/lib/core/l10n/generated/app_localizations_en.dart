@@ -597,4 +597,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsLanguageSaveFailed =>
       'Couldn\'t change the language. Please try again.';
+
+  @override
+  String get settingsAdPrivacyTitle => 'Ads';
+
+  @override
+  String get settingsAdPrivacyOpen => 'Ad privacy settings';
+
+  @override
+  String get settingsAdPrivacyFailed =>
+      'Couldn\'t open the settings. Check your connection and try again.';
 }

@@ -20,7 +20,7 @@ Apple が質問を増やすと「ファイルに回答が無い質問があり�
 
 App Store Connect API の鍵では変えられない（[fastlane の説明](https://docs.fastlane.tools/uploading-app-privacy-details/)）ため、画面（アプリのプライバシー →「データタイプ」の編集）で直す。**種類ごとに「公開」を押した時点で、公開中のバージョンの表示も変わる。**
 
-今の申告（2026-12-25 に公開）。集めるのは広告の SDK（AdMob）だけで、アプリに入力した記録は端末の外に出ない。
+1.0 台の版の申告（2026-12-25 に公開）。集めるのは広告の SDK（AdMob）だけで、アプリに入力した記録は端末の外に出ない。
 
 | データタイプ | 個人情報との関連付け |
 |---|---|
@@ -32,17 +32,26 @@ App Store Connect API の鍵では変えられない（[fastlane の説明](http
 | パフォーマンスデータ | なし |
 | その他の診断データ | なし |
 
-目的はどれも「サードパーティ広告」と「アナリティクス」、トラッキングはどれも「いいえ」。アプリは追跡の許可（ATT）を求めず、IDFA を使わない。
+目的はどれも「サードパーティ広告」と「アナリティクス」、トラッキングはどれも「いいえ」。
+
+**1.1.0 からは、追跡の許可（ATT）を求め、許可した人の広告識別子（IDFA）を使う（[ADS.md](ADS.md)）。1.1.0 の審査に出す前に、次のように変える。**
+
+- デバイスID のトラッキングを「はい」にする
+- おおよその場所・製品の操作・パフォーマンスデータの目的に「アプリの機能」を足す（同意を確かめる Google の UMP が、この目的で集めるため）
 
 広告の SDK を更新したとき、解析・ログイン・外部への送信を足したときは、次の 3 つが合っているかを見直す。
 
 - この申告
 - 紹介サイトのプライバシーポリシー
-- SDK の `PrivacyInfo.xcprivacy`（`frontend/ios/Pods/Google-Mobile-Ads-SDK/` の中）。デバイスID だけは SDK が「トラッキングあり」としている。追跡の許可を求めるように変えるなら、申告も「はい」に変える
+- SDK の `PrivacyInfo.xcprivacy`（`frontend/ios/Pods/Google-Mobile-Ads-SDK/` の中）。同意の SDK は `GoogleUserMessagingPlatform/` の中
 
 ## 3. 審査に申請する
 
 申請するビルドは、先に TestFlight へ手動で配信しておく（やり方は [AGENTS.md](../AGENTS.md) の「CI と配信」）。
+
+追跡の許可の確認は、記録が 1 件以上あるときにホームで出る。起動しただけでは出ないので、審査で「見つからない」とされないよう、App Store Connect の「App Review に関する情報」のメモに次を書いておく。
+
+> The App Tracking Transparency request appears on the Home tab after at least one subscription or expense has been added. To see it: open the Expenses tab, add any expense, then return to the Home tab.
 
 まず、申請する内容を表示する。何も変えない。
 

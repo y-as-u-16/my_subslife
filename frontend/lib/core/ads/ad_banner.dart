@@ -4,36 +4,42 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
-import 'package:subslife/core/ads/ad_service.dart';
+import 'package:subslife/core/ads/ads_gate.dart';
 
-/// 読み込めるまでと、読み込めなかったときは場所を取らない。
-class AdBanner extends StatefulWidget {
+/// 同意などの確認が済むまで、読み込めるまで、読み込めなかったときは場所を取らない。
+class AdBanner extends StatelessWidget {
   const AdBanner({super.key});
 
   @override
-  State<AdBanner> createState() => _AdBannerState();
+  Widget build(BuildContext context) {
+    final adUnitId = context.select((AdsGate gate) => gate.bannerAdUnitId);
+    if (adUnitId == null) return const SizedBox.shrink();
+    return _LoadedBanner(key: ValueKey(adUnitId), adUnitId: adUnitId);
+  }
 }
 
-class _AdBannerState extends State<AdBanner> {
+class _LoadedBanner extends StatefulWidget {
+  const _LoadedBanner({required this.adUnitId, super.key});
+
+  final String adUnitId;
+
+  @override
+  State<_LoadedBanner> createState() => _LoadedBannerState();
+}
+
+class _LoadedBannerState extends State<_LoadedBanner> {
   BannerAd? _bannerAd;
   bool _isLoaded = false;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_load());
+    _load();
   }
 
-  Future<void> _load() async {
-    final adUnitId = await context.read<AdService>().resolveBannerAdUnitId();
-    if (!mounted) return;
-    if (adUnitId.isEmpty) {
-      debugPrint('出せる広告IDが無いため、広告を表示しません');
-      return;
-    }
-
+  void _load() {
     final bannerAd = BannerAd(
-      adUnitId: adUnitId,
+      adUnitId: widget.adUnitId,
       size: AdSize.banner,
       request: const AdRequest(),
       listener: BannerAdListener(

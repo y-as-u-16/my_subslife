@@ -12,7 +12,6 @@ Future<void> main() async {
   await dotenv.load();
 
   final dependencies = await AppDependencies.prepare(database: AppDatabase());
-  await dependencies.ads.initialize();
 
   runApp(
     SubsLifeApp(

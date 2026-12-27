@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 
 /// 予算の何%で警告するかを決めるスライダー。
 class BudgetWarningField extends StatelessWidget {
@@ -21,19 +22,19 @@ class BudgetWarningField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final percent = '${(threshold * 100).round()}%';
+    final percent = (threshold * 100).round();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('警告タイミング', style: text.titleSmall),
-          Text('予算の$percentで警告', style: text.bodySmall),
+          Text(context.l10n.budgetWarningTitle, style: text.titleSmall),
+          Text(context.l10n.budgetWarningAt(percent), style: text.bodySmall),
           Slider(
             value: threshold.clamp(_min, 1),
             min: _min,
             divisions: 10,
-            label: percent,
+            label: '$percent%',
             semanticFormatterCallback: (value) => '${(value * 100).round()}%',
             onChanged: onChanged,
             onChangeEnd: onDecided,

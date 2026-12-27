@@ -1,9 +1,13 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
+import 'package:subslife/features/subscription/presentation/subscription_labels.dart';
 import 'package:subslife/features/subscription/presentation/subscription_list_view_model.dart';
 
 import '../../../support/fake_repositories.dart';
+import '../../../support/localized_app.dart';
 import '../../../support/samples.dart';
 
 void main() {
@@ -12,8 +16,13 @@ void main() {
   late DayChanges dayChanges;
   late DateTime now;
 
-  List<String> visibleIds() =>
-      viewModel.visibleSubscriptions.map((item) => item.id).toList();
+  List<String> visibleIds([Locale locale = japanese]) => viewModel
+      .visibleSubscriptions(
+        categoryNameOf: (category) =>
+            category.label(lookupAppLocalizations(locale)),
+      )
+      .map((item) => item.id)
+      .toList();
 
   setUp(() {
     repository = FakeSubscriptionRepository();
@@ -58,6 +67,10 @@ void main() {
 
     viewModel.search('エンタメ');
     expect(visibleIds(), ['sub-1']);
+    expect(visibleIds(english), isEmpty);
+
+    viewModel.search('entertainment');
+    expect(visibleIds(english), ['sub-1']);
 
     viewModel.search('');
     expect(visibleIds(), ['sub-1', 'work']);

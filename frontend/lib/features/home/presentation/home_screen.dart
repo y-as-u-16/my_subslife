@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:subslife/core/format/date_format.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/widgets/empty_state.dart';
 import 'package:subslife/core/widgets/hero_scaffold.dart';
 import 'package:subslife/core/widgets/hero_tiles.dart';
@@ -11,12 +12,14 @@ import 'package:subslife/core/widgets/round_icon_button.dart';
 import 'package:subslife/core/widgets/section_card.dart';
 import 'package:subslife/core/widgets/share_row.dart';
 import 'package:subslife/core/widgets/yen_text.dart';
-import 'package:subslife/features/budget/presentation/budget_settings_screen.dart';
+import 'package:subslife/features/expense/presentation/expense_labels.dart';
 import 'package:subslife/features/expense/presentation/expense_style.dart';
 import 'package:subslife/features/home/presentation/home_view_model.dart';
 import 'package:subslife/features/home/presentation/widgets/budget_ring.dart';
 import 'package:subslife/features/home/presentation/widgets/quick_action_sheet.dart';
+import 'package:subslife/features/settings/presentation/settings_screen.dart';
 import 'package:subslife/features/subscription/domain/subscription_summary.dart';
+import 'package:subslife/features/subscription/presentation/subscription_labels.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -50,10 +53,10 @@ class _HomeViewState extends State<_HomeView> {
     });
   }
 
-  void _openBudgetSettings() => unawaited(
+  void _openSettings() => unawaited(
     Navigator.push(
       context,
-      MaterialPageRoute<void>(builder: (_) => const BudgetSettingsScreen()),
+      MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
     ),
   );
 
@@ -75,23 +78,24 @@ class _HomeViewState extends State<_HomeView> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<HomeViewModel>();
+    final l10n = context.l10n;
     return HeroScaffold(
-      title: DateFormat('M月').format(viewModel.month),
+      title: l10n.monthLabel(viewModel.month),
       actions: [
         RoundIconButton(
           icon: Icons.tune_rounded,
-          label: '予算設定',
-          onPressed: _openBudgetSettings,
+          label: l10n.settingsTitle,
+          onPressed: _openSettings,
         ),
         RoundIconButton(
           icon: Icons.add_rounded,
-          label: '追加',
+          label: l10n.homeAddButton,
           onPressed: _showQuickActions,
           isPrimary: true,
         ),
       ],
       isLoading: viewModel.isLoading,
-      errorMessage: viewModel.isLoadFailed ? '記録を読み込めませんでした' : null,
+      errorMessage: viewModel.isLoadFailed ? l10n.commonLoadFailed : null,
       onRetry: viewModel.load,
       hero: _buildHero(viewModel),
       slivers: [
@@ -117,11 +121,13 @@ class _HomeViewState extends State<_HomeView> {
       const SizedBox(height: 20),
       HeroTiles([
         (
-          label: 'サブスク・${viewModel.activeSubscriptionCount}件',
+          label: context.l10n.homeSubscriptionTotal(
+            viewModel.activeSubscriptionCount,
+          ),
           amount: viewModel.subscriptionTotal,
         ),
         (
-          label: '支出・${viewModel.expenseCount}件',
+          label: context.l10n.homeExpenseTotal(viewModel.expenseCount),
           amount: viewModel.expenseTotal,
         ),
       ]),
@@ -130,12 +136,16 @@ class _HomeViewState extends State<_HomeView> {
 
   List<Widget> _buildUpcoming(HomeViewModel viewModel) {
     final payments = viewModel.upcomingPayments;
+    final l10n = context.l10n;
     return [
-      SectionTitle('もうすぐ引き落とし', note: '${viewModel.upcomingCount}件'),
+      SectionTitle(
+        l10n.homeUpcomingTitle,
+        note: l10n.commonCount(viewModel.upcomingCount),
+      ),
       if (payments.isEmpty)
-        const EmptyState(
+        EmptyState(
           icon: Icons.event_available_rounded,
-          title: '1週間以内の引き落としはありません',
+          title: l10n.homeUpcomingEmpty,
         )
       else
         SectionCard(
@@ -145,9 +155,12 @@ class _HomeViewState extends State<_HomeView> {
               ListRow(
                 leading: RowCircle.billingDay(date.day),
                 title: subscription.name,
-                subtitle:
-                    '${subscription.category.displayName}・'
-                    '${daysUntil == 0 ? '今日' : 'あと$daysUntil日'}',
+                subtitle: l10n.commonDotJoined(
+                  subscription.category.label(l10n),
+                  daysUntil == 0
+                      ? l10n.homeDueToday
+                      : l10n.homeDaysLeft(daysUntil),
+                ),
                 trailing: YenText(subscription.price),
               ),
           ],
@@ -159,13 +172,13 @@ class _HomeViewState extends State<_HomeView> {
     final categories = viewModel.topCategories;
     if (categories.isEmpty) return const [];
     return [
-      const SectionTitle('カテゴリ別の支出'),
+      SectionTitle(context.l10n.homeCategoriesTitle),
       SectionCard(
         children: [
           for (final CategoryShare(:category, :amount, :ratio) in categories)
             ShareRow(
               icon: category.icon,
-              label: category.displayName,
+              label: category.label(context.l10n),
               amount: amount,
               ratio: ratio,
             ),
@@ -176,13 +189,14 @@ class _HomeViewState extends State<_HomeView> {
 
   List<Widget> _buildRecent(HomeViewModel viewModel) {
     final expenses = viewModel.recentExpenses;
+    final l10n = context.l10n;
     return [
-      const SectionTitle('最近の支出'),
+      SectionTitle(l10n.homeRecentTitle),
       if (expenses.isEmpty)
-        const EmptyState(
+        EmptyState(
           icon: Icons.receipt_long_outlined,
-          title: '今月の支出はまだありません',
-          description: '右上の＋から記録できます',
+          title: l10n.homeRecentEmpty,
+          description: l10n.homeRecentEmptyHint,
         )
       else
         SectionCard(
@@ -191,7 +205,7 @@ class _HomeViewState extends State<_HomeView> {
               ListRow(
                 leading: RowCircle.icon(expense.category.icon),
                 title: expense.description,
-                subtitle: DateFormat('M月d日(E)', 'ja').format(expense.date),
+                subtitle: l10n.weekdayDateLabel(expense.date),
                 trailing: YenText(expense.amount),
               ),
           ],

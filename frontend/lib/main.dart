@@ -15,6 +15,8 @@ Future<void> main() async {
   await dotenv.load();
 
   final dependencies = AppDependencies(database: AppDatabase());
+  // 最初の描画のあとに読むと、別の言語の画面が一瞬見えてしまう。
+  await dependencies.language.load();
   await dependencies.ads.initialize();
 
   runApp(

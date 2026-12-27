@@ -34,7 +34,8 @@ report() {
 }
 
 dart_files() {
-  find "$LIB" -name '*.dart' -path "$1"
+  # l10n/generated は gen_l10n の出力で、形を選べない。
+  find "$LIB" -name '*.dart' -path "$1" -not -path "$LIB/core/l10n/generated/*"
 }
 
 # $1 に合うパスのファイルから、import・export・part の行を取り出す。
@@ -128,7 +129,7 @@ done < <(directives "$LIB/*" | grep -vE "['\"](dart|package):")
 while read -r file; do
   fail "frontend/$file" "app・core・features/<機能>/{domain,data,presentation} のどこかに置いてください（ルール 10）"
 done < <(dart_files "$LIB/*" |
-  grep -vE "^$LIB/(main\.dart$|app/|core/[a-z_]+/|features/[a-z_]+/(domain|data|presentation)/)")
+  grep -vE "^$LIB/(main\.dart$|app/|core/[a-z0-9_]+/|features/[a-z_]+/(domain|data|presentation)/)")
 while read -r folder; do
   fail "frontend/$folder" "機能別のフォルダに置いてください（ルール 10）"
 done < <(find "$LIB" -type d | grep -E "/(screens|providers|services|models|constants)$|^$LIB/widgets$")

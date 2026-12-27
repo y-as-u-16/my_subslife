@@ -33,15 +33,17 @@ class SubscriptionListViewModel extends ViewModel {
 
   SubscriptionStatus get selectedStatus => _selectedStatus;
 
-  /// 選んだ状態のうち、名前かカテゴリ名が検索語を含むもの。
-  List<Subscription> get visibleSubscriptions {
+  /// 選んだ状態のうち、名前か、表示中の言語のカテゴリ名が検索語を含むもの。
+  List<Subscription> visibleSubscriptions({
+    required String Function(SubscriptionCategory category) categoryNameOf,
+  }) {
     final query = _searchQuery.toLowerCase();
     return _items
         .withStatus(_selectedStatus)
         .where(
           (item) =>
               item.name.toLowerCase().contains(query) ||
-              item.category.displayName.toLowerCase().contains(query),
+              categoryNameOf(item.category).toLowerCase().contains(query),
         )
         .toList();
   }

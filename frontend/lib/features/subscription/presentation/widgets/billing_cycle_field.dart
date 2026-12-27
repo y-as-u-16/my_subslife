@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/widgets/choice_pills.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
+import 'package:subslife/features/subscription/presentation/subscription_labels.dart';
 
 class BillingCycleField extends StatelessWidget {
   const BillingCycleField({
@@ -23,7 +25,7 @@ class BillingCycleField extends StatelessWidget {
       ChoicePills(
         values: BillingCycle.values,
         selected: selected,
-        labelOf: (cycle) => cycle.displayName,
+        labelOf: (cycle) => cycle.label(context.l10n),
         onSelected: onSelected,
       ),
       if (selected == BillingCycle.custom) ...[

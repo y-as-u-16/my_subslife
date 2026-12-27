@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/widgets/list_row.dart';
 
 /// サブスクと支出のどちらを追加するかを選ぶ。
@@ -14,6 +15,8 @@ class QuickActionSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     // シートを閉じてから、選んだフォームを開く。
     void choose(VoidCallback open) {
       Navigator.pop(context);
@@ -29,20 +32,20 @@ class QuickActionSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
-                '新規追加',
+                l10n.homeAddTitle,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             ListRow(
               leading: const RowCircle.icon(Icons.autorenew_rounded),
-              title: 'サブスク',
-              subtitle: '毎月・毎年など、くり返し払うもの',
+              title: l10n.homeAddSubscription,
+              subtitle: l10n.homeAddSubscriptionHint,
               onTap: () => choose(onAddSubscription),
             ),
             ListRow(
               leading: const RowCircle.icon(Icons.receipt_long_outlined),
-              title: '支出',
-              subtitle: '1回だけの買い物や食事など',
+              title: l10n.homeAddExpense,
+              subtitle: l10n.homeAddExpenseHint,
               onTap: () => choose(onAddExpense),
             ),
             const SizedBox(height: 8),

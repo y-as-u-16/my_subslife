@@ -1,19 +1,18 @@
 enum ExpenseCategory {
-  food('food', '食費'),
-  transport('transport', '交通費'),
-  entertainment('entertainment', 'エンタメ'),
-  shopping('shopping', '買い物'),
-  utility('utility', '光熱費'),
-  medical('medical', '医療費'),
-  education('education', '教育費'),
-  subscription('subscription', 'サブスク'),
-  other('other', 'その他');
+  food('food'),
+  transport('transport'),
+  entertainment('entertainment'),
+  shopping('shopping'),
+  utility('utility'),
+  medical('medical'),
+  education('education'),
+  subscription('subscription'),
+  other('other');
 
-  const ExpenseCategory(this.value, this.displayName);
+  const ExpenseCategory(this.value);
 
   /// 保存に使う値。既存のデータを読むため変えられない。
   final String value;
-  final String displayName;
 }
 
 class ExpenseEntry {

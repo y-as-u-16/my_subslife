@@ -47,21 +47,33 @@ void main() {
   test('金額は 0 円より大きく 1,000 万円以下', () {
     final viewModel = create();
 
-    expect(viewModel.validateAmount(null), '金額を入力してください');
-    expect(viewModel.validateAmount(' '), '金額を入力してください');
-    expect(viewModel.validateAmount('abc'), '正しい金額を入力してください');
-    expect(viewModel.validateAmount('0'), '正しい金額を入力してください');
+    expect(viewModel.validateAmount(null), ExpenseInputError.amountEmpty);
+    expect(viewModel.validateAmount(' '), ExpenseInputError.amountEmpty);
+    expect(viewModel.validateAmount('abc'), ExpenseInputError.amountInvalid);
+    expect(viewModel.validateAmount('0'), ExpenseInputError.amountInvalid);
     expect(viewModel.validateAmount('10000000'), isNull);
-    expect(viewModel.validateAmount('10000001'), '金額は1,000万円以下で入力してください');
+    expect(
+      viewModel.validateAmount('10000001'),
+      ExpenseInputError.amountTooLarge,
+    );
   });
 
   test('説明は 1〜100 文字', () {
     final viewModel = create();
 
-    expect(viewModel.validateDescription(null), '説明を入力してください');
-    expect(viewModel.validateDescription(' '), '説明を入力してください');
+    expect(
+      viewModel.validateDescription(null),
+      ExpenseInputError.descriptionEmpty,
+    );
+    expect(
+      viewModel.validateDescription(' '),
+      ExpenseInputError.descriptionEmpty,
+    );
     expect(viewModel.validateDescription('あ' * 100), isNull);
-    expect(viewModel.validateDescription('あ' * 101), '説明は100文字以内で入力してください');
+    expect(
+      viewModel.validateDescription('あ' * 101),
+      ExpenseInputError.descriptionTooLong,
+    );
   });
 
   test('選んだ内容で追加する', () async {

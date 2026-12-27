@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/core/format/amount_format.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/widgets/choice_pills.dart';
 import 'package:subslife/core/widgets/empty_state.dart';
 import 'package:subslife/core/widgets/hero_scaffold.dart';
@@ -13,6 +13,7 @@ import 'package:subslife/core/widgets/section_card.dart';
 import 'package:subslife/core/widgets/yen_text.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/presentation/subscription_form_screen.dart';
+import 'package:subslife/features/subscription/presentation/subscription_labels.dart';
 import 'package:subslife/features/subscription/presentation/subscription_list_view_model.dart';
 import 'package:subslife/features/subscription/presentation/subscription_style.dart';
 import 'package:subslife/features/subscription/presentation/widgets/subscription_search_field.dart';
@@ -67,24 +68,29 @@ class _SubscriptionViewState extends State<_SubscriptionView> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<SubscriptionListViewModel>();
-    final subscriptions = viewModel.visibleSubscriptions;
+    final l10n = context.l10n;
+    final subscriptions = viewModel.visibleSubscriptions(
+      categoryNameOf: (category) => category.label(l10n),
+    );
     return HeroScaffold(
-      title: 'サブスク',
+      title: l10n.subscriptionTitle,
       actions: [
         RoundIconButton(
           icon: _isSearchOpen ? Icons.search_off_rounded : Icons.search_rounded,
-          label: _isSearchOpen ? '検索をやめる' : '検索',
+          label: _isSearchOpen
+              ? l10n.subscriptionSearchClose
+              : l10n.subscriptionSearch,
           onPressed: () => _toggleSearch(viewModel),
         ),
         RoundIconButton(
           icon: Icons.add_rounded,
-          label: 'サブスクを追加',
+          label: l10n.subscriptionAddButton,
           onPressed: _openForm,
           isPrimary: true,
         ),
       ],
       isLoading: viewModel.isLoading,
-      errorMessage: viewModel.isLoadFailed ? '記録を読み込めませんでした' : null,
+      errorMessage: viewModel.isLoadFailed ? l10n.commonLoadFailed : null,
       onRetry: viewModel.load,
       hero: _buildHero(viewModel),
       slivers: [
@@ -105,11 +111,13 @@ class _SubscriptionViewState extends State<_SubscriptionView> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       HeroFigure(
-        label: '毎月',
+        label: context.l10n.subscriptionPerMonth,
         value: YenText(viewModel.monthlyTotal, style: context.heroValueStyle),
       ),
       Text(
-        '1年で ${formatYen(viewModel.yearlyTotal)}',
+        context.l10n.subscriptionPerYear(
+          context.l10n.yenLabel(viewModel.yearlyTotal),
+        ),
         style: context.heroLabelStyle,
       ),
     ],
@@ -132,10 +140,14 @@ class _SubscriptionViewState extends State<_SubscriptionView> {
           selected: viewModel.selectedStatus,
           labelOf: (status) {
             final label = switch (status) {
-              SubscriptionStatus.trial => 'トライアル',
-              _ => status.displayName,
+              SubscriptionStatus.trial =>
+                context.l10n.subscriptionStatusTrialShort,
+              _ => status.label(context.l10n),
             };
-            return '$label ${viewModel.countOf(status)}';
+            return context.l10n.subscriptionStatusCount(
+              label,
+              viewModel.countOf(status),
+            );
           },
           onSelected: viewModel.selectStatus,
         ),
@@ -147,16 +159,15 @@ class _SubscriptionViewState extends State<_SubscriptionView> {
     SubscriptionListViewModel viewModel,
     Subscription subscription,
   ) {
-    final date = DateFormat(
-      'M月d日',
-    ).format(viewModel.nextBillingDateOf(subscription));
     return ListRow(
       leading: RowCircle.icon(subscription.category.icon),
       title: subscription.name,
-      subtitle: '次は $date',
+      subtitle: context.l10n.subscriptionNextDate(
+        viewModel.nextBillingDateOf(subscription),
+      ),
       trailing: YenText(
         subscription.price,
-        unit: '/ ${subscription.billingCycle.shortName}',
+        unit: subscription.billingCycle.priceUnit(context.l10n),
       ),
       onTap: () => _openForm(subscription),
     );
@@ -164,17 +175,17 @@ class _SubscriptionViewState extends State<_SubscriptionView> {
 
   Widget _buildEmptyState(SubscriptionListViewModel viewModel) {
     if (viewModel.isSearching) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.search_off_rounded,
-        title: '検索結果が見つかりません',
-        description: '別のキーワードで検索してみてください',
+        title: context.l10n.subscriptionSearchEmpty,
+        description: context.l10n.subscriptionSearchEmptyHint,
       );
     }
     return EmptyState(
       icon: Icons.autorenew_rounded,
-      title: 'サブスクリプションがありません',
+      title: context.l10n.subscriptionEmpty,
       description: viewModel.selectedStatus == SubscriptionStatus.active
-          ? '右上の＋から追加できます'
+          ? context.l10n.subscriptionEmptyHint
           : null,
     );
   }

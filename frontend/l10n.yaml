@@ -1,0 +1,7 @@
+arb-dir: lib/core/l10n
+output-dir: lib/core/l10n/generated
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+nullable-getter: false
+# 先頭の言語が、日本語でも英語でもない端末で使われる。
+preferred-supported-locales: [en]

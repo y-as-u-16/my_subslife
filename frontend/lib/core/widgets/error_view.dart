@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/theme/app_layout.dart';
 
@@ -23,11 +24,14 @@ class ErrorView extends StatelessWidget {
             color: context.colors.danger,
           ),
           const SizedBox(height: 16),
-          Text('エラーが発生しました', style: text.titleMedium),
+          Text(context.l10n.commonErrorTitle, style: text.titleMedium),
           const SizedBox(height: 8),
           Text(message, textAlign: TextAlign.center, style: text.bodySmall),
           const SizedBox(height: 24),
-          FilledButton(onPressed: onRetry, child: const Text('再試行')),
+          FilledButton(
+            onPressed: onRetry,
+            child: Text(context.l10n.commonRetry),
+          ),
         ],
       ),
     );

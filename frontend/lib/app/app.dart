@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/app/app_dependencies.dart';
 import 'package:subslife/app/day_change_watcher.dart';
 import 'package:subslife/app/launch_splash.dart';
 import 'package:subslife/app/main_screen.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/theme/app_theme.dart';
 import 'package:subslife/features/expense/presentation/expense_form_screen.dart';
+import 'package:subslife/features/settings/domain/app_language.dart';
+import 'package:subslife/features/settings/presentation/language_view_model.dart';
 import 'package:subslife/features/subscription/presentation/subscription_form_screen.dart';
 
 class SubsLifeApp extends StatelessWidget {
@@ -30,18 +32,17 @@ class SubsLifeApp extends StatelessWidget {
       Provider.value(value: dependencies.clock),
       Provider.value(value: dependencies.dayChanges),
       Provider.value(value: dependencies.ads),
+      ChangeNotifierProvider(
+        create: (_) => LanguageViewModel(repository: dependencies.language),
+      ),
     ],
-    child: MaterialApp(
+    builder: (context, _) => MaterialApp(
       title: 'SubsLife',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      locale: const Locale('ja', 'JP'),
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [Locale('ja', 'JP'), Locale('en', 'US')],
+      locale: _localeOf(context.watch<LanguageViewModel>().language),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       builder: (_, child) => LaunchSplash(
         hold: splashHold,
         child: child ?? const SizedBox.shrink(),
@@ -58,3 +59,9 @@ class SubsLifeApp extends StatelessWidget {
     ),
   );
 }
+
+/// null なら端末の言語に従う。日本語も英語も無い端末では英語になる（l10n.yaml）。
+Locale? _localeOf(AppLanguage language) => switch (language) {
+  AppLanguage.system => null,
+  AppLanguage.japanese || AppLanguage.english => Locale(language.value),
+};

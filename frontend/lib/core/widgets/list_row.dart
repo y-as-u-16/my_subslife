@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/theme/app_layout.dart';
 
@@ -104,7 +105,7 @@ class RowCircle extends StatelessWidget {
           : FittedBox(
               child: Text(
                 '$day',
-                semanticsLabel: '$day日',
+                semanticsLabel: context.l10n.commonBillingDay(day),
                 style: Theme.of(
                   context,
                 ).textTheme.titleMedium?.copyWith(color: colors.onCoin),

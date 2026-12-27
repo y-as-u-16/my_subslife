@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 
 class SubscriptionSearchField extends StatefulWidget {
   const SubscriptionSearchField({
@@ -36,13 +37,13 @@ class _SubscriptionSearchFieldState extends State<SubscriptionSearchField> {
     autofocus: true,
     textInputAction: TextInputAction.search,
     decoration: InputDecoration(
-      hintText: '名前やカテゴリで検索',
+      hintText: context.l10n.subscriptionSearchHint,
       prefixIcon: const Icon(Icons.search_rounded),
       suffixIcon: widget.query.isEmpty
           ? null
           : IconButton(
               onPressed: _clear,
-              tooltip: '入力を消す',
+              tooltip: context.l10n.subscriptionSearchClear,
               icon: const Icon(Icons.clear_rounded),
             ),
     ),

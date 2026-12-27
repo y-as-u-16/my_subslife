@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:subslife/core/format/date_format.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/widgets/detail_sheet.dart';
 import 'package:subslife/core/widgets/empty_state.dart';
 import 'package:subslife/core/widgets/hero_scaffold.dart';
@@ -38,36 +39,40 @@ class _CalendarView extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewModel = context.watch<CalendarViewModel>();
     final today = viewModel.today;
+    final l10n = context.l10n;
     return HeroScaffold(
-      title: DateFormat('yyyy年M月').format(viewModel.focusedDay),
+      title: l10n.yearMonthLabel(viewModel.focusedDay),
       actions: [
         RoundIconButton(
           icon: Icons.today_rounded,
-          label: '今日に戻る',
+          label: l10n.calendarBackToToday,
           onPressed: viewModel.selectToday,
         ),
         RoundIconButton(
           icon: Icons.chevron_left_rounded,
-          label: '前の月',
+          label: l10n.commonPreviousMonth,
           onPressed: viewModel.canShowPreviousMonth
               ? viewModel.showPreviousMonth
               : null,
         ),
         RoundIconButton(
           icon: Icons.chevron_right_rounded,
-          label: '次の月',
+          label: l10n.commonNextMonth,
           onPressed: viewModel.canShowNextMonth
               ? viewModel.showNextMonth
               : null,
         ),
       ],
       isLoading: viewModel.isLoading,
-      errorMessage: viewModel.isLoadFailed ? '記録を読み込めませんでした' : null,
+      errorMessage: viewModel.isLoadFailed ? l10n.commonLoadFailed : null,
       onRetry: viewModel.retry,
       hero: SizedBox(
         width: double.infinity,
         child: HeroFigure(
-          label: '${today.month}月の支払い・${viewModel.monthlyPaymentCount}件',
+          label: l10n.calendarMonthlyTotal(
+            today,
+            viewModel.monthlyPaymentCount,
+          ),
           value: YenText(
             viewModel.monthlyPaymentTotal,
             style: context.heroValueStyle,
@@ -98,13 +103,16 @@ class _CalendarView extends StatelessWidget {
 
   List<Widget> _buildEvents(BuildContext context, CalendarViewModel viewModel) {
     final events = viewModel.selectedEvents;
-    final date = DateFormat('M月d日(E)', 'ja').format(viewModel.selectedDay);
+    final l10n = context.l10n;
     return [
-      SectionTitle('$dateの予定', note: '${events.length}件'),
+      SectionTitle(
+        l10n.calendarDayTitle(viewModel.selectedDay),
+        note: l10n.commonCount(events.length),
+      ),
       if (events.isEmpty)
-        const EmptyState(
+        EmptyState(
           icon: Icons.event_available_rounded,
-          title: 'この日の支払いはありません',
+          title: l10n.calendarDayEmpty,
         )
       else
         SectionCard(
@@ -114,17 +122,18 @@ class _CalendarView extends StatelessWidget {
   }
 
   Widget _buildRow(BuildContext context, CalendarEvent event) {
+    final l10n = context.l10n;
     final (leading, kind) = switch (event) {
       SubscriptionEvent(:final date) => (
         RowCircle.billingDay(date.day),
-        '引き落とし',
+        l10n.commonBilling,
       ),
-      ExpenseEvent() => (RowCircle.icon(event.icon), '支出'),
+      ExpenseEvent() => (RowCircle.icon(event.icon), l10n.commonExpense),
     };
     return ListRow(
       leading: leading,
       title: event.title,
-      subtitle: '${event.categoryName}・$kind',
+      subtitle: l10n.commonDotJoined(event.categoryLabel(l10n), kind),
       trailing: YenText(event.amount),
       onTap: () => unawaited(
         DetailSheet.show(

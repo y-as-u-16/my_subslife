@@ -7,6 +7,8 @@ import 'package:subslife/features/budget/domain/budget_repository.dart';
 import 'package:subslife/features/expense/data/expense_repository_impl.dart';
 import 'package:subslife/features/expense/data/expense_sqlite_service.dart';
 import 'package:subslife/features/expense/domain/expense_repository.dart';
+import 'package:subslife/features/settings/data/language_repository_impl.dart';
+import 'package:subslife/features/settings/domain/language_repository.dart';
 import 'package:subslife/features/subscription/data/subscription_repository_impl.dart';
 import 'package:subslife/features/subscription/data/subscription_sqlite_service.dart';
 import 'package:subslife/features/subscription/domain/subscription_repository.dart';
@@ -39,6 +41,7 @@ class AppDependencies {
   final DayChanges dayChanges;
   final AdService ads;
   final BudgetRepository budget = BudgetRepositoryImpl();
+  final LanguageRepository language = LanguageRepositoryImpl();
   late final SubscriptionRepository subscriptions;
   late final ExpenseRepository expenses;
 }

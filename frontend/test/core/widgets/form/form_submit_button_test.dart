@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/widgets/form/form_submit_button.dart';
+
+import '../../../support/localized_app.dart';
 
 void main() {
   testWidgets('保存中は押しても反応せず、二重に保存しない', (tester) async {
     var pressed = 0;
     Future<void> show({required bool isSaving}) => tester.pumpWidget(
-      MaterialApp(
+      LocalizedApp(
         home: FormSubmitButton(
           isEditing: false,
           isSaving: isSaving,

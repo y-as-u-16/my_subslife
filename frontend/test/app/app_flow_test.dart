@@ -521,7 +521,7 @@ void main() {
       expect(find.text('予算まで あと'), findsOneWidget);
 
       await tapAndSettle(tester, find.byIcon(Icons.tune_rounded));
-      expect(find.text('予算設定'), findsOneWidget);
+      expect(find.text('設定'), findsOneWidget);
       expect(find.text('予算の80%で警告'), findsOneWidget);
 
       await tapAndSettle(tester, find.text('予算を変更'));

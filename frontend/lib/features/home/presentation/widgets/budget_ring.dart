@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:subslife/core/format/amount_format.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/theme/reduced_motion.dart';
 import 'package:subslife/core/widgets/hero_scaffold.dart';
@@ -67,18 +68,22 @@ class BudgetRing extends StatelessWidget {
   }
 
   Widget _buildTexts(BuildContext context) {
+    final l10n = context.l10n;
     final labelStyle = context.heroLabelStyle;
     return Column(
       children: [
         // 色だけに頼らず、言葉でも予算の状態を伝える。
         Text(switch (status) {
-          BudgetStatus.good => '予算まで あと',
-          BudgetStatus.warning => '注意・予算まで あと',
-          BudgetStatus.exceeded => '予算を超えた額',
+          BudgetStatus.good => l10n.homeBudgetLeft,
+          BudgetStatus.warning => l10n.homeBudgetWarning,
+          BudgetStatus.exceeded => l10n.homeBudgetExceeded,
         }, style: labelStyle),
         YenText(remaining.abs(), style: context.heroValueStyle),
         Text(
-          '${formatYen(monthlyBudget)}中 ${(progress * 100).round()}%',
+          l10n.homeBudgetUsed(
+            (progress * 100).round(),
+            l10n.yenLabel(monthlyBudget),
+          ),
           style: labelStyle,
         ),
       ],

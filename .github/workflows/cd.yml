@@ -2,27 +2,6 @@ name: CD
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - 'scripts/**'
-      - 'design/**'
-      - 'tools/**'
-      - 'frontend/demo/**'
-      - '.gitignore'
-      - '.worktreeinclude'
-      - '.github/workflows/ci.yml'
-      - '.github/workflows/guards.yml'
-      - 'frontend/analysis_options.yaml'
-      - 'frontend/test/**'
-      - 'frontend/android/**'
-      - 'frontend/ios/fastlane/metadata/**'
-      - 'frontend/linux/**'
-      - 'frontend/macos/**'
-      - 'frontend/web/**'
-      - 'frontend/windows/**'
 
 permissions:
   contents: read

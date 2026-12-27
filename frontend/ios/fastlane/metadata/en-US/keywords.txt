@@ -1,0 +1,1 @@
+renewal,recurring,payment,monthly,yearly,spending,money,calendar,trial,cancel,household,yen,jpy

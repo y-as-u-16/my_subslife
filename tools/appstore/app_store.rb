@@ -7,7 +7,7 @@ $stdout.sync = true
 module AppStore
   APP_IDENTIFIER = 'com.subslife.app'.freeze
   PLATFORM = 'IOS'.freeze
-  LOCALE = 'ja'.freeze
+  LOCALES = %w[ja en-US].freeze
   PUBSPEC_PATH = File.expand_path('../../frontend/pubspec.yaml', __dir__).freeze
   KEY_NAMES = %w[APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_API_KEY].freeze
 
@@ -61,7 +61,7 @@ module AppStore
     version
   end
 
-  def in_locale(localizations)
-    localizations.find { |item| item.locale == LOCALE } || abort("掲載情報に #{LOCALE} がありません。")
+  def in_locale(localizations, locale)
+    localizations.find { |item| item.locale == locale } || abort("掲載情報に #{locale} がありません。")
   end
 end

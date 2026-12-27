@@ -2,19 +2,25 @@
 #
 # 架空のデータを入れたアプリを新しいシミュレータで動かし、App Store 用の画面を撮る。
 #
-# 使い方: tools/appstore/capture.sh <書き出し先> [iphone|ipad]
+# 使い方: tools/appstore/capture.sh <書き出し先> <iphone|ipad> <ja|en-US>
 
 set -euo pipefail
 
-usage() { echo "使い方: $0 <書き出し先> [iphone|ipad]" >&2; exit 1; }
-[ $# -eq 1 ] || [ $# -eq 2 ] || usage
-case "${2:-iphone}" in
+usage() { echo "使い方: $0 <書き出し先> <iphone|ipad> <ja|en-US>" >&2; exit 1; }
+[ $# -eq 3 ] || usage
+case "$2" in
   iphone) device_type=iPhone-17-Pro-Max ;;
   ipad) device_type=iPad-Pro-13-inch-M5-12GB ;;
   *) usage ;;
 esac
+case "$3" in
+  ja) region=ja_JP home=ホーム ;;
+  en-US) region=en_US home=Home ;;
+  *) usage ;;
+esac
 command -v maestro >/dev/null || { echo "maestro がありません。https://docs.maestro.dev を見て入れてください" >&2; exit 1; }
 
+language=$3
 mkdir -p "$1"
 out=$(cd "$1" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
@@ -45,12 +51,18 @@ fvm flutter build ios --simulator --debug -t demo/main.dart
 device=$(xcrun simctl create "SubsLife Screenshots" "com.apple.CoreSimulator.SimDeviceType.$device_type")
 xcrun simctl boot "$device"
 xcrun simctl bootstatus "$device" -b >/dev/null
+# 新しい端末は Mac の言語になるので、撮る言語を必ず指定する。上端の日付は、起動し直すまで変わらない。
+xcrun simctl spawn "$device" defaults write "Apple Global Domain" AppleLanguages -array "$language"
+xcrun simctl spawn "$device" defaults write "Apple Global Domain" AppleLocale "$region"
+xcrun simctl shutdown "$device"
+xcrun simctl boot "$device"
+xcrun simctl bootstatus "$device" -b >/dev/null
 xcrun simctl status_bar "$device" override --time "9:41" \
   --batteryState discharging --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
 xcrun simctl install "$device" build/ios/iphonesimulator/Runner.app
 
 cd "$out"
-maestro --device "$device" test "$here/capture.yaml"
+maestro --device "$device" test -e HOME_TAB="$home" "$here/capture.yaml"
 
 # 時計などは止めてあるので、画面が切り替わっていなければ同じ画像になる。
 if [ -n "$(shasum ./*.png | cut -d' ' -f1 | sort | uniq -d)" ]; then

@@ -1,24 +1,29 @@
-# App Store Connect の掲載画像を、手元の画像に置き換える。公開前のバージョンだけが対象。
+# App Store Connect の選んだ端末と言語の掲載画像を、手元の画像に置き換える。公開前のバージョンだけが対象。
 #
 # fastlane の deliver は、削除が反映される前にアップロードして二重に登録することがあるため使わない。
 # 使い方は docs/SCREENSHOTS.md。
 require_relative 'app_store'
 
 module Screenshots
-  Device = Struct.new(:label, :display_type, :directory, :size, keyword_init: true)
+  Device = Struct.new(:label, :display_type, :locale, :directory, :size, keyword_init: true)
 
-  ROOT = File.expand_path("../../frontend/ios/fastlane/screenshots/#{AppStore::LOCALE}", __dir__).freeze
+  ROOT = File.expand_path('../../frontend/ios/fastlane/screenshots', __dir__).freeze
   DEVICES = {
-    'iphone' => Device.new(label: 'iPhone 6.9 インチ', display_type: 'APP_IPHONE_67', directory: ROOT, size: [1320, 2868]),
-    'ipad' => Device.new(
-      label: 'iPad 13 インチ', display_type: 'APP_IPAD_PRO_3GEN_129', directory: File.join(ROOT, 'ipad'), size: [2064, 2752]
-    )
+    'iphone' => { label: 'iPhone 6.9 インチ', display_type: 'APP_IPHONE_67', size: [1320, 2868] },
+    'ipad' => { label: 'iPad 13 インチ', display_type: 'APP_IPAD_PRO_3GEN_129', size: [2064, 2752], folder: 'ipad' }
   }.freeze
   DELETE_TIMEOUT_SECONDS = 120
   POLL_INTERVAL_SECONDS = 5
   PNG_SIGNATURE = "\x89PNG\r\n\x1A\n".b.freeze
 
   module_function
+
+  def device(name, locale)
+    return unless DEVICES.key?(name) && AppStore::LOCALES.include?(locale)
+
+    spec = DEVICES.fetch(name)
+    Device.new(**spec.except(:folder), locale: locale, directory: File.join(ROOT, locale, *spec[:folder]))
+  end
 
   def png_size(path)
     header = File.binread(path, 24).to_s
@@ -35,12 +40,12 @@ module Screenshots
     abort("#{device.label}の大きさ（#{device.size.join('×')}）でない画像があります: #{wrong.map { |path| File.basename(path) }.join(', ')}")
   end
 
-  def localization(version)
-    AppStore.in_locale(version.get_app_store_version_localizations)
+  def localization(version, device)
+    AppStore.in_locale(version.get_app_store_version_localizations, device.locale)
   end
 
   def screenshot_set(version, device)
-    localization(version).get_app_screenshot_sets.find { |set| set.screenshot_display_type == device.display_type }
+    localization(version, device).get_app_screenshot_sets.find { |set| set.screenshot_display_type == device.display_type }
   end
 
   def registered(version, device)
@@ -48,7 +53,7 @@ module Screenshots
   end
 
   def confirm!(version, device, files)
-    puts "バージョン #{version.version_string}（#{AppStore::LOCALE}）の#{device.label}の画像 " \
+    puts "バージョン #{version.version_string}（#{device.locale}）の#{device.label}の画像 " \
          "#{registered(version, device).size} 枚を消し、次の #{files.size} 枚に置き換えます。"
     files.each { |path| puts "  #{File.basename(path)}" }
     print '続けるには yes と入力: '
@@ -67,7 +72,7 @@ module Screenshots
 
   def upload(version, device, files)
     set = screenshot_set(version, device) ||
-          localization(version).create_app_screenshot_set(attributes: { screenshotDisplayType: device.display_type })
+          localization(version, device).create_app_screenshot_set(attributes: { screenshotDisplayType: device.display_type })
     files.each do |path|
       set.upload_screenshot(path: path, wait_for_processing: true)
       puts "✓ #{File.basename(path)}"
@@ -89,7 +94,7 @@ module Screenshots
 end
 
 if $PROGRAM_NAME == __FILE__
-  device = Screenshots::DEVICES[ARGV.fetch(0, 'iphone')]
-  abort("使い方: #{$PROGRAM_NAME} [#{Screenshots::DEVICES.keys.join('|')}]") if device.nil? || ARGV.size > 1
+  device = Screenshots.device(*ARGV) if ARGV.size == 2
+  abort("使い方: #{$PROGRAM_NAME} <#{Screenshots::DEVICES.keys.join('|')}> <#{AppStore::LOCALES.join('|')}>") if device.nil?
   Screenshots.run(device)
 end

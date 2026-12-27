@@ -106,12 +106,4 @@ void main() {
       expect(items.paymentsWithinWeek(DateTime(2025, 6, 10)), isEmpty);
     });
   });
-
-  test('支払い周期の短い呼び名', () {
-    expect(BillingCycle.values.map((cycle) => cycle.shortName), [
-      '月',
-      '年',
-      'カスタム',
-    ]);
-  });
 }

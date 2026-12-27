@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/widgets/choice_pills.dart';
 import 'package:subslife/core/widgets/empty_state.dart';
 import 'package:subslife/core/widgets/hero_scaffold.dart';
@@ -33,29 +34,30 @@ class _AnalyticsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewModel = context.watch<AnalyticsViewModel>();
     final trend = viewModel.monthlyTrend;
+    final l10n = context.l10n;
     return HeroScaffold(
-      title: '分析',
+      title: l10n.analyticsTitle,
       isLoading: viewModel.isLoading,
-      errorMessage: viewModel.isLoadFailed ? '記録を読み込めませんでした' : null,
+      errorMessage: viewModel.isLoadFailed ? l10n.commonLoadFailed : null,
       onRetry: viewModel.retry,
       hero: _buildHero(context, viewModel),
       slivers: [
         SliverList.list(
           children: [
-            const SectionTitle('カテゴリ別'),
+            SectionTitle(l10n.analyticsCategoriesTitle),
             ChoicePills(
               values: AnalyticsTab.values,
               selected: viewModel.selectedTab,
               labelOf: (tab) => switch (tab) {
-                AnalyticsTab.subscription => 'サブスク',
-                AnalyticsTab.expense => '今月の支出',
+                AnalyticsTab.subscription => l10n.analyticsSubscription,
+                AnalyticsTab.expense => l10n.analyticsTabExpense,
               },
               onSelected: viewModel.selectTab,
             ),
             const SizedBox(height: 14),
-            _buildShares(viewModel),
+            _buildShares(l10n, viewModel),
             if (trend.isNotEmpty) ...[
-              const SectionTitle('支出の推移'),
+              SectionTitle(l10n.analyticsTrendTitle),
               MonthlyTrendChart(trend: trend),
             ],
           ],
@@ -69,25 +71,31 @@ class _AnalyticsView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           HeroFigure(
-            label: '今月の合計',
+            label: context.l10n.analyticsTotal,
             value: YenText(viewModel.total, style: context.heroValueStyle),
           ),
           const SizedBox(height: 14),
           HeroTiles([
-            (label: 'サブスク', amount: viewModel.subscriptionTotal),
-            (label: '支出', amount: viewModel.expenseTotal),
+            (
+              label: context.l10n.analyticsSubscription,
+              amount: viewModel.subscriptionTotal,
+            ),
+            (
+              label: context.l10n.analyticsExpense,
+              amount: viewModel.expenseTotal,
+            ),
           ]),
         ],
       );
 
-  Widget _buildShares(AnalyticsViewModel viewModel) {
-    final amounts = _categoryAmounts(viewModel);
+  Widget _buildShares(AppLocalizations l10n, AnalyticsViewModel viewModel) {
+    final amounts = _categoryAmounts(l10n, viewModel);
     if (amounts.isEmpty) {
       return EmptyState(
         icon: Icons.bar_chart_rounded,
         title: switch (viewModel.selectedTab) {
-          AnalyticsTab.subscription => 'サブスクリプションがありません',
-          AnalyticsTab.expense => '今月の支出データがありません',
+          AnalyticsTab.subscription => l10n.analyticsSubscriptionEmpty,
+          AnalyticsTab.expense => l10n.analyticsExpenseEmpty,
         },
       );
     }
@@ -106,16 +114,18 @@ class _AnalyticsView extends StatelessWidget {
     );
   }
 
-  List<CategoryAmount> _categoryAmounts(AnalyticsViewModel viewModel) =>
-      switch (viewModel.selectedTab) {
-        AnalyticsTab.subscription => [
-          for (final MapEntry(:key, :value)
-              in viewModel.subscriptionAmounts.entries)
-            CategoryAmount.ofSubscription(key, value),
-        ],
-        AnalyticsTab.expense => [
-          for (final MapEntry(:key, :value) in viewModel.expenseAmounts.entries)
-            CategoryAmount.ofExpense(key, value),
-        ],
-      };
+  List<CategoryAmount> _categoryAmounts(
+    AppLocalizations l10n,
+    AnalyticsViewModel viewModel,
+  ) => switch (viewModel.selectedTab) {
+    AnalyticsTab.subscription => [
+      for (final MapEntry(:key, :value)
+          in viewModel.subscriptionAmounts.entries)
+        CategoryAmount.ofSubscription(l10n, key, value),
+    ],
+    AnalyticsTab.expense => [
+      for (final MapEntry(:key, :value) in viewModel.expenseAmounts.entries)
+        CategoryAmount.ofExpense(l10n, key, value),
+    ],
+  };
 }

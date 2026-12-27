@@ -2,8 +2,9 @@ import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:subslife/core/format/amount_format.dart';
+import 'package:subslife/core/format/date_format.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/theme/reduced_motion.dart';
 import 'package:subslife/core/widgets/section_card.dart';
@@ -15,7 +16,6 @@ class MonthlyTrendChart extends StatelessWidget {
 
   static const _maxGridLines = 4;
   static const _maxTextScale = 1.3;
-  static final _axisFormat = NumberFormat.compact(locale: 'ja');
 
   final List<MonthlyAmount> trend;
 
@@ -24,9 +24,10 @@ class MonthlyTrendChart extends StatelessWidget {
     children: [
       Semantics(
         label: [
-          for (final (index, item) in trend.indexed)
-            '${_monthLabel(index)} ${formatYen(item.amount)}',
-        ].join('、'),
+          for (final item in trend)
+            '${context.l10n.shortMonthLabel(item.month)} '
+                '${context.l10n.yenLabel(item.amount)}',
+        ].join(context.l10n.commonListSeparator),
         excludeSemantics: true,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 20, 16, 12),
@@ -44,6 +45,7 @@ class MonthlyTrendChart extends StatelessWidget {
 
   Widget _buildChart(BuildContext context) {
     final colors = context.colors;
+    final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final maxAmount = trend.map((item) => item.amount).reduce(max);
     final interval = _roundInterval(maxAmount);
@@ -60,14 +62,15 @@ class MonthlyTrendChart extends StatelessWidget {
             fitInsideVertically: true,
             getTooltipColor: (_) => colors.text,
             getTooltipItem: (group, _, rod, _) => BarTooltipItem(
-              '${_monthLabel(group.x)}\n${formatYen(rod.toY)}',
+              '${l10n.shortMonthLabel(trend[group.x].month)}\n'
+              '${l10n.yenLabel(rod.toY)}',
               (text.labelLarge ?? const TextStyle()).copyWith(
                 color: colors.surface,
               ),
             ),
           ),
         ),
-        titlesData: _titles(text.bodySmall, interval),
+        titlesData: _titles(l10n, text.bodySmall, interval),
         borderData: FlBorderData(show: false),
         gridData: FlGridData(
           drawVerticalLine: false,
@@ -105,31 +108,38 @@ class MonthlyTrendChart extends StatelessWidget {
         .firstWhere((step) => step >= rough, orElse: () => 10 * digit);
   }
 
-  String _monthLabel(int index) => DateFormat('M月').format(trend[index].month);
-
-  FlTitlesData _titles(TextStyle? style, double interval) => FlTitlesData(
-    rightTitles: const AxisTitles(),
-    topTitles: const AxisTitles(),
-    bottomTitles: AxisTitles(
-      sideTitles: SideTitles(
-        showTitles: true,
-        reservedSize: 30,
-        getTitlesWidget: (value, meta) => SideTitleWidget(
-          meta: meta,
-          child: Text(_monthLabel(value.toInt()), style: style),
+  FlTitlesData _titles(
+    AppLocalizations l10n,
+    TextStyle? style,
+    double interval,
+  ) {
+    return FlTitlesData(
+      rightTitles: const AxisTitles(),
+      topTitles: const AxisTitles(),
+      bottomTitles: AxisTitles(
+        sideTitles: SideTitles(
+          showTitles: true,
+          reservedSize: 30,
+          getTitlesWidget: (value, meta) => SideTitleWidget(
+            meta: meta,
+            child: Text(
+              l10n.shortMonthLabel(trend[value.toInt()].month),
+              style: style,
+            ),
+          ),
         ),
       ),
-    ),
-    leftTitles: AxisTitles(
-      sideTitles: SideTitles(
-        showTitles: true,
-        interval: interval,
-        reservedSize: 52,
-        getTitlesWidget: (value, meta) => SideTitleWidget(
-          meta: meta,
-          child: Text(_axisFormat.format(value.round()), style: style),
+      leftTitles: AxisTitles(
+        sideTitles: SideTitles(
+          showTitles: true,
+          interval: interval,
+          reservedSize: 52,
+          getTitlesWidget: (value, meta) => SideTitleWidget(
+            meta: meta,
+            child: Text(l10n.compactAmountLabel(value), style: style),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

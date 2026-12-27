@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/widgets/hero_scaffold.dart';
 import 'package:subslife/core/widgets/yen_text.dart';
@@ -27,6 +28,7 @@ class BudgetAmountPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l10n = context.l10n;
     final primaryStyle = FilledButton.styleFrom(
       backgroundColor: colors.coin,
       foregroundColor: colors.onCoin,
@@ -36,14 +38,14 @@ class BudgetAmountPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           HeroFigure(
-            label: '毎月の予算',
+            label: l10n.budgetMonthly,
             value: YenText(monthlyBudget, style: context.heroValueStyle),
           ),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: onEdit,
             style: primaryStyle,
-            child: const Text('予算を変更'),
+            child: Text(l10n.budgetChange),
           ),
         ],
       );
@@ -51,7 +53,7 @@ class BudgetAmountPanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('毎月の予算', style: context.heroLabelStyle),
+        Text(l10n.budgetMonthly, style: context.heroLabelStyle),
         const SizedBox(height: 8),
         TextFormField(
           controller: inputController,
@@ -62,9 +64,9 @@ class BudgetAmountPanel extends StatelessWidget {
             CurrencyInputFormatter(),
           ],
           style: Theme.of(context).textTheme.titleLarge,
-          decoration: const InputDecoration(
-            hintText: '例: 100,000',
-            suffixText: '円',
+          decoration: InputDecoration(
+            hintText: l10n.budgetInputHint,
+            suffixText: l10n.amountYenUnit,
           ),
         ),
         const SizedBox(height: 16),
@@ -78,14 +80,14 @@ class BudgetAmountPanel extends StatelessWidget {
                   foregroundColor: colors.onHero,
                   side: BorderSide(color: colors.onHeroMuted),
                 ),
-                child: const Text('キャンセル'),
+                child: Text(l10n.commonCancel),
               ),
             ),
             Expanded(
               child: FilledButton(
                 onPressed: onSave,
                 style: primaryStyle,
-                child: const Text('保存'),
+                child: Text(l10n.commonSave),
               ),
             ),
           ],

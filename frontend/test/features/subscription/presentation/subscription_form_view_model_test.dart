@@ -65,21 +65,30 @@ void main() {
     test('サービス名は 1〜50 文字', () {
       final viewModel = create();
 
-      expect(viewModel.validateName(null), 'サービス名を入力してください');
-      expect(viewModel.validateName('  '), 'サービス名を入力してください');
+      expect(viewModel.validateName(null), SubscriptionInputError.nameEmpty);
+      expect(viewModel.validateName('  '), SubscriptionInputError.nameEmpty);
       expect(viewModel.validateName('あ' * 50), isNull);
-      expect(viewModel.validateName('あ' * 51), 'サービス名は50文字以内で入力してください');
+      expect(
+        viewModel.validateName('あ' * 51),
+        SubscriptionInputError.nameTooLong,
+      );
     });
 
     test('料金は 0 円より大きく 100 万円以下', () {
       final viewModel = create();
 
-      expect(viewModel.validatePrice(null), '料金を入力してください');
-      expect(viewModel.validatePrice(' '), '料金を入力してください');
-      expect(viewModel.validatePrice('abc'), '正しい料金を入力してください');
-      expect(viewModel.validatePrice('0'), '正しい料金を入力してください');
+      expect(viewModel.validatePrice(null), SubscriptionInputError.priceEmpty);
+      expect(viewModel.validatePrice(' '), SubscriptionInputError.priceEmpty);
+      expect(
+        viewModel.validatePrice('abc'),
+        SubscriptionInputError.priceInvalid,
+      );
+      expect(viewModel.validatePrice('0'), SubscriptionInputError.priceInvalid);
       expect(viewModel.validatePrice('1000000'), isNull);
-      expect(viewModel.validatePrice('1000001'), '料金は100万円以下で入力してください');
+      expect(
+        viewModel.validatePrice('1000001'),
+        SubscriptionInputError.priceTooLarge,
+      );
     });
 
     test('周期の日数はカスタムのときだけ調べ、1〜365 日', () {
@@ -88,12 +97,27 @@ void main() {
 
       viewModel.selectBillingCycle(BillingCycle.custom);
 
-      expect(viewModel.validateCustomCycleDays(null), '周期の日数を入力してください');
-      expect(viewModel.validateCustomCycleDays(''), '周期の日数を入力してください');
-      expect(viewModel.validateCustomCycleDays('0'), '1日以上の日数を入力してください');
-      expect(viewModel.validateCustomCycleDays('x'), '1日以上の日数を入力してください');
+      expect(
+        viewModel.validateCustomCycleDays(null),
+        SubscriptionInputError.daysEmpty,
+      );
+      expect(
+        viewModel.validateCustomCycleDays(''),
+        SubscriptionInputError.daysEmpty,
+      );
+      expect(
+        viewModel.validateCustomCycleDays('0'),
+        SubscriptionInputError.daysTooSmall,
+      );
+      expect(
+        viewModel.validateCustomCycleDays('x'),
+        SubscriptionInputError.daysTooSmall,
+      );
       expect(viewModel.validateCustomCycleDays('365'), isNull);
-      expect(viewModel.validateCustomCycleDays('366'), '365日以下で入力してください');
+      expect(
+        viewModel.validateCustomCycleDays('366'),
+        SubscriptionInputError.daysTooLarge,
+      );
     });
   });
 

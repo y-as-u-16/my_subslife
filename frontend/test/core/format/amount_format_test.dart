@@ -1,11 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/format/amount_format.dart';
+import 'package:subslife/core/l10n/l10n.dart';
+
+import '../../support/localized_app.dart';
 
 void main() {
   test('円未満を四捨五入して 3 桁ごとに区切る', () {
     expect(formatAmount(1234567.5), '1,234,568');
-    expect(formatYen(999.4), '999円');
-    expect(formatYen(0), '0円');
+  });
+
+  test('円の書き方は、言語ごとに変わる', () {
+    final ja = lookupAppLocalizations(japanese);
+    final en = lookupAppLocalizations(english);
+
+    expect(ja.yenLabel(1234.4), '1,234円');
+    expect(ja.yenLabel(0), '0円');
+    expect(en.yenLabel(1234.4), '¥1,234');
+    expect(en.yenLabel(0), '¥0');
+  });
+
+  test('グラフの目盛りの金額は、言語ごとの短い形になる', () {
+    final ja = lookupAppLocalizations(japanese);
+    final en = lookupAppLocalizations(english);
+
+    expect(ja.compactAmountLabel(50000), '5万');
+    expect(en.compactAmountLabel(50000), '50K');
   });
 
   test('double では表せない大きな整数も、桁を落とさない', () {

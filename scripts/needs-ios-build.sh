@@ -14,6 +14,7 @@ targets=(
   frontend/pubspec.yaml
   frontend/pubspec.lock
   frontend/.fvmrc
+  frontend/l10n.yaml
   Gemfile
   Gemfile.lock
   .ruby-version

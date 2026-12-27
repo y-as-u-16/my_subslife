@@ -10,8 +10,6 @@ sealed class CalendarEvent {
   double get amount;
 
   DateTime get date;
-
-  String get categoryName;
 }
 
 final class SubscriptionEvent extends CalendarEvent {
@@ -27,9 +25,6 @@ final class SubscriptionEvent extends CalendarEvent {
 
   @override
   double get amount => subscription.price;
-
-  @override
-  String get categoryName => subscription.category.displayName;
 }
 
 final class ExpenseEvent extends CalendarEvent {
@@ -45,7 +40,4 @@ final class ExpenseEvent extends CalendarEvent {
 
   @override
   DateTime get date => expense.date;
-
-  @override
-  String get categoryName => expense.category.displayName;
 }

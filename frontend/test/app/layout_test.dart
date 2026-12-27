@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 
 import '../support/legacy_database.dart';
+import '../support/localized_app.dart';
 import '../support/test_app.dart';
 
 /// 画面の大きさ・文字の拡大・明暗を変えても、はみ出しや例外が出ないことを確かめる。
@@ -16,7 +18,13 @@ void main() {
 
   tearDown(() => app.dispose());
 
-  const tabs = ['ホーム', 'サブスク', 'カレンダー', '家計簿', '分析'];
+  List<String> tabsOf(AppLocalizations l10n) => [
+    l10n.tabHome,
+    l10n.tabSubscription,
+    l10n.tabCalendar,
+    l10n.tabExpense,
+    l10n.tabAnalytics,
+  ];
 
   Future<void> createData(WidgetTester tester) => tester.runAsync(
     () => app.database.create(
@@ -49,82 +57,91 @@ void main() {
     required Size size,
     double textScale = 1,
     Brightness brightness = Brightness.light,
+    Locale locale = japanese,
   }) async {
     tester.platformDispatcher
       ..textScaleFactorTestValue = textScale
       ..platformBrightnessTestValue = brightness;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await app.launch(tester);
+    await app.launch(tester, deviceLocales: [locale]);
     tester.view.physicalSize = size;
     await settle(tester);
   }
 
-  for (final (name, size, textScale, brightness) in [
-    ('小さい画面', const Size(320, 568), 1.0, Brightness.light),
-    ('幅 360 の画面', const Size(360, 780), 1.0, Brightness.light),
-    ('幅 402 の画面', const Size(402, 874), 1.0, Brightness.light),
-    ('小さい画面と 2 倍の文字', const Size(320, 568), 2.0, Brightness.light),
-    ('最大の文字とダーク', const Size(393, 852), 3.1, Brightness.dark),
-    ('横向き', const Size(852, 393), 1.0, Brightness.dark),
-    ('タブレット', const Size(1024, 1366), 1.0, Brightness.light),
-  ]) {
-    testWidgets('$nameで、5 つのタブを端まで見られる', (tester) async {
-      await createData(tester);
-      await launchWith(
-        tester,
-        size: size,
-        textScale: textScale,
-        brightness: brightness,
-      );
-      for (final tab in tabs) {
-        await openTab(tester, tab);
+  for (final (language, locale) in [('日本語', japanese), ('英語', english)]) {
+    for (final (screen, size, textScale, brightness) in [
+      ('小さい画面', const Size(320, 568), 1.0, Brightness.light),
+      ('幅 360 の画面', const Size(360, 780), 1.0, Brightness.light),
+      ('幅 402 の画面', const Size(402, 874), 1.0, Brightness.light),
+      ('小さい画面と 2 倍の文字', const Size(320, 568), 2.0, Brightness.light),
+      ('最大の文字とダーク', const Size(393, 852), 3.1, Brightness.dark),
+      ('横向き', const Size(852, 393), 1.0, Brightness.dark),
+      ('タブレット', const Size(1024, 1366), 1.0, Brightness.light),
+    ]) {
+      final name = '$screen（$language）';
+      final l10n = lookupAppLocalizations(locale);
+      final tabs = tabsOf(l10n);
+      testWidgets('$nameで、5 つのタブを端まで見られる', (tester) async {
+        await createData(tester);
+        await launchWith(
+          tester,
+          size: size,
+          textScale: textScale,
+          brightness: brightness,
+          locale: locale,
+        );
+        for (final tab in tabs) {
+          await openTab(tester, tab);
+          await scrollToEnd(tester);
+        }
+      });
+
+      testWidgets('$nameで、データが無くても 5 つのタブを見られる', (tester) async {
+        await launchWith(
+          tester,
+          size: size,
+          textScale: textScale,
+          brightness: brightness,
+          locale: locale,
+        );
+        for (final tab in tabs) {
+          await openTab(tester, tab);
+          await scrollToEnd(tester);
+        }
+      });
+
+      testWidgets('$nameで、追加・詳細・設定を開ける', (tester) async {
+        await createData(tester);
+        await launchWith(
+          tester,
+          size: size,
+          textScale: textScale,
+          brightness: brightness,
+          locale: locale,
+        );
+
+        await tapAndSettle(tester, find.byTooltip(l10n.settingsTitle));
+        await tapAndSettle(tester, find.text(l10n.budgetChange));
         await scrollToEnd(tester);
-      }
-    });
+        await tapAndSettle(tester, find.byType(BackButton));
 
-    testWidgets('$nameで、データが無くても 5 つのタブを見られる', (tester) async {
-      await launchWith(
-        tester,
-        size: size,
-        textScale: textScale,
-        brightness: brightness,
-      );
-      for (final tab in tabs) {
-        await openTab(tester, tab);
-        await scrollToEnd(tester);
-      }
-    });
+        await tapAndSettle(tester, find.byTooltip(l10n.homeAddButton));
+        await tapAndSettle(tester, find.text(l10n.homeAddExpense).last);
+        await tester.drag(find.byType(Form), const Offset(0, -3000));
+        await settle(tester);
+        await tapAndSettle(tester, find.text(l10n.commonAdd));
+        await tapAndSettle(tester, find.byType(BackButton));
 
-    testWidgets('$nameで、追加・詳細・予算設定を開ける', (tester) async {
-      await createData(tester);
-      await launchWith(
-        tester,
-        size: size,
-        textScale: textScale,
-        brightness: brightness,
-      );
-
-      await tapAndSettle(tester, find.byTooltip('予算設定'));
-      await tapAndSettle(tester, find.text('予算を変更'));
-      await scrollToEnd(tester);
-      await tapAndSettle(tester, find.byType(BackButton));
-
-      await tapAndSettle(tester, find.byTooltip('追加'));
-      await tapAndSettle(tester, find.text('支出').last);
-      await tester.drag(find.byType(Form), const Offset(0, -3000));
-      await settle(tester);
-      await tapAndSettle(tester, find.text('追加する'));
-      await tapAndSettle(tester, find.byType(BackButton));
-
-      await openTab(tester, '家計簿');
-      await tester.dragUntilVisible(
-        find.text('ランチ').hitTestable(),
-        find.byType(CustomScrollView),
-        const Offset(0, -60),
-      );
-      await tapAndSettle(tester, find.text('ランチ').hitTestable());
-      expect(find.text('編集'), findsOneWidget);
-    });
+        await openTab(tester, l10n.tabExpense);
+        await tester.dragUntilVisible(
+          find.text('ランチ').hitTestable(),
+          find.byType(CustomScrollView),
+          const Offset(0, -60),
+        );
+        await tapAndSettle(tester, find.text('ランチ').hitTestable());
+        expect(find.text(l10n.commonEdit), findsOneWidget);
+      });
+    }
   }
 
   testWidgets('端末がダークなら、背景も暗くなる', (tester) async {
@@ -200,7 +217,7 @@ void main() {
 
   testWidgets('選んでいる予算の金額が、読み上げでも分かる', (tester) async {
     await app.launch(tester);
-    await tapAndSettle(tester, find.byTooltip('予算設定'));
+    await tapAndSettle(tester, find.byTooltip('設定'));
     await tapAndSettle(tester, find.text('節約志向'));
 
     Matcher preset({required bool isSelected}) => isSemantics(

@@ -1,25 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 
 enum MainTab {
-  home('ホーム', Icons.home_outlined, Icons.home_rounded),
-  subscription('サブスク', Icons.autorenew_outlined, Icons.autorenew_rounded),
-  calendar(
-    'カレンダー',
-    Icons.calendar_month_outlined,
-    Icons.calendar_month_rounded,
-  ),
+  home(Icons.home_outlined, Icons.home_rounded),
+  subscription(Icons.autorenew_outlined, Icons.autorenew_rounded),
+  calendar(Icons.calendar_month_outlined, Icons.calendar_month_rounded),
   expense(
-    '家計簿',
     Icons.account_balance_wallet_outlined,
     Icons.account_balance_wallet_rounded,
   ),
-  analytics('分析', Icons.bar_chart_outlined, Icons.bar_chart_rounded);
+  analytics(Icons.bar_chart_outlined, Icons.bar_chart_rounded);
 
-  const MainTab(this.label, this.icon, this.selectedIcon);
+  const MainTab(this.icon, this.selectedIcon);
 
-  final String label;
   final IconData icon;
   final IconData selectedIcon;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    MainTab.home => l10n.tabHome,
+    MainTab.subscription => l10n.tabSubscription,
+    MainTab.calendar => l10n.tabCalendar,
+    MainTab.expense => l10n.tabExpense,
+    MainTab.analytics => l10n.tabAnalytics,
+  };
 }
 
 class MainNavigationBar extends StatelessWidget {
@@ -41,7 +44,7 @@ class MainNavigationBar extends StatelessWidget {
         NavigationDestination(
           icon: Icon(tab.icon),
           selectedIcon: Icon(tab.selectedIcon),
-          label: tab.label,
+          label: tab.label(context.l10n),
         ),
     ],
   );

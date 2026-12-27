@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:subslife/app/app.dart';
 import 'package:subslife/app/app_dependencies.dart';
@@ -28,8 +27,6 @@ class TestApp {
     Map<String, Object> preferences = const {},
   }) async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    await initializeDateFormatting('ja_JP');
-    await initializeDateFormatting('en_US');
     SharedPreferences.setMockInitialValues(preferences);
     _ignoreAds();
     await _loadFont();
@@ -39,18 +36,22 @@ class TestApp {
   Future<void> launch(
     WidgetTester tester, {
     Size size = const Size(430, 1800),
+    List<Locale> deviceLocales = const [Locale('ja', 'JP')],
+    bool settles = true,
   }) async {
+    tester.platformDispatcher.localesTestValue = deviceLocales;
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     // テスト用の時間の中で開いた接続は、テストが終わると閉じられなくなる。
     await tester.runAsync(() => _appDatabase.connection);
-    await tester.pumpWidget(
-      SubsLifeApp(
-        dependencies: AppDependencies(database: _appDatabase, clock: _tick),
-      ),
+    final dependencies = await AppDependencies.prepare(
+      database: _appDatabase,
+      clock: _tick,
     );
-    await settle(tester);
+    await tester.pumpWidget(SubsLifeApp(dependencies: dependencies));
+    if (settles) await settle(tester);
   }
 
   // 止まった時計だと、フォームを開いた時刻と保存した時刻が同じになってしまう。

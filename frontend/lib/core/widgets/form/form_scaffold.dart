@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/theme/app_layout.dart';
 
 /// 追加・編集フォームの土台。入力欄の外を押すとキーボードを閉じる。
@@ -33,7 +34,7 @@ class FormScaffold extends StatelessWidget {
             if (onDelete != null)
               IconButton(
                 onPressed: onDelete,
-                tooltip: '削除',
+                tooltip: context.l10n.commonDelete,
                 icon: const Icon(Icons.delete_outline_rounded),
               ),
           ],

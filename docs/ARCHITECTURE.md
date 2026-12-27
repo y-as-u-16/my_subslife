@@ -8,12 +8,13 @@ SubsLife は、機能ごとにフォルダを分け、その中を `domain`・`d
 
 ```
 frontend/lib/
-├── main.dart          起動の順番（言語 → .env → 広告 → 画面）
+├── main.dart          起動の順番（.env → 日付の書式 → 表示言語 → 広告 → 画面）
 ├── app/               組み立て（AppDependencies）、MaterialApp、起動の表示、下のタブ
 ├── core/              機能をまたいで使うもの
 │   ├── ads/           広告
 │   ├── database/      SQLite への接続とテーブル
-│   ├── format/        金額の表示
+│   ├── format/        金額と日付の表示
+│   ├── l10n/          日本語と英語の文言
 │   ├── presentation/  ViewModel の土台
 │   ├── repository/    Repository が持つ状態の形と、それを配る仕組み
 │   ├── theme/         色とテーマ
@@ -23,6 +24,7 @@ frontend/lib/
     ├── subscription/  サブスク
     ├── expense/       家計簿
     ├── budget/        予算
+    ├── settings/      設定（表示言語と、予算の設定をまとめた画面）
     ├── home/          ホーム（presentation だけ）
     ├── calendar/      カレンダー（presentation だけ）
     └── analytics/     分析（presentation だけ）
@@ -47,8 +49,8 @@ frontend/lib/
 画面 ◀─通知── ViewModel ◀──changes── Repository
 ```
 
-- **正本は Repository が 1 つだけ持ちます。** Repository は画面ごとではなく、サブスク・支出・予算というデータのまとまりごとに作ります。どこかの画面で変えると `changes` で全部の ViewModel に伝わるので、ホームや分析もすぐに変わります。
-- **ViewModel は画面ごとに 1 つです。** 画面に出す値への集計、入力の検証、保存中かどうかを持ちます。`ViewModel`（`ChangeNotifier`）を継承し、`provider` で画面に渡します。色やアイコンは持ちません。
+- **正本は Repository が 1 つだけ持ちます。** Repository は画面ごとではなく、サブスク・支出・予算・表示言語というデータのまとまりごとに作ります。どこかの画面で変えると `changes` で全部の ViewModel に伝わるので、ホームや分析もすぐに変わります。
+- **ViewModel は画面ごとに 1 つです。** 画面に出す値への集計、入力の検証、保存中かどうかを持ちます。`ViewModel`（`ChangeNotifier`）を継承し、`provider` で画面に渡します。色やアイコンは持ちません。表示言語の `LanguageViewModel` だけは、全画面で使うのでアプリの根元に 1 つ置きます。
 - **画面は ViewModel の値を並べるだけです。** ダイアログや画面の移動、アニメーションは画面の側に置きます。
 - **UseCase は作りません。** 複数の ViewModel で重なる計算だけを、`SubscriptionSummary` のように `domain` の関数へ移します。
 
@@ -72,13 +74,25 @@ frontend/lib/
 - **`presentation` どうしは、機能をまたいで参照できます。** 画面の移動と、カテゴリの色・アイコン（`subscription_style.dart`・`expense_style.dart`）を共有するためです。
 - **`CalendarEvent` は、カレンダーの ViewModel が使います（ルール 3）。** 部品ではなく、サブスクと支出を 1 つの一覧に並べるための値です。
 
+## 文言と言語
+
+日本語と英語に対応しています。Flutter 標準の `gen_l10n` を使い、文言は `core/l10n` の `app_en.arb` と `app_ja.arb` に、同じ名前で 1 つずつ書きます。
+
+- **文言を足す・直すとき:** 2 つの ARB を直し、`frontend/` で `fvm flutter gen-l10n` を実行して、できた `core/l10n/generated/` も一緒にコミットします。画面では `context.l10n.<名前>` で使います。
+- **`domain` と ViewModel は文言を持ちません。** 列挙型や入力エラーの種類だけを返し、`presentation` の `*_labels.dart` で文言に変えます。
+- **日付と金額の形は `core/format` にまとめます。** 画面で `DateFormat` や `NumberFormat` を直接使うと、言語を切り替えても前の形が残ります。
+- **言語の決まり方:** 設定画面で選んだ言語、無ければ端末の言語、どちらも日本語・英語でなければ英語です。描画の前に読むので、別の言語が一瞬見えることはありません。
+- **言語を増やすとき:** ARB を足し、`AppLanguage` と、`ios/Runner/Info.plist` の `CFBundleLocalizations` にも足します。
+
+訳の抜け・日本語の直書き・iOS の設定とのずれは `test/core/l10n/translations_test.dart` が、生成し忘れは CI が見つけます。画面に英語を直接書いた場合は見つからないので、差分を見て確かめます。
+
 ## 変えられないもの
 
 すでに使っている人のデータを読めなくなるので、次の名前は変えません。
 
 - SQLite のファイル名 `subslife.db`、テーブル `subscriptions`・`expense_entries` とその列
-- 端末の設定のキー `monthly_budget`・`budget_warning_threshold`
-- `BillingCycle` などの列挙型の `value`
+- 端末の設定のキー `monthly_budget`・`budget_warning_threshold`・`app_language`
+- `BillingCycle`・`AppLanguage` などの列挙型の `value`
 
 `cloud_sync_enabled`（やめたクラウド同期）と `budget_notification_enabled`（通知の仕組みができるまで隠した予算通知）は、今は読み書きしません。使っていた人の端末に値が残っているので、別の意味で使い回しません。
 
@@ -92,4 +106,5 @@ frontend/lib/
 2. 新しい Repository は `AppDependencies` で組み立て、`app/app.dart` の `MultiProvider` に足す
 3. `xxx_view_model.dart` を作り、`test/support/fake_repositories.dart` の偽物でテストする
 4. `xxx_screen.dart` で `ChangeNotifierProvider` から ViewModel を作り、大きくなったら `widgets/` に分ける
-5. `flutter analyze`、`flutter test`、`./scripts/check-architecture.sh` を通す
+5. 文言を日本語と英語の ARB に足す（「文言と言語」）
+6. `flutter analyze`、`flutter test`、`./scripts/check-architecture.sh` を通す

@@ -4,6 +4,15 @@ import 'package:subslife/features/expense/domain/expense_draft.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/domain/expense_repository.dart';
 
+/// 入力が保存できない理由。文にするのは画面の側。
+enum ExpenseInputError {
+  amountEmpty,
+  amountInvalid,
+  amountTooLarge,
+  descriptionEmpty,
+  descriptionTooLong,
+}
+
 class ExpenseFormViewModel extends ViewModel {
   ExpenseFormViewModel({
     required ExpenseRepository repository,
@@ -54,19 +63,21 @@ class ExpenseFormViewModel extends ViewModel {
     notifyListeners();
   }
 
-  String? validateAmount(String? value) {
-    if (value == null || value.trim().isEmpty) return '金額を入力してください';
+  ExpenseInputError? validateAmount(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return ExpenseInputError.amountEmpty;
+    }
     final amount = double.tryParse(value);
-    if (amount == null || amount <= 0) return '正しい金額を入力してください';
-    if (amount > _maxAmount) return '金額は1,000万円以下で入力してください';
+    if (amount == null || amount <= 0) return ExpenseInputError.amountInvalid;
+    if (amount > _maxAmount) return ExpenseInputError.amountTooLarge;
     return null;
   }
 
-  String? validateDescription(String? value) {
+  ExpenseInputError? validateDescription(String? value) {
     final description = value?.trim() ?? '';
-    if (description.isEmpty) return '説明を入力してください';
+    if (description.isEmpty) return ExpenseInputError.descriptionEmpty;
     if (description.length > _maxDescriptionLength) {
-      return '説明は100文字以内で入力してください';
+      return ExpenseInputError.descriptionTooLong;
     }
     return null;
   }

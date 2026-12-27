@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 
 class FormSubmitButton extends StatelessWidget {
   const FormSubmitButton({
@@ -16,13 +17,13 @@ class FormSubmitButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: isSaving ? null : onPressed,
     child: isSaving
-        ? const SizedBox.square(
+        ? SizedBox.square(
             dimension: 22,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              semanticsLabel: '保存中',
+              semanticsLabel: context.l10n.commonSaving,
             ),
           )
-        : Text(isEditing ? '更新する' : '追加する'),
+        : Text(isEditing ? context.l10n.commonUpdate : context.l10n.commonAdd),
   );
 }

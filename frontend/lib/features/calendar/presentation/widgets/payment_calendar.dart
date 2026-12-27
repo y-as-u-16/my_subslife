@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/theme/app_colors.dart';
-import 'package:subslife/core/theme/reduced_motion.dart';
 import 'package:subslife/core/theme/app_theme.dart';
+import 'package:subslife/core/theme/reduced_motion.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
 import 'package:table_calendar/table_calendar.dart';
 
@@ -50,7 +51,7 @@ class PaymentCalendar extends StatelessWidget {
                 firstDay: firstDay,
                 lastDay: lastDay,
                 focusedDay: focusedDay,
-                locale: 'ja_JP',
+                locale: context.l10n.localeName,
                 headerVisible: false,
                 availableGestures: AvailableGestures.horizontalSwipe,
                 startingDayOfWeek: StartingDayOfWeek.monday,
@@ -65,7 +66,8 @@ class PaymentCalendar extends StatelessWidget {
                 calendarBuilders: CalendarBuilders(
                   prioritizedBuilder: (_, day, _) => _buildDay(day),
                   // 日付の中身は読み上げから外されるため、外側に重ねて伝える。
-                  markerBuilder: (_, day, _) => _buildDaySemantics(day),
+                  markerBuilder: (context, day, _) =>
+                      _buildDaySemantics(context, day),
                 ),
                 onDaySelected: onDaySelected,
                 onPageChanged: onPageChanged,
@@ -90,12 +92,13 @@ class PaymentCalendar extends StatelessWidget {
     );
   }
 
-  Widget _buildDaySemantics(DateTime day) => Positioned.fill(
-    child: Semantics(
-      label: isSameDay(day, today) ? '今日' : null,
-      selected: isSameDay(day, selectedDay),
-    ),
-  );
+  Widget _buildDaySemantics(BuildContext context, DateTime day) =>
+      Positioned.fill(
+        child: Semantics(
+          label: isSameDay(day, today) ? context.l10n.commonToday : null,
+          selected: isSameDay(day, selectedDay),
+        ),
+      );
 }
 
 class _Day extends StatelessWidget {
@@ -208,10 +211,10 @@ class _Legend extends StatelessWidget {
         spacing: 6,
         children: [
           SizedBox.square(dimension: 12, child: _Mark(colors.coin)),
-          Text('引き落とし', style: style),
+          Text(context.l10n.commonBilling, style: style),
           const SizedBox(width: 10),
           SizedBox.square(dimension: 6, child: _Mark(colors.key)),
-          Text('支出', style: style),
+          Text(context.l10n.commonExpense, style: style),
         ],
       ),
     );

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:subslife/core/format/date_format.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/widgets/detail_sheet.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
+import 'package:subslife/features/expense/presentation/expense_labels.dart';
 import 'package:subslife/features/expense/presentation/expense_style.dart';
 
 class ExpenseDetailSheet extends StatelessWidget {
@@ -19,6 +21,8 @@ class ExpenseDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     // シートを閉じてから、選んだ操作に進む。
     void choose(VoidCallback action) {
       Navigator.pop(context);
@@ -30,8 +34,14 @@ class ExpenseDetailSheet extends StatelessWidget {
       title: expense.description,
       amount: expense.amount,
       details: [
-        ('カテゴリ', expense.category.displayName),
-        ('日時', DateFormat('yyyy年M月d日 HH:mm').format(expense.date)),
+        (l10n.commonCategory, expense.category.label(l10n)),
+        (
+          l10n.expenseFormDateTime,
+          l10n.dateTimeLabel(
+            expense.date,
+            is24HourDevice: MediaQuery.alwaysUse24HourFormatOf(context),
+          ),
+        ),
       ],
       footer: Row(
         spacing: 12,
@@ -42,13 +52,13 @@ class ExpenseDetailSheet extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: context.colors.danger,
               ),
-              child: const Text('削除'),
+              child: Text(l10n.commonDelete),
             ),
           ),
           Expanded(
             child: FilledButton(
               onPressed: () => choose(onEdit),
-              child: const Text('編集'),
+              child: Text(l10n.commonEdit),
             ),
           ),
         ],

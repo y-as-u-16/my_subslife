@@ -4,6 +4,18 @@ import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/domain/subscription_draft.dart';
 import 'package:subslife/features/subscription/domain/subscription_repository.dart';
 
+/// 入力が保存できない理由。文にするのは画面の側。
+enum SubscriptionInputError {
+  nameEmpty,
+  nameTooLong,
+  priceEmpty,
+  priceInvalid,
+  priceTooLarge,
+  daysEmpty,
+  daysTooSmall,
+  daysTooLarge,
+}
+
 class SubscriptionFormViewModel extends ViewModel {
   SubscriptionFormViewModel({
     required SubscriptionRepository repository,
@@ -66,27 +78,31 @@ class SubscriptionFormViewModel extends ViewModel {
     notifyListeners();
   }
 
-  String? validateName(String? value) {
+  SubscriptionInputError? validateName(String? value) {
     final name = value?.trim() ?? '';
-    if (name.isEmpty) return 'サービス名を入力してください';
-    if (name.length > _maxNameLength) return 'サービス名は50文字以内で入力してください';
+    if (name.isEmpty) return SubscriptionInputError.nameEmpty;
+    if (name.length > _maxNameLength) return SubscriptionInputError.nameTooLong;
     return null;
   }
 
-  String? validatePrice(String? value) {
-    if (value == null || value.trim().isEmpty) return '料金を入力してください';
+  SubscriptionInputError? validatePrice(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return SubscriptionInputError.priceEmpty;
+    }
     final price = double.tryParse(value);
-    if (price == null || price <= 0) return '正しい料金を入力してください';
-    if (price > _maxPrice) return '料金は100万円以下で入力してください';
+    if (price == null || price <= 0) return SubscriptionInputError.priceInvalid;
+    if (price > _maxPrice) return SubscriptionInputError.priceTooLarge;
     return null;
   }
 
-  String? validateCustomCycleDays(String? value) {
+  SubscriptionInputError? validateCustomCycleDays(String? value) {
     if (_billingCycle != BillingCycle.custom) return null;
-    if (value == null || value.trim().isEmpty) return '周期の日数を入力してください';
+    if (value == null || value.trim().isEmpty) {
+      return SubscriptionInputError.daysEmpty;
+    }
     final days = int.tryParse(value);
-    if (days == null || days < 1) return '1日以上の日数を入力してください';
-    if (days > _maxCustomCycleDays) return '365日以下で入力してください';
+    if (days == null || days < 1) return SubscriptionInputError.daysTooSmall;
+    if (days > _maxCustomCycleDays) return SubscriptionInputError.daysTooLarge;
     return null;
   }
 

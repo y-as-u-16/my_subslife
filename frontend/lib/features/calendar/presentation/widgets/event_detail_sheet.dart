@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:subslife/core/format/date_format.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/widgets/detail_sheet.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event_style.dart';
@@ -15,19 +16,19 @@ class EventDetailSheet extends StatelessWidget {
     title: event.title,
     amount: event.amount,
     details: [
-      ('カテゴリ', event.categoryName),
+      (context.l10n.commonCategory, event.categoryLabel(context.l10n)),
       (
-        '種類',
+        context.l10n.calendarEventKind,
         switch (event) {
-          SubscriptionEvent() => 'サブスクリプション',
-          ExpenseEvent() => '手入力支出',
+          SubscriptionEvent() => context.l10n.calendarEventSubscription,
+          ExpenseEvent() => context.l10n.calendarEventExpense,
         },
       ),
-      ('日付', DateFormat('yyyy年M月d日').format(event.date)),
+      (context.l10n.calendarEventDate, context.l10n.dateLabel(event.date)),
     ],
     footer: FilledButton(
       onPressed: () => Navigator.pop(context),
-      child: const Text('閉じる'),
+      child: Text(context.l10n.commonClose),
     ),
   );
 }

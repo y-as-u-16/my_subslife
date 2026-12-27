@@ -7,6 +7,7 @@ import 'package:subslife/core/theme/app_theme.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
 import 'package:subslife/features/calendar/presentation/widgets/payment_calendar.dart';
 
+import '../../../../support/localized_app.dart';
 import '../../../../support/samples.dart';
 
 enum _Mark { today, selected, billing, expense }
@@ -25,7 +26,7 @@ void main() {
     double textScale = 1,
     ThemeData? theme,
   }) => tester.pumpWidget(
-    MaterialApp(
+    LocalizedApp(
       theme: theme ?? AppTheme.light,
       home: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(textScale)),

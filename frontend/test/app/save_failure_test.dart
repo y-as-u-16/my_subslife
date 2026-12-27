@@ -105,7 +105,7 @@ void main() {
     Future<void> openWithBrokenStorage(WidgetTester tester) async {
       preferences = FailingPreferences.install()..isFailing = false;
       await app.launch(tester);
-      await tapAndSettle(tester, find.byTooltip('予算設定'));
+      await tapAndSettle(tester, find.byTooltip('設定'));
       preferences.isFailing = true;
     }
 

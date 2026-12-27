@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
+import 'package:subslife/features/calendar/presentation/calendar_event_style.dart';
 import 'package:subslife/features/calendar/presentation/calendar_view_model.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 
 import '../../../support/fake_repositories.dart';
+import '../../../support/localized_app.dart';
 import '../../../support/samples.dart';
 
 void main() {
@@ -46,15 +49,16 @@ void main() {
   });
 
   test('予定は種類ごとに、名前・金額・カテゴリ・日付を持つ', () {
+    final l10n = lookupAppLocalizations(japanese);
     final [billing, record] = create().eventsOn(DateTime(2025, 1, 15));
 
     expect(billing, isA<SubscriptionEvent>());
     expect(billing.amount, 1490);
-    expect(billing.categoryName, 'エンタメ');
+    expect(billing.categoryLabel(l10n), 'エンタメ');
     expect(billing.date, DateTime(2025, 1, 15));
     expect(record, isA<ExpenseEvent>());
     expect(record.amount, 1200);
-    expect(record.categoryName, '食費');
+    expect(record.categoryLabel(l10n), '食費');
     expect(record.date, DateTime(2025, 1, 15, 12));
   });
 

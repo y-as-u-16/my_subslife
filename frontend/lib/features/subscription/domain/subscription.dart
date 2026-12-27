@@ -1,46 +1,37 @@
 enum BillingCycle {
-  monthly('monthly', '月額'),
-  yearly('yearly', '年額'),
-  custom('custom', 'カスタム');
+  monthly('monthly'),
+  yearly('yearly'),
+  custom('custom');
 
-  const BillingCycle(this.value, this.displayName);
+  const BillingCycle(this.value);
 
   /// 保存に使う値。既存のデータを読むため変えられない。
   final String value;
-  final String displayName;
-
-  String get shortName => switch (this) {
-    BillingCycle.monthly => '月',
-    BillingCycle.yearly => '年',
-    BillingCycle.custom => 'カスタム',
-  };
 }
 
 enum SubscriptionCategory {
-  entertainment('entertainment', 'エンタメ'),
-  work('work', '仕事'),
-  lifestyle('lifestyle', '生活'),
-  education('education', '教育'),
-  health('health', '健康'),
-  other('other', 'その他');
+  entertainment('entertainment'),
+  work('work'),
+  lifestyle('lifestyle'),
+  education('education'),
+  health('health'),
+  other('other');
 
-  const SubscriptionCategory(this.value, this.displayName);
+  const SubscriptionCategory(this.value);
 
   /// 保存に使う値。既存のデータを読むため変えられない。
   final String value;
-  final String displayName;
 }
 
 enum SubscriptionStatus {
-  active('active', '契約中'),
-  cancelled('cancelled', '解約済み'),
-  trial('trial', '無料トライアル中');
+  active('active'),
+  cancelled('cancelled'),
+  trial('trial');
 
-  const SubscriptionStatus(this.value, this.displayName);
+  const SubscriptionStatus(this.value);
 
   /// 保存に使う値。既存のデータを読むため変えられない。
   final String value;
-  final String displayName;
 }
 
 class Subscription {

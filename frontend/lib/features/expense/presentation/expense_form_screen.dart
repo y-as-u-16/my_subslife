@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/core/format/amount_format.dart';
+import 'package:subslife/core/format/date_format.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/widgets/choice_pills.dart';
 import 'package:subslife/core/widgets/form/form_date_field.dart';
 import 'package:subslife/core/widgets/form/form_scaffold.dart';
@@ -13,6 +14,7 @@ import 'package:subslife/core/widgets/form/form_validation.dart';
 import 'package:subslife/core/widgets/result_snack_bar.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/presentation/expense_form_view_model.dart';
+import 'package:subslife/features/expense/presentation/expense_labels.dart';
 import 'package:subslife/features/expense/presentation/expense_style.dart';
 
 class ExpenseFormScreen extends StatelessWidget {
@@ -63,7 +65,6 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
       initialDate: viewModel.date,
       firstDate: DateTime(2020),
       lastDate: viewModel.lastSelectableDate,
-      locale: const Locale('ja', 'JP'),
     );
     if (date == null || !mounted) return;
 
@@ -84,35 +85,53 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
       if (!mounted) return;
       Navigator.of(context).pop();
       _showResult(
-        viewModel.isEditing ? '支出を更新しました' : '支出を追加しました',
+        (l10n) => viewModel.isEditing ? l10n.expenseUpdated : l10n.expenseAdded,
         isSuccess: true,
       );
     } on Object {
-      _showResult('支出を保存できませんでした。もう一度お試しください', isSuccess: false);
+      _showResult((l10n) => l10n.expenseSaveFailed, isSuccess: false);
     }
   }
 
-  void _showResult(String message, {required bool isSuccess}) {
+  void _showResult(
+    String Function(AppLocalizations l10n) messageOf, {
+    required bool isSuccess,
+  }) {
     if (!mounted) return;
-    showResult(context, message, isSuccess: isSuccess);
+    showResult(context, messageOf(context.l10n), isSuccess: isSuccess);
   }
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<ExpenseFormViewModel>();
+    final l10n = context.l10n;
 
     return FormScaffold(
       formKey: _formKey,
-      title: viewModel.isEditing ? '支出編集' : '支出追加',
+      title: viewModel.isEditing
+          ? l10n.expenseFormEditTitle
+          : l10n.expenseFormAddTitle,
       children: [
-        FormSection(title: '金額', child: _buildAmountField(viewModel)),
-        FormSection(title: '説明', child: _buildDescriptionField(viewModel)),
-        FormSection(title: 'カテゴリ', child: _buildCategoryField(viewModel)),
         FormSection(
-          title: '日時',
+          title: l10n.expenseFormAmount,
+          child: _buildAmountField(viewModel),
+        ),
+        FormSection(
+          title: l10n.expenseFormDescription,
+          child: _buildDescriptionField(viewModel),
+        ),
+        FormSection(
+          title: l10n.commonCategory,
+          child: _buildCategoryField(viewModel),
+        ),
+        FormSection(
+          title: l10n.expenseFormDateTime,
           child: FormDateField(
             icon: Icons.access_time_rounded,
-            label: DateFormat('yyyy年M月d日 HH:mm').format(viewModel.date),
+            label: l10n.dateTimeLabel(
+              viewModel.date,
+              is24HourDevice: MediaQuery.alwaysUse24HourFormatOf(context),
+            ),
             onTap: () => _selectDate(viewModel),
           ),
         ),
@@ -130,29 +149,30 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
     controller: _amount,
     hintText: '1000',
     prefixIcon: Icons.currency_yen_rounded,
-    suffixText: '円',
+    suffixText: context.l10n.amountYenUnit,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     inputFormatters: [
       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
     ],
-    validator: viewModel.validateAmount,
+    validator: (value) => viewModel.validateAmount(value)?.label(context.l10n),
     textInputAction: TextInputAction.next,
   );
 
   Widget _buildDescriptionField(ExpenseFormViewModel viewModel) =>
       FormTextField(
         controller: _description,
-        hintText: '何に使ったかを入力してください',
+        hintText: context.l10n.expenseFormDescriptionHint,
         prefixIcon: Icons.description_rounded,
         maxLength: 100,
-        validator: viewModel.validateDescription,
+        validator: (value) =>
+            viewModel.validateDescription(value)?.label(context.l10n),
         textInputAction: TextInputAction.next,
       );
 
   Widget _buildCategoryField(ExpenseFormViewModel viewModel) => ChoicePills(
     values: ExpenseCategory.values,
     selected: viewModel.category,
-    labelOf: (category) => category.displayName,
+    labelOf: (category) => category.label(context.l10n),
     iconOf: (category) => category.icon,
     onSelected: viewModel.selectCategory,
   );

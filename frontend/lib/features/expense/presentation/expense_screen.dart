@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:subslife/core/format/date_format.dart';
+import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/widgets/delete_confirmation_dialog.dart';
 import 'package:subslife/core/widgets/detail_sheet.dart';
 import 'package:subslife/core/widgets/empty_state.dart';
@@ -14,6 +15,7 @@ import 'package:subslife/core/widgets/section_card.dart';
 import 'package:subslife/core/widgets/yen_text.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/presentation/expense_form_screen.dart';
+import 'package:subslife/features/expense/presentation/expense_labels.dart';
 import 'package:subslife/features/expense/presentation/expense_list_view_model.dart';
 import 'package:subslife/features/expense/presentation/expense_style.dart';
 import 'package:subslife/features/expense/presentation/widgets/expense_detail_sheet.dart';
@@ -52,7 +54,6 @@ class _ExpenseViewState extends State<_ExpenseView> {
       initialDate: viewModel.selectedMonth,
       firstDate: DateTime(2020),
       lastDate: viewModel.lastSelectableDate,
-      locale: const Locale('ja', 'JP'),
     );
     if (date != null) viewModel.selectMonth(date);
   }
@@ -80,61 +81,68 @@ class _ExpenseViewState extends State<_ExpenseView> {
     final viewModel = context.read<ExpenseListViewModel>();
     final isConfirmed = await confirmDelete(
       context,
-      message: '${expense.description} を削除しますか？',
+      message: context.l10n.expenseDeleteConfirm(expense.description),
     );
     if (!isConfirmed) return;
 
     try {
       await viewModel.delete(expense);
-      _showResult('支出を削除しました', isSuccess: true);
+      _showResult((l10n) => l10n.expenseDeleted, isSuccess: true);
     } on Object {
-      _showResult('支出を削除できませんでした。もう一度お試しください', isSuccess: false);
+      _showResult((l10n) => l10n.expenseDeleteFailed, isSuccess: false);
     }
   }
 
-  void _showResult(String message, {required bool isSuccess}) {
+  void _showResult(
+    String Function(AppLocalizations l10n) messageOf, {
+    required bool isSuccess,
+  }) {
     if (!mounted) return;
-    showResult(context, message, isSuccess: isSuccess);
+    showResult(context, messageOf(context.l10n), isSuccess: isSuccess);
   }
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<ExpenseListViewModel>();
     final expenses = viewModel.monthlyExpenses;
+    final l10n = context.l10n;
     return HeroScaffold(
-      title: DateFormat('yyyy年M月').format(viewModel.selectedMonth),
+      title: l10n.yearMonthLabel(viewModel.selectedMonth),
       actions: [
         RoundIconButton(
           icon: Icons.chevron_left_rounded,
-          label: '前の月',
+          label: l10n.commonPreviousMonth,
           onPressed: viewModel.showPreviousMonth,
         ),
         RoundIconButton(
           icon: Icons.chevron_right_rounded,
-          label: '次の月',
+          label: l10n.commonNextMonth,
           onPressed: viewModel.showNextMonth,
         ),
         RoundIconButton(
           icon: Icons.add_rounded,
-          label: '支出を追加',
+          label: l10n.expenseAddButton,
           onPressed: _openForm,
           isPrimary: true,
         ),
       ],
       isLoading: viewModel.isLoading,
-      errorMessage: viewModel.isLoadFailed ? '記録を読み込めませんでした' : null,
+      errorMessage: viewModel.isLoadFailed ? l10n.commonLoadFailed : null,
       onRetry: viewModel.load,
       hero: _buildHero(viewModel),
       slivers: [
         SliverToBoxAdapter(
-          child: SectionTitle('支出一覧', note: '${expenses.length}件'),
+          child: SectionTitle(
+            l10n.expenseListTitle,
+            note: l10n.commonCount(expenses.length),
+          ),
         ),
         if (expenses.isEmpty)
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: EmptyState(
               icon: Icons.receipt_long_outlined,
-              title: '支出データがありません',
-              description: '右上の＋から記録できます',
+              title: l10n.expenseListEmpty,
+              description: l10n.expenseListEmptyHint,
             ),
           )
         else
@@ -153,15 +161,17 @@ class _ExpenseViewState extends State<_ExpenseView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             HeroFigure(
-              label: '支出の合計',
+              label: context.l10n.expenseTotal,
               value: YenText(
                 viewModel.monthlyTotal,
                 style: context.heroValueStyle,
               ),
             ),
             Text(
-              '手入力 ${viewModel.manualCount}件・'
-              'サブスク ${viewModel.subscriptionCount}件',
+              context.l10n.expenseBreakdown(
+                viewModel.manualCount,
+                viewModel.subscriptionCount,
+              ),
               style: context.heroLabelStyle,
             ),
           ],
@@ -169,7 +179,7 @@ class _ExpenseViewState extends State<_ExpenseView> {
       ),
       RoundIconButton(
         icon: Icons.calendar_month_rounded,
-        label: '月を選ぶ',
+        label: context.l10n.expensePickMonth,
         onPressed: () => _pickMonth(viewModel),
       ),
     ],
@@ -177,16 +187,17 @@ class _ExpenseViewState extends State<_ExpenseView> {
 
   Widget _buildRow(ExpenseEntry expense) {
     final isSubscription = expense.isSubscription;
-    final date = DateFormat('M月d日(E)', 'ja').format(expense.date);
-    final kind = isSubscription ? 'サブスク' : expense.category.displayName;
+    final l10n = context.l10n;
+    final kind = isSubscription
+        ? ExpenseCategory.subscription
+        : expense.category;
     return ListRow(
-      leading: RowCircle.icon(
-        isSubscription
-            ? ExpenseCategory.subscription.icon
-            : expense.category.icon,
-      ),
+      leading: RowCircle.icon(kind.icon),
       title: expense.description,
-      subtitle: '$kind・$date',
+      subtitle: l10n.commonDotJoined(
+        kind.label(l10n),
+        l10n.weekdayDateLabel(expense.date),
+      ),
       trailing: YenText(expense.amount),
       onTap: isSubscription ? null : () => _showDetails(expense),
     );

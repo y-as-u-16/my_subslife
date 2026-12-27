@@ -1,6 +1,6 @@
 // 撮った画面に見出しを付け、App Store の掲載画像（1320×2868、透過なし）にする。
 //
-// Usage: swift tools/appstore/compose-screenshots.swift <撮った画面のフォルダ> <書き出し先>
+// Usage: swift tools/appstore/compose-screenshots.swift <撮った画面のフォルダ> <書き出し先> <ja|en-US>
 
 import AppKit
 import UniformTypeIdentifiers
@@ -16,12 +16,21 @@ struct ComposeError: Error, CustomStringConvertible {
 }
 
 let canvas = CGSize(width: 1320, height: 2868)
-let shots = [
-    Shot(file: "01-home", title: "今月あといくら、ひと目で。", subtitle: "サブスクも支出も、まとめて予算管理"),
-    Shot(file: "02-subscriptions", title: "サブスクの払いすぎを防ぐ。", subtitle: "毎月の合計と、次の支払日を一覧で"),
-    Shot(file: "03-calendar", title: "引き落とし日を、忘れない。", subtitle: "支払いと支出が並ぶカレンダー"),
-    Shot(file: "04-expenses", title: "毎日の支出も、さっと記録。", subtitle: "金額とカテゴリを入れるだけ"),
-    Shot(file: "05-analytics", title: "何に使ったか、すぐわかる。", subtitle: "カテゴリ別の割合と、月ごとの推移"),
+let shotsByLanguage = [
+    "ja": [
+        Shot(file: "01-home", title: "今月あといくら、ひと目で。", subtitle: "サブスクも支出も、まとめて予算管理"),
+        Shot(file: "02-subscriptions", title: "サブスクの払いすぎを防ぐ。", subtitle: "毎月の合計と、次の支払日を一覧で"),
+        Shot(file: "03-calendar", title: "引き落とし日を、忘れない。", subtitle: "支払いと支出が並ぶカレンダー"),
+        Shot(file: "04-expenses", title: "毎日の支出も、さっと記録。", subtitle: "金額とカテゴリを入れるだけ"),
+        Shot(file: "05-analytics", title: "何に使ったか、すぐわかる。", subtitle: "カテゴリ別の割合と、月ごとの推移"),
+    ],
+    "en-US": [
+        Shot(file: "01-home", title: "See what's left to spend.", subtitle: "Subscriptions and expenses in one budget"),
+        Shot(file: "02-subscriptions", title: "Stop overpaying.", subtitle: "Monthly total and next payment dates in one list"),
+        Shot(file: "03-calendar", title: "Know every due date.", subtitle: "Payments and expenses on one calendar"),
+        Shot(file: "04-expenses", title: "Log expenses fast.", subtitle: "Just an amount, a description, and a category"),
+        Shot(file: "05-analytics", title: "See where money goes.", subtitle: "Spending by category and month by month"),
+    ],
 ]
 
 func color(_ hex: Int, alpha: CGFloat = 1) -> NSColor {
@@ -108,8 +117,8 @@ func compose(_ shot: Shot, from source: URL, to destination: URL) throws {
 }
 
 let arguments = CommandLine.arguments
-guard arguments.count == 3 else {
-    print("Usage: swift tools/appstore/compose-screenshots.swift <撮った画面のフォルダ> <書き出し先>")
+guard arguments.count == 4, let shots = shotsByLanguage[arguments[3]] else {
+    print("Usage: swift tools/appstore/compose-screenshots.swift <撮った画面のフォルダ> <書き出し先> <ja|en-US>")
     exit(1)
 }
 let destination = URL(fileURLWithPath: arguments[2], isDirectory: true)

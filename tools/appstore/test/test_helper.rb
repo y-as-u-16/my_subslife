@@ -1,3 +1,4 @@
+require 'fileutils'
 require 'minitest/autorun'
 require 'stringio'
 require 'tmpdir'

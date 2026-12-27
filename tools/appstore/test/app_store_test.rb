@@ -42,10 +42,12 @@ class AppStoreTest < Minitest::Test
     assert_match(/\A\d+\.\d+\.\d+\z/, AppStore.expected_version)
   end
 
-  def test_finds_the_japanese_localization
+  def test_finds_the_localization_of_the_chosen_language
     japanese = Localization.new('ja')
-    assert_same japanese, AppStore.in_locale([Localization.new('en-US'), japanese])
-    assert_aborts(/ja がありません/) { AppStore.in_locale([Localization.new('en-US')]) }
+    english = Localization.new('en-US')
+    assert_same japanese, AppStore.in_locale([english, japanese], 'ja')
+    assert_same english, AppStore.in_locale([english, japanese], 'en-US')
+    assert_aborts(/ja がありません/) { AppStore.in_locale([english], 'ja') }
   end
 
   def test_names_the_missing_key_without_connecting

@@ -7,6 +7,7 @@ import 'package:subslife/core/ads/ad_service.dart';
 import 'package:subslife/core/database/app_database.dart';
 import 'package:subslife/features/expense/domain/expense_draft.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
+import 'package:subslife/features/settings/domain/app_language.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/domain/subscription_draft.dart';
 
@@ -22,6 +23,7 @@ Future<void> main() async {
     clock: () => DateTime(2026, 12, 18),
     ads: const _NoAds(),
   );
+  await dependencies.language.load();
   await _seed(dependencies);
   runApp(
     SubsLifeApp(
@@ -36,11 +38,12 @@ Future<void> _seed(AppDependencies dependencies) async {
   await subscriptions.load();
   if (subscriptions.snapshot.items.isNotEmpty) return;
 
+  final isJapanese = _isJapanese(dependencies.language.language);
   await dependencies.budget.setMonthlyBudget(80000);
   for (final (name, price, cycle, category, status, next) in _subscriptions) {
     await subscriptions.add(
       SubscriptionDraft(
-        name: name,
+        name: isJapanese ? name.ja : name.en,
         price: price,
         billingCycle: cycle,
         startDate: DateTime(next.year - 1, next.month, next.day),
@@ -54,12 +57,19 @@ Future<void> _seed(AppDependencies dependencies) async {
       ExpenseDraft(
         amount: amount,
         category: category,
-        description: description,
+        description: isJapanese ? description.ja : description.en,
         date: day,
       ),
     );
   }
 }
+
+bool _isJapanese(AppLanguage language) => switch (language) {
+  AppLanguage.japanese => true,
+  AppLanguage.english => false,
+  AppLanguage.system =>
+    WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'ja',
+};
 
 const _active = SubscriptionStatus.active;
 const _monthly = BillingCycle.monthly;
@@ -67,7 +77,7 @@ const _monthly = BillingCycle.monthly;
 // 月額だけなので、ホームの月額換算とカレンダーの引き落とし額が同じになる。
 final _subscriptions = [
   (
-    'シネマ見放題',
+    (ja: 'シネマ見放題', en: 'Movie Streaming'),
     1490.0,
     _monthly,
     SubscriptionCategory.entertainment,
@@ -75,7 +85,7 @@ final _subscriptions = [
     DateTime(2026, 12, 20),
   ),
   (
-    'ミュージック',
+    (ja: 'ミュージック', en: 'Music'),
     1080.0,
     _monthly,
     SubscriptionCategory.entertainment,
@@ -83,7 +93,7 @@ final _subscriptions = [
     DateTime(2026, 12, 22),
   ),
   (
-    'クラウド保存 200GB',
+    (ja: 'クラウド保存 200GB', en: 'Cloud Storage 200GB'),
     450.0,
     _monthly,
     SubscriptionCategory.work,
@@ -91,7 +101,7 @@ final _subscriptions = [
     DateTime(2026, 12, 24),
   ),
   (
-    'ジム会員',
+    (ja: 'ジム会員', en: 'Gym Membership'),
     7980.0,
     _monthly,
     SubscriptionCategory.health,
@@ -99,7 +109,7 @@ final _subscriptions = [
     DateTime(2026, 12, 27),
   ),
   (
-    '英会話レッスン',
+    (ja: '英会話レッスン', en: 'Language Lessons'),
     3980.0,
     _monthly,
     SubscriptionCategory.education,
@@ -107,7 +117,7 @@ final _subscriptions = [
     DateTime(2026, 12, 29),
   ),
   (
-    'デザインツール',
+    (ja: 'デザインツール', en: 'Design Tool'),
     2400.0,
     _monthly,
     SubscriptionCategory.work,
@@ -115,7 +125,7 @@ final _subscriptions = [
     DateTime(2026, 12, 28),
   ),
   (
-    'ニュース電子版',
+    (ja: 'ニュース電子版', en: 'Digital News'),
     980.0,
     _monthly,
     SubscriptionCategory.lifestyle,
@@ -123,7 +133,7 @@ final _subscriptions = [
     DateTime(2026, 12, 31),
   ),
   (
-    'ゲームパス',
+    (ja: 'ゲームパス', en: 'Game Library'),
     850.0,
     _monthly,
     SubscriptionCategory.entertainment,
@@ -133,19 +143,84 @@ final _subscriptions = [
 ];
 
 final _expenses = [
-  (DateTime(2026, 12, 18, 8), 480.0, ExpenseCategory.food, 'カフェ'),
-  (DateTime(2026, 12, 17, 12), 1200.0, ExpenseCategory.food, 'ランチ'),
-  (DateTime(2026, 12, 16, 19), 4820.0, ExpenseCategory.food, 'スーパー'),
-  (DateTime(2026, 12, 15, 9), 3000.0, ExpenseCategory.transport, '交通系 IC チャージ'),
-  (DateTime(2026, 12, 13, 15), 6980.0, ExpenseCategory.shopping, '冬用の手袋とマフラー'),
-  (DateTime(2026, 12, 10, 10), 8640.0, ExpenseCategory.utility, '電気代'),
-  (DateTime(2026, 12, 6, 18), 1900.0, ExpenseCategory.entertainment, '映画'),
-  (DateTime(2026, 12, 3, 11), 2200.0, ExpenseCategory.medical, '歯医者'),
-  (DateTime(2026, 11, 20, 11), 32400.0, ExpenseCategory.food, '食費まとめ'),
-  (DateTime(2026, 10, 20, 11), 41800.0, ExpenseCategory.shopping, '買い物まとめ'),
-  (DateTime(2026, 9, 20, 11), 28600.0, ExpenseCategory.food, '食費まとめ'),
-  (DateTime(2026, 8, 20, 11), 36200.0, ExpenseCategory.food, '食費まとめ'),
-  (DateTime(2026, 7, 20, 11), 30100.0, ExpenseCategory.food, '食費まとめ'),
+  (
+    DateTime(2026, 12, 18, 8),
+    480.0,
+    ExpenseCategory.food,
+    (ja: 'カフェ', en: 'Coffee'),
+  ),
+  (
+    DateTime(2026, 12, 17, 12),
+    1200.0,
+    ExpenseCategory.food,
+    (ja: 'ランチ', en: 'Lunch'),
+  ),
+  (
+    DateTime(2026, 12, 16, 19),
+    4820.0,
+    ExpenseCategory.food,
+    (ja: 'スーパー', en: 'Groceries'),
+  ),
+  (
+    DateTime(2026, 12, 15, 9),
+    3000.0,
+    ExpenseCategory.transport,
+    (ja: '交通系 IC チャージ', en: 'Transit Card'),
+  ),
+  (
+    DateTime(2026, 12, 13, 15),
+    6980.0,
+    ExpenseCategory.shopping,
+    (ja: '冬用の手袋とマフラー', en: 'Gloves and Scarf'),
+  ),
+  (
+    DateTime(2026, 12, 10, 10),
+    8640.0,
+    ExpenseCategory.utility,
+    (ja: '電気代', en: 'Electricity'),
+  ),
+  (
+    DateTime(2026, 12, 6, 18),
+    1900.0,
+    ExpenseCategory.entertainment,
+    (ja: '映画', en: 'Movie'),
+  ),
+  (
+    DateTime(2026, 12, 3, 11),
+    2200.0,
+    ExpenseCategory.medical,
+    (ja: '歯医者', en: 'Dentist'),
+  ),
+  (
+    DateTime(2026, 11, 20, 11),
+    32400.0,
+    ExpenseCategory.food,
+    (ja: '食費まとめ', en: 'Food'),
+  ),
+  (
+    DateTime(2026, 10, 20, 11),
+    41800.0,
+    ExpenseCategory.shopping,
+    (ja: '買い物まとめ', en: 'Shopping'),
+  ),
+  (
+    DateTime(2026, 9, 20, 11),
+    28600.0,
+    ExpenseCategory.food,
+    (ja: '食費まとめ', en: 'Food'),
+  ),
+  (
+    DateTime(2026, 8, 20, 11),
+    36200.0,
+    ExpenseCategory.food,
+    (ja: '食費まとめ', en: 'Food'),
+  ),
+  (
+    DateTime(2026, 7, 20, 11),
+    30100.0,
+    ExpenseCategory.food,
+    (ja: '食費まとめ', en: 'Food'),
+  ),
 ];
 
 class _NoAds extends AdService {

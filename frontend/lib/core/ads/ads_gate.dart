@@ -34,21 +34,24 @@ class AdsGate extends ChangeNotifier {
   /// 確認の画面を出し、済んだら広告を始める。
   ///
   /// 入力の途中に割り込まないよう、[canInterrupt] が false になったらやめる。
-  /// 済んでいなければ、次に呼ばれたときにやり直す。
-  Future<void> prepare({required bool Function() canInterrupt}) async {
-    if (_isPreparing || _bannerAdUnitId != null) return;
+  /// 済んでいなければ、次に呼ばれたときにやり直す。圏外などの失敗で広告を出せず、
+  /// 時間を空けてもう一度呼べば出せるかもしれないときは true を返す。
+  Future<bool> prepare({required bool Function() canInterrupt}) async {
+    if (_isPreparing || _bannerAdUnitId != null) return false;
     _isPreparing = true;
     try {
       // 広告を出さない版で確認だけが出ないよう、配布元を先に決める。
       final adUnitId = await _resolvedAdUnitId;
-      if (adUnitId.isEmpty) return;
-      await _askConsent(canInterrupt);
-      if (!canInterrupt()) return;
+      if (adUnitId.isEmpty) return false;
+      final isConsentChecked = await _askConsent(canInterrupt);
+      if (!canInterrupt()) return false;
       _mayStartAds = true;
       await _askTracking();
       await _apply(adUnitId);
+      return !isConsentChecked && _bannerAdUnitId == null;
     } on Object catch (error) {
       debugPrint('広告の準備に失敗しました: $error');
+      return true;
     } finally {
       _isPreparing = false;
     }
@@ -96,13 +99,16 @@ class AdsGate extends ChangeNotifier {
     return isUpdated;
   }
 
-  Future<void> _askConsent(bool Function() canInterrupt) async {
-    if (!await _updateConsent()) return;
+  /// 途中で失敗したら false を返す。
+  Future<bool> _askConsent(bool Function() canInterrupt) async {
+    if (!await _updateConsent()) return false;
     try {
       final showForm = await _consent.loadRequiredForm();
       if (canInterrupt()) await showForm?.call();
+      return true;
     } on Object catch (error) {
       debugPrint('同意の画面を出せませんでした: $error');
+      return false;
     }
   }
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/core/ads/ads_gate.dart';
+import 'package:subslife/core/ads/ads_retry.dart';
 import 'package:subslife/features/expense/domain/expense_repository.dart';
 import 'package:subslife/features/subscription/domain/subscription_repository.dart';
 
@@ -28,6 +29,8 @@ class _AdsPreparerState extends State<AdsPreparer> {
   bool _isOnTop = false;
   bool _isPreparing = false;
   bool _hasNewChance = false;
+  int _failures = 0;
+  Timer? _retry;
 
   @override
   void initState() {
@@ -59,20 +62,23 @@ class _AdsPreparerState extends State<AdsPreparer> {
       unawaited(change.cancel());
     }
     _lifecycle.dispose();
+    _retry?.cancel();
     super.dispose();
   }
 
-  bool get _isReady {
-    final lifecycle = WidgetsBinding.instance.lifecycleState;
-    return mounted &&
-        widget.isAtHome &&
-        _isOnTop &&
-        (lifecycle == null || lifecycle == AppLifecycleState.resumed) &&
-        (_subscriptions.snapshot.items.isNotEmpty ||
-            _expenses.snapshot.items.isNotEmpty);
-  }
+  bool get _isReady =>
+      mounted &&
+      widget.isAtHome &&
+      _isOnTop &&
+      isAppInForeground &&
+      (_subscriptions.snapshot.items.isNotEmpty ||
+          _expenses.snapshot.items.isNotEmpty);
 
-  void _prepare() => unawaited(_prepareWhileReady());
+  void _prepare() {
+    _retry?.cancel();
+    _failures = 0;
+    unawaited(_prepareWhileReady());
+  }
 
   Future<void> _prepareWhileReady() async {
     if (!_isReady) return;
@@ -80,11 +86,22 @@ class _AdsPreparerState extends State<AdsPreparer> {
     _hasNewChance = true;
     if (_isPreparing) return;
     _isPreparing = true;
+    var needsRetry = false;
     while (_hasNewChance && _isReady) {
       _hasNewChance = false;
-      await _gate.prepare(canInterrupt: () => _isReady);
+      needsRetry = await _gate.prepare(canInterrupt: () => _isReady);
     }
     _isPreparing = false;
+    if (needsRetry && _isReady) _retryLater();
+  }
+
+  /// ホームに居続けると次の機会が来ないので、時間でもやり直す。
+  void _retryLater() {
+    _failures++;
+    _retry = Timer(
+      adsRetryDelay(_failures),
+      () => unawaited(_prepareWhileReady()),
+    );
   }
 
   @override

@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/core/ads/ads_gate.dart';
+import 'package:subslife/core/ads/ads_retry.dart';
+import 'package:subslife/core/time/clock.dart';
 
 /// 同意などの確認が済むまで、読み込めるまで、読み込めなかったときは場所を取らない。
 class AdBanner extends StatelessWidget {
@@ -28,13 +30,22 @@ class _LoadedBanner extends StatefulWidget {
 }
 
 class _LoadedBannerState extends State<_LoadedBanner> {
+  late final Clock _clock = context.read();
+  late final AppLifecycleListener _lifecycle;
   BannerAd? _bannerAd;
   bool _isLoaded = false;
+  int _failures = 0;
+  DateTime? _lastFailedAt;
+  Timer? _retry;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _lifecycle = AppLifecycleListener(
+      onInactive: () => _retry?.cancel(),
+      onResume: _loadAfterResume,
+    );
+    if (isAppInForeground) _load();
   }
 
   void _load() {
@@ -47,16 +58,49 @@ class _LoadedBannerState extends State<_LoadedBanner> {
           debugPrint('広告が正常に読み込まれました');
           if (mounted) setState(() => _isLoaded = true);
         },
-        onAdFailedToLoad: (ad, error) {
-          _logFailure(error);
-          unawaited(ad.dispose());
-        },
+        onAdFailedToLoad: _onFailedToLoad,
         onAdOpened: (_) => debugPrint('バナー広告が開かれました'),
         onAdClosed: (_) => debugPrint('バナー広告が閉じられました'),
       ),
     );
     _bannerAd = bannerAd;
     unawaited(bannerAd.load());
+  }
+
+  void _onFailedToLoad(Ad ad, LoadAdError error) {
+    _logFailure(error);
+    // AdMob の自動更新が失敗したときも呼ばれる。出ている広告は残り、次の更新も SDK が行う。
+    if (_isLoaded || !mounted) return;
+    unawaited(ad.dispose());
+    _bannerAd = null;
+    _failures++;
+    _lastFailedAt = _clock();
+    if (isAppInForeground) _loadAfter(adsRetryDelay(_failures));
+  }
+
+  void _loadAfterResume() {
+    _failures = 0;
+    if (_bannerAd != null) return;
+    final delay = _untilNextLoad;
+    if (delay > Duration.zero) {
+      _loadAfter(delay);
+    } else {
+      _load();
+    }
+  }
+
+  Duration get _untilNextLoad {
+    final lastFailedAt = _lastFailedAt;
+    if (lastFailedAt == null) return Duration.zero;
+    final elapsed = _clock().difference(lastFailedAt);
+    // 端末の時計を戻されると負になり、そのまま引くと待ち時間が延びてしまう。
+    if (elapsed.isNegative) return minAdsRetryDelay;
+    return minAdsRetryDelay - elapsed;
+  }
+
+  void _loadAfter(Duration delay) {
+    _retry?.cancel();
+    _retry = Timer(delay, _load);
   }
 
   void _logFailure(LoadAdError error) {
@@ -89,6 +133,8 @@ class _LoadedBannerState extends State<_LoadedBanner> {
   @override
   void dispose() {
     final bannerAd = _bannerAd;
+    _lifecycle.dispose();
+    _retry?.cancel();
     if (bannerAd != null) unawaited(bannerAd.dispose());
     super.dispose();
   }

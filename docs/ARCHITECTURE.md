@@ -8,7 +8,7 @@ SubsLife は、機能ごとにフォルダを分け、その中を `domain`・`d
 
 ```
 frontend/lib/
-├── main.dart          起動の順番（日付の書式 → .env → 表示言語 → 広告 → 画面）
+├── main.dart          起動の順番（.env → 日付の書式 → 表示言語 → 広告 → 画面）
 ├── app/               組み立て（AppDependencies）、MaterialApp、起動の表示、下のタブ
 ├── core/              機能をまたいで使うもの
 │   ├── ads/           広告
@@ -84,7 +84,7 @@ frontend/lib/
 - **言語の決まり方:** 設定画面で選んだ言語、無ければ端末の言語、どちらも日本語・英語でなければ英語です。描画の前に読むので、別の言語が一瞬見えることはありません。
 - **言語を増やすとき:** ARB を足し、`AppLanguage` と、`ios/Runner/Info.plist` の `CFBundleLocalizations` にも足します。
 
-訳の抜け・画面への直書き・iOS の設定とのずれは `test/core/l10n/translations_test.dart` が、生成し忘れは CI が見つけます。
+訳の抜け・日本語の直書き・iOS の設定とのずれは `test/core/l10n/translations_test.dart` が、生成し忘れは CI が見つけます。画面に英語を直接書いた場合は見つからないので、差分を見て確かめます。
 
 ## 変えられないもの
 

@@ -46,6 +46,7 @@ jobs:
       - name: 翻訳の生成物が最新か確認
         run: |
           flutter gen-l10n
+          git add --intent-to-add lib/core/l10n
           git diff --exit-code -- lib/core/l10n
 
       - name: 静的解析

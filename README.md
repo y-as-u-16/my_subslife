@@ -41,7 +41,7 @@ my_subslife/
 │   └── ios/            iOS の設定と配信（fastlane）
 ├── docs/               構成のルールと、App Store の掲載・提出の手順
 ├── design/             アイコンと起動画面の元データ
-├── scripts/            構成と機密情報の検査
+├── scripts/            構成と機密情報の検査、iOS のビルドが要る変更かの判定
 └── tools/appstore/     App Store の掲載画像・掲載文・審査申請の道具
 ```
 
@@ -102,7 +102,7 @@ fvm flutter test
 ./scripts/check-no-secrets.sh
 ```
 
-どちらも GitHub Actions が PR ごとに実行します。TestFlight への配信は自動では行わず、上げたいときに手動で行います（やり方は [AGENTS.md](AGENTS.md) の「CI と配信」）。
+どれも GitHub Actions が PR ごとに実行します。iOS の設定や依存パッケージなど、iOS のビルドに関わる変更がある PR では、署名なしのリリースビルドも試します。TestFlight への配信は自動では行わず、上げたいときに手動で行います（やり方は [AGENTS.md](AGENTS.md) の「CI と配信」）。
 
 変更するときは、先に Issue を立て、`fix/25-admob-account` のような `<type>/<Issue番号>-<短い名前>` のブランチで作業して PR を出します。
 

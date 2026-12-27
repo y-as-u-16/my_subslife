@@ -13,7 +13,7 @@ LOG EXPENSES IN SECONDS
 Enter an amount, a description, and a category. That's it. Adding expenses by hand helps you notice when you're spending too much.
 
 SEE WHERE YOUR MONEY GOES
-View your spending by category and how it changes from month to month.
+View subscriptions and expenses by category, and see how your expenses change from month to month.
 
 NO ACCOUNT NEEDED
 Your subscriptions and expenses are stored only on your device. Dark Mode is supported.

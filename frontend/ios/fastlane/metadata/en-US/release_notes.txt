@@ -1,3 +1,4 @@
 - SubsLife is now available in English. The app follows your iPhone's language, and you can change it in the app's settings.
 - Fixed an issue where VoiceOver could stop reading the settings screen after scrolling.
 - Updated the supported iOS versions (iOS 15 or later).
+- Before showing ads, the app now asks for permission to track and, in some regions, for ad consent.

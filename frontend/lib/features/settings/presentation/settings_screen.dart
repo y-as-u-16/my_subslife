@@ -10,6 +10,7 @@ import 'package:subslife/core/widgets/yen_text.dart';
 import 'package:subslife/features/budget/presentation/budget_settings_view_model.dart';
 import 'package:subslife/features/budget/presentation/widgets/budget_amount_panel.dart';
 import 'package:subslife/features/budget/presentation/widgets/budget_warning_field.dart';
+import 'package:subslife/features/settings/presentation/widgets/ad_privacy_section.dart';
 import 'package:subslife/features/settings/presentation/widgets/language_section.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -141,6 +142,7 @@ class _SettingsViewState extends State<_SettingsView> {
               ],
             ),
             const LanguageSection(),
+            const AdPrivacySection(),
           ],
         ),
       ],

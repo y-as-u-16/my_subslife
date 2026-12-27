@@ -395,7 +395,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeBudgetUsed.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% of {budget}'**
+  /// **'{percent}% of {budget} used'**
   String homeBudgetUsed(int percent, String budget);
 
   /// No description provided for @subscriptionTitle.
@@ -1153,6 +1153,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t change the language. Please try again.'**
   String get settingsLanguageSaveFailed;
+
+  /// No description provided for @settingsAdPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads'**
+  String get settingsAdPrivacyTitle;
+
+  /// No description provided for @settingsAdPrivacyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad privacy settings'**
+  String get settingsAdPrivacyOpen;
+
+  /// No description provided for @settingsAdPrivacyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the settings. Check your connection and try again.'**
+  String get settingsAdPrivacyFailed;
 }
 
 class _AppLocalizationsDelegate

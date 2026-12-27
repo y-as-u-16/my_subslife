@@ -8,10 +8,10 @@ SubsLife は、機能ごとにフォルダを分け、その中を `domain`・`d
 
 ```
 frontend/lib/
-├── main.dart          起動の順番（.env → 日付の書式 → 表示言語 → 広告 → 画面）
-├── app/               組み立て（AppDependencies）、MaterialApp、起動の表示、下のタブ
+├── main.dart          起動の順番（.env → 日付の書式 → 表示言語 → 画面）
+├── app/               組み立て（AppDependencies）、MaterialApp、起動の表示、下のタブ、広告の確認を始める時機
 ├── core/              機能をまたいで使うもの
-│   ├── ads/           広告
+│   ├── ads/           広告と、その前の同意・追跡の確認（ADS.md）
 │   ├── database/      SQLite への接続とテーブル
 │   ├── format/        金額と日付の表示
 │   ├── l10n/          日本語と英語の文言
@@ -73,6 +73,7 @@ frontend/lib/
 
 - **`presentation` どうしは、機能をまたいで参照できます。** 画面の移動と、カテゴリの色・アイコン（`subscription_style.dart`・`expense_style.dart`）を共有するためです。
 - **`CalendarEvent` は、カレンダーの ViewModel が使います（ルール 3）。** 部品ではなく、サブスクと支出を 1 つの一覧に並べるための値です。
+- **`app/ads_preparer.dart` は、Repository を直接読みます（ルール 4）。** 画面ではなく、記録があるかを見て広告の確認を始める、組み立ての一部です。
 
 ## 文言と言語
 

@@ -67,7 +67,7 @@ fvm flutter test
 
 - `frontend/.env` は git に入れない。無いとビルドできないので、clone したら `ADMOB_BANNER_AD_UNIT_ID=` の 1 行で作る（作り方は [README.md](README.md)）。アプリは `flutter_dotenv` で読む。
 - `.env` はアプリに同梱されるので、秘密の鍵を書かない。
-- デバッグ実行と TestFlight 版では Google のテスト広告、App Store 版だけ本番の広告を出す（`frontend/lib/core/ads/ad_service.dart`）。
+- デバッグ実行と TestFlight 版では Google のテスト広告、App Store 版だけ本番の広告を出す（`frontend/lib/core/ads/ad_service.dart`）。同意と追跡の確認が済むまで広告は始めない（[docs/ADS.md](docs/ADS.md)）。
 - Team ID・メールアドレス・署名の鍵・本番の広告ユニット ID をコミットしない。Xcode が `DEVELOPMENT_TEAM` を書き戻したら、`""` に戻す。
 
 ## エージェント/ツール方針（MCP: Context7）

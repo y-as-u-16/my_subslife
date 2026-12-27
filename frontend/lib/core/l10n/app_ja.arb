@@ -185,5 +185,8 @@
   "settingsLanguageSystem": "端末の設定に従う",
   "settingsLanguageJapanese": "日本語",
   "settingsLanguageEnglish": "English",
-  "settingsLanguageSaveFailed": "言語を変更できませんでした。もう一度お試しください"
+  "settingsLanguageSaveFailed": "言語を変更できませんでした。もう一度お試しください",
+  "settingsAdPrivacyTitle": "広告",
+  "settingsAdPrivacyOpen": "広告のプライバシー設定",
+  "settingsAdPrivacyFailed": "設定を開けませんでした。通信状況を確かめて、もう一度お試しください"
 }

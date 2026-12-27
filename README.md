@@ -110,6 +110,7 @@ fvm flutter test
 
 - [AGENTS.md](AGENTS.md): 開発の決まり（コマンド、規約、ブランチ・コミット・PR、機密情報の扱い）
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): 層の分け方、依存のルール、画面を足す手順
+- [docs/ADS.md](docs/ADS.md): 広告の同意と追跡の許可
 - [docs/STORE_TEXT.md](docs/STORE_TEXT.md): App Store の掲載文の直し方
 - [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md): App Store の掲載画像の作り方
 - [docs/STORE_SUBMISSION.md](docs/STORE_SUBMISSION.md): App Store の審査に出す手順

@@ -42,6 +42,12 @@ jobs:
       - name: 依存関係を取得
         run: flutter pub get --enforce-lockfile
 
+      # 古いままの生成物は、文言の変更が画面に出ない原因になる。
+      - name: 翻訳の生成物が最新か確認
+        run: |
+          flutter gen-l10n
+          git diff --exit-code -- lib/core/l10n
+
       - name: 静的解析
         run: flutter analyze
 

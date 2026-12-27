@@ -121,6 +121,92 @@ void main() {
     expect(ads.calls, containsAllInOrder(allSteps));
   });
 
+  group('ホームに居続けるとき', () {
+    const minute = Duration(minutes: 1);
+    const second = Duration(seconds: 1);
+
+    int updates() => ads.calls.where((call) => call == '同意の更新').length;
+
+    testWidgets('圏外で始められなかったら、1 分後にやり直す', (tester) async {
+      await createExpense(tester);
+      ads.isOffline = true;
+      await app.launch(tester, ads: ads);
+      expect(ads.calls, ['同意の更新']);
+
+      ads.isOffline = false;
+      await tester.pump(minute);
+      await settle(tester);
+
+      expect(ads.calls.skip(1), allSteps);
+    });
+
+    testWidgets('続けて失敗すると、間隔を広げる', (tester) async {
+      await createExpense(tester);
+      ads.isOffline = true;
+      await app.launch(tester, ads: ads);
+
+      for (final (index, minutes) in [1, 2, 4, 8, 8].indexed) {
+        await tester.pump(minute * minutes - second * 10);
+        expect(updates(), index + 1);
+        await tester.pump(second * 10);
+        expect(updates(), index + 2);
+      }
+    });
+
+    testWidgets('ホームを離れている間はやり直さず、戻るとすぐやり直す', (tester) async {
+      await createExpense(tester);
+      ads.isOffline = true;
+      await app.launch(tester, ads: ads);
+
+      await openTab(tester, '家計簿');
+      await tester.pump(minute * 30);
+      expect(updates(), 1);
+
+      await openTab(tester, 'ホーム');
+      expect(updates(), greaterThan(1));
+    });
+
+    testWidgets('間隔が広がったあとに戻ってきたら、1 分の間隔に戻す', (tester) async {
+      await createExpense(tester);
+      ads.isOffline = true;
+      await app.launch(tester, ads: ads);
+      for (final minutes in [1, 2, 4]) {
+        await tester.pump(minute * minutes);
+      }
+
+      leaveAndReturn(tester, whileAway: () {});
+      await settle(tester);
+      final before = updates();
+      await tester.pump(minute);
+
+      expect(updates(), before + 1);
+    });
+
+    testWidgets('裏にある間はやり直さない', (tester) async {
+      await createExpense(tester);
+      ads.isOffline = true;
+      await app.launch(tester, ads: ads);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump(minute * 30);
+      expect(updates(), 1);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle(tester);
+      expect(updates(), 2);
+    });
+
+    testWidgets('同意しなかった人には、時間がたっても聞き直さない', (tester) async {
+      await createExpense(tester);
+      ads.requiresConsent = false;
+      await app.launch(tester, ads: ads);
+      expect(ads.calls, ['同意の更新']);
+
+      await tester.pump(minute * 30);
+      expect(ads.calls, ['同意の更新']);
+    });
+  });
+
   group('設定の「広告のプライバシー設定」', () {
     testWidgets('必要が無い地域では出さない', (tester) async {
       await app.launch(tester, ads: ads);

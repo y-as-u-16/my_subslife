@@ -18,7 +18,7 @@ void main() {
     );
   });
 
-  Future<void> prepare() => gate.prepare(canInterrupt: () => true);
+  Future<bool> prepare() => gate.prepare(canInterrupt: () => true);
 
   test('同意 → 追跡 → 広告の順に進む', () async {
     ads
@@ -157,6 +157,51 @@ void main() {
     await prepare();
 
     expect(ads.calls, ['同意の更新', '広告の開始']);
+  });
+
+  group('時間を空けてやり直せば済むか', () {
+    for (final (name, fail) in [
+      ('圏外で同意が分からない', (FakeAds ads) => ads.isOffline = true),
+      (
+        '同意の画面を出せない',
+        (FakeAds ads) => ads
+          ..requiresConsent = true
+          ..failsToShowForm = true,
+      ),
+    ]) {
+      test('$nameまま広告を出せなければ、やり直す', () async {
+        ads.canRequestAds = false;
+        fail(ads);
+
+        expect(await prepare(), isTrue);
+      });
+    }
+
+    test('広告の開始に失敗したら、やり直す', () async {
+      ads.failsToStart = true;
+
+      expect(await prepare(), isTrue);
+    });
+
+    test('圏外でも、前回の同意で広告を出せたら、やり直さない', () async {
+      ads.isOffline = true;
+
+      expect(await prepare(), isFalse);
+    });
+
+    test('失敗せずに広告を出せないと決まったら、やり直さない', () async {
+      ads.canRequestAds = false;
+
+      expect(await prepare(), isFalse);
+    });
+
+    test('広告を出さない版では、やり直さない', () async {
+      ads
+        ..adUnitId = ''
+        ..isOffline = true;
+
+      expect(await prepare(), isFalse);
+    });
   });
 
   group('同意をあとから変える入口', () {

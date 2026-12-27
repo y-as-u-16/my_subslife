@@ -63,10 +63,10 @@ class SyncTextTest < Minitest::Test
     end
   end
 
-  def run_with(locales: %w[ja en-US], rejects: [])
+  def run_with(locales: %w[ja en-US], version_rejects: [], app_rejects: [])
     log = []
-    version = FakeOwner.new(locales, log, rejects: rejects)
-    app_info = FakeOwner.new(locales, log, rejects: rejects)
+    version = FakeOwner.new(locales, log, rejects: version_rejects)
+    app_info = FakeOwner.new(locales, log, rejects: app_rejects)
     Dir.mktmpdir do |root|
       write_files(root)
       with_stubs([[AppStore, :connect!, nil], [AppStore, :find_app, FakeApp.new(app_info)],
@@ -112,9 +112,11 @@ class SyncTextTest < Minitest::Test
     end
   end
 
-  def test_fails_when_the_text_of_one_language_is_not_saved
-    AppStore::LOCALES.each do |locale|
-      run_with(rejects: [locale]) { |action, *| assert_aborts(/登録後の内容がファイルと違います（#{locale}）/, &action) }
+  def test_fails_when_any_one_destination_is_not_saved
+    %i[version_rejects app_rejects].product(AppStore::LOCALES).each do |owner, locale|
+      run_with(owner => [locale]) do |action, *|
+        assert_aborts(/登録後の内容がファイルと違います（#{locale}）/, &action)
+      end
     end
   end
 

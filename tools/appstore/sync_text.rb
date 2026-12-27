@@ -98,7 +98,7 @@ module StoreText
       version.create_app_store_version_localization(attributes: { locale: locale })
     end
 
-    # 片方だけ登録して止まらないよう、すべての登録先を確かめてから書き込む。
+    # 登録先が足りないまま書き始めないよう、すべてそろっているかを先に確かめる。
     destinations = targets(app_texts, fetch_app.call).to_a + targets(version_texts, fetch_version.call).to_a
     destinations.each { |localization, texts| localization.update(attributes: texts) }
 

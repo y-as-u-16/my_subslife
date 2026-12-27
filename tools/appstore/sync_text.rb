@@ -48,7 +48,6 @@ module StoreText
     fields.to_h { |field| [field.attribute, read_text(File.join(root, locale), field)] }.compact
   end
 
-  # App Store Connect にまだ無い言語は、文を入れる前に欄を作る。
   def add_missing_locales(localizations)
     (AppStore::LOCALES - localizations.map(&:locale)).each do |locale|
       yield locale
@@ -63,13 +62,8 @@ module StoreText
     abort("登録後の内容がファイルと違います（#{localization.locale}）: #{different.keys.join(', ')}")
   end
 
-  def register(texts_by_locale, fetch)
-    localizations = fetch.call
-    targets = texts_by_locale.to_h { |locale, texts| [AppStore.in_locale(localizations, locale), texts] }
-    targets.each { |localization, texts| localization.update(attributes: texts) }
-
-    registered = fetch.call
-    texts_by_locale.each { |locale, texts| verify!(AppStore.in_locale(registered, locale), texts) }
+  def targets(texts_by_locale, localizations)
+    texts_by_locale.to_h { |locale, texts| [AppStore.in_locale(localizations, locale), texts] }
   end
 
   def report(version_texts, app_texts)
@@ -104,8 +98,12 @@ module StoreText
       version.create_app_store_version_localization(attributes: { locale: locale })
     end
 
-    register(app_texts, fetch_app)
-    register(version_texts, fetch_version)
+    # 片方だけ登録して止まらないよう、すべての登録先を確かめてから書き込む。
+    destinations = targets(app_texts, fetch_app.call).to_a + targets(version_texts, fetch_version.call).to_a
+    destinations.each { |localization, texts| localization.update(attributes: texts) }
+
+    targets(app_texts, fetch_app.call).each { |localization, texts| verify!(localization, texts) }
+    targets(version_texts, fetch_version.call).each { |localization, texts| verify!(localization, texts) }
     report(version_texts, app_texts)
   end
 end

@@ -9,16 +9,16 @@ class SyncTextTest < Minitest::Test
   class FakeLocalization
     attr_reader :locale
 
-    def initialize(locale, log, accepts: true)
+    def initialize(locale, log, rejects: [])
       @locale = locale
       @log = log
-      @accepts = accepts
+      @rejects = rejects
       @texts = {}
     end
 
     def update(attributes:)
       @log << [:update, locale, attributes.keys]
-      @texts = @texts.merge(attributes) if @accepts
+      @texts = @texts.merge(attributes) unless @rejects.include?(locale)
     end
 
     FIELDS.each { |field| define_method(field.attribute) { @texts[field.attribute] } }
@@ -27,11 +27,12 @@ class SyncTextTest < Minitest::Test
   # バージョンとアプリ情報の、どちらの代わりにもなる。
   class FakeOwner
     attr_reader :localizations
+    attr_accessor :follower, :hides_new
 
-    def initialize(locales, log, accepts: true)
+    def initialize(locales, log, rejects: [])
       @log = log
-      @accepts = accepts
-      @localizations = locales.map { |locale| FakeLocalization.new(locale, log, accepts: accepts) }
+      @rejects = rejects
+      @localizations = locales.map { |locale| FakeLocalization.new(locale, log, rejects: rejects) }
     end
 
     def version_string = '1.1.0'
@@ -42,7 +43,14 @@ class SyncTextTest < Minitest::Test
 
     def create(kind, attributes)
       @log << [:create, kind, attributes]
-      @localizations += [FakeLocalization.new(attributes.fetch(:locale), @log, accepts: @accepts)]
+      return if hides_new
+
+      add(attributes.fetch(:locale))
+      follower&.add(attributes.fetch(:locale))
+    end
+
+    def add(locale)
+      @localizations += [FakeLocalization.new(locale, @log, rejects: @rejects)]
     end
   end
 
@@ -55,10 +63,10 @@ class SyncTextTest < Minitest::Test
     end
   end
 
-  def run_with(locales: %w[ja en-US], accepts: true)
+  def run_with(locales: %w[ja en-US], rejects: [])
     log = []
-    version = FakeOwner.new(locales, log, accepts: accepts)
-    app_info = FakeOwner.new(locales, log, accepts: accepts)
+    version = FakeOwner.new(locales, log, rejects: rejects)
+    app_info = FakeOwner.new(locales, log, rejects: rejects)
     Dir.mktmpdir do |root|
       write_files(root)
       with_stubs([[AppStore, :connect!, nil], [AppStore, :find_app, FakeApp.new(app_info)],
@@ -104,8 +112,27 @@ class SyncTextTest < Minitest::Test
     end
   end
 
-  def test_fails_when_the_text_is_not_saved
-    run_with(accepts: false) { |action, *| assert_aborts(/登録後の内容がファイルと違います（ja）/, &action) }
+  def test_fails_when_the_text_of_one_language_is_not_saved
+    AppStore::LOCALES.each do |locale|
+      run_with(rejects: [locale]) { |action, *| assert_aborts(/登録後の内容がファイルと違います（#{locale}）/, &action) }
+    end
+  end
+
+  def test_does_not_add_a_language_that_was_added_together_with_the_app_info
+    run_with(locales: %w[ja]) do |action, log, _, version, app_info|
+      app_info.follower = version
+      capture_io(&action)
+      assert_equal [:app], log.select { |entry| entry.first == :create }.map { |entry| entry[1] }
+      assert_equal %w[ja en-US], version.localizations.map(&:locale)
+    end
+  end
+
+  def test_changes_no_text_until_every_language_is_visible
+    run_with(locales: %w[ja]) do |action, log, _, version|
+      version.hides_new = true
+      assert_aborts(/en-US がありません/, &action)
+      assert_empty(log.select { |entry| entry.first == :update })
+    end
   end
 
   def test_texts_in_this_repository_are_within_the_limits

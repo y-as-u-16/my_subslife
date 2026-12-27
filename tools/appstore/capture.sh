@@ -14,8 +14,8 @@ case "$2" in
   *) usage ;;
 esac
 case "$3" in
-  ja) region=ja_JP ;;
-  en-US) region=en_US ;;
+  ja) region=ja_JP home=ホーム ;;
+  en-US) region=en_US home=Home ;;
   *) usage ;;
 esac
 command -v maestro >/dev/null || { echo "maestro がありません。https://docs.maestro.dev を見て入れてください" >&2; exit 1; }
@@ -62,7 +62,7 @@ xcrun simctl status_bar "$device" override --time "9:41" \
 xcrun simctl install "$device" build/ios/iphonesimulator/Runner.app
 
 cd "$out"
-maestro --device "$device" test "$here/capture.yaml"
+maestro --device "$device" test -e HOME_TAB="$home" "$here/capture.yaml"
 
 # 時計などは止めてあるので、画面が切り替わっていなければ同じ画像になる。
 if [ -n "$(shasum ./*.png | cut -d' ' -f1 | sort | uniq -d)" ]; then

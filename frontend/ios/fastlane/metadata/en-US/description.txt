@@ -1,7 +1,7 @@
 Keep your subscriptions and everyday spending together in one simple budget app.
 
 SEE WHAT'S LEFT THIS MONTH
-Set a monthly budget, and the Home tab shows what's left after your subscriptions and expenses. When you've used the share you choose, you'll see a warning on the screen.
+Set a monthly budget, and the Home tab shows what's left after your subscriptions and expenses. You'll see a warning on the screen when your spending reaches the percentage you choose.
 
 STOP OVERPAYING FOR SUBSCRIPTIONS
 See your monthly and yearly totals and the next payment dates in one list. Track monthly plans, yearly plans, or any cycle you set in days. Filter by active, free trial, or canceled.

@@ -2,7 +2,7 @@ appId: com.subslife.app
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: "[\\s\\S]*(予算まで|[Ll]eft in budget)[\\s\\S]*"
+    visible: "${HOME_TAB}\\s+(タブ: 1/5|Tab 1 of 5)"
     timeout: 60000
 
 # 初めて開くタブは描画が遅れ、前の画面が撮れてしまう。先に全部を一度開いておく。

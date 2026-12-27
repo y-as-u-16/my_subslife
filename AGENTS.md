@@ -47,6 +47,7 @@ fvm flutter test
 - Lint は `frontend/analysis_options.yaml`（`flutter_lints`）。`flutter analyze` の指摘はゼロに保つ。
 - 命名: クラス・Widget は PascalCase、関数・変数・定数は lowerCamelCase、ファイルは `snake_case.dart`。画面は `*_screen.dart`、ViewModel は `*_view_model.dart`。
 - `lib/` のコードは `package:subslife/` から import する。`test/support/` はテストから相対パスで読む。
+- 画面に出す文言は直接書かず、`frontend/lib/core/l10n/` の日本語と英語の ARB に足して `fvm flutter gen-l10n` を実行する（[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) の「文言と言語」）。
 
 ## テスト
 

@@ -30,14 +30,18 @@ class BudgetWarningField extends StatelessWidget {
         children: [
           Text(context.l10n.budgetWarningTitle, style: text.titleSmall),
           Text(context.l10n.budgetWarningAt(percent), style: text.bodySmall),
-          Slider(
-            value: threshold.clamp(_min, 1),
-            min: _min,
-            divisions: 10,
-            label: '$percent%',
-            semanticFormatterCallback: (value) => '${(value * 100).round()}%',
-            onChanged: onChanged,
-            onChangeEnd: onDecided,
+          // 吹き出しを画面全体に重ねると、iOS ではスクロールしたあとに読み上げの要素が全部消える。
+          Overlay.wrap(
+            clipBehavior: Clip.none,
+            child: Slider(
+              value: threshold.clamp(_min, 1),
+              min: _min,
+              divisions: 10,
+              label: '$percent%',
+              semanticFormatterCallback: (value) => '${(value * 100).round()}%',
+              onChanged: onChanged,
+              onChangeEnd: onDecided,
+            ),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

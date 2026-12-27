@@ -47,3 +47,67 @@ jobs:
 
       - name: テスト
         run: flutter test
+
+  # iOS のビルドは main への push では試さない。Mac の空き待ちの間、同じ concurrency の
+  # 次の push の「Flutter Test」まで待たされるため。
+  ios-changes:
+    name: iOS に関わる変更の確認
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      needs-build: ${{ steps.check.outputs.needs-build }}
+
+    steps:
+      # PR では main に取り込んだ後の形が渡され、1 つ目の親（HEAD^1）が main になる。
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: 変更されたファイルを確認
+        id: check
+        run: |
+          needs_build=$(./scripts/needs-ios-build.sh 'HEAD^1')
+          echo "iOS のビルドが必要か: $needs_build"
+          echo "needs-build=$needs_build" >> "$GITHUB_OUTPUT"
+
+  ios-build:
+    name: iOS Build
+    needs: ios-changes
+    # 確認が失敗すると値が空になる。見逃さないよう、false と分かったときだけ飛ばす。
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.ios-changes.outputs.needs-build != 'false' }}
+    # 配信（cd.yml）と同じ環境にそろえる。
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version-file: frontend/.fvmrc
+          cache: true
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          bundler-cache: true
+
+      - name: Xcode の版を表示
+        run: xcodebuild -version
+
+      # 広告 ID は Google が公開しているテスト用の値。
+      - name: git に入れていない設定ファイルをダミーで用意
+        working-directory: frontend
+        run: |
+          echo 'ADMOB_BANNER_AD_UNIT_ID=ca-app-pub-3940256099942544/2934735716' > .env
+
+      # bundle exec を付けないと、配信とは違う版の CocoaPods が使われる。
+      - name: 署名なしでリリースビルド
+        working-directory: frontend
+        run: bundle exec flutter build ios --release --no-codesign

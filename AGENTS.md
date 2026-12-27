@@ -13,7 +13,7 @@ SubsLife は、サブスク管理と手入力の家計簿を 1 つにした Flut
   - `test/`: `lib/` と同じ形に並べたテスト
 - `docs/`: 構成のルールと App Store 提出の手順。`00_基本設計書.md` は当初の構想で、AI 機能や課金など今のアプリに無いものを含む
 - `design/`: アイコンと起動画面の元データ。作り直す手順は [design/README.md](design/README.md)
-- `scripts/`: 構成と機密情報の検査
+- `scripts/`: 構成と機密情報の検査、iOS のビルドが要る変更かの判定
 - `tools/appstore/`: App Store の掲載画像・掲載文・審査申請の道具
 
 層の分け方、依存のルール、画面を足す手順、変えてはいけない保存名は [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) が正です。コードを変える前に読んでください。
@@ -39,6 +39,7 @@ fvm flutter test
 ## CI と配信
 
 - CI（`.github/workflows/ci.yml`）が `flutter analyze` と `flutter test` を、Guards（`guards.yml`）が上の 2 つの検査を、PR と `main` への push で実行します。
+- iOS のビルドに関わる変更がある PR では、CI が署名なしのリリースビルド（「iOS Build」）も試します。対象のファイルは `scripts/needs-ios-build.sh` にあり、ビルドに効くファイルを足したらここにも足します。`main` への push では動きません。手で試すときは `gh workflow run ci.yml --ref <ブランチ>` を実行します。
 - TestFlight への配信は手動です。`main` に入れただけでは配信しません。上げたいときに、GitHub の Actions で「CD」（`cd.yml`）の「Run workflow」を `main` で押すか、`gh workflow run cd.yml --ref main` を実行します。`main` 以外のブランチを選んでも配信しません。
 
 ## コーディング規約

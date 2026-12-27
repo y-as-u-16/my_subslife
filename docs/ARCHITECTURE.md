@@ -50,7 +50,7 @@ frontend/lib/
 ```
 
 - **正本は Repository が 1 つだけ持ちます。** Repository は画面ごとではなく、サブスク・支出・予算・表示言語というデータのまとまりごとに作ります。どこかの画面で変えると `changes` で全部の ViewModel に伝わるので、ホームや分析もすぐに変わります。
-- **ViewModel は画面ごとに 1 つです。** 画面に出す値への集計、入力の検証、保存中かどうかを持ちます。`ViewModel`（`ChangeNotifier`）を継承し、`provider` で画面に渡します。色やアイコンは持ちません。
+- **ViewModel は画面ごとに 1 つです。** 画面に出す値への集計、入力の検証、保存中かどうかを持ちます。`ViewModel`（`ChangeNotifier`）を継承し、`provider` で画面に渡します。色やアイコンは持ちません。表示言語の `LanguageViewModel` だけは、全画面で使うのでアプリの根元に 1 つ置きます。
 - **画面は ViewModel の値を並べるだけです。** ダイアログや画面の移動、アニメーションは画面の側に置きます。
 - **UseCase は作りません。** 複数の ViewModel で重なる計算だけを、`SubscriptionSummary` のように `domain` の関数へ移します。
 
@@ -80,7 +80,7 @@ frontend/lib/
 
 - **文言を足す・直すとき:** 2 つの ARB を直し、`frontend/` で `fvm flutter gen-l10n` を実行して、できた `core/l10n/generated/` も一緒にコミットします。画面では `context.l10n.<名前>` で使います。
 - **`domain` と ViewModel は文言を持ちません。** 列挙型や入力エラーの種類だけを返し、`presentation` の `*_labels.dart` で文言に変えます。
-- **日付と金額の形は `core/format` にまとめます。** 画面で `DateFormat` を直接使うと、言語を切り替えても前の形が残ります。
+- **日付と金額の形は `core/format` にまとめます。** 画面で `DateFormat` や `NumberFormat` を直接使うと、言語を切り替えても前の形が残ります。
 - **言語の決まり方:** 設定画面で選んだ言語、無ければ端末の言語、どちらも日本語・英語でなければ英語です。描画の前に読むので、別の言語が一瞬見えることはありません。
 - **言語を増やすとき:** ARB を足し、`AppLanguage` と、`ios/Runner/Info.plist` の `CFBundleLocalizations` にも足します。
 

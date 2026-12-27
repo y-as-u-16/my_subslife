@@ -19,4 +19,8 @@ String? formatAmountInput(double? amount) {
 extension YenLabel on AppLocalizations {
   /// 円の印まで付けた金額。印の形と位置は言語で変わる。
   String yenLabel(double amount) => amountYen(formatAmount(amount));
+
+  /// グラフの目盛りに使う、短い金額。日本語は「5万」、英語は「50K」になる。
+  String compactAmountLabel(double amount) =>
+      NumberFormat.compact(locale: localeName).format(amount.round());
 }

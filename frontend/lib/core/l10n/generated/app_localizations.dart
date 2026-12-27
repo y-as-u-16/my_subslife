@@ -233,7 +233,7 @@ abstract class AppLocalizations {
   /// サブスクの引き落とし。カレンダーの印の説明と、予定の種類に出す
   ///
   /// In en, this message translates to:
-  /// **'Payment'**
+  /// **'Subscription'**
   String get commonBilling;
 
   /// No description provided for @commonExpense.
@@ -263,7 +263,7 @@ abstract class AppLocalizations {
   /// 引き落とし日の丸の読み上げ
   ///
   /// In en, this message translates to:
-  /// **'Day {day}'**
+  /// **'Billing day {day}'**
   String commonBillingDay(int day);
 
   /// amount は桁を区切ったあとの数字。数字の後ろの部分は小さく出す
@@ -341,7 +341,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeDaysLeft.
   ///
   /// In en, this message translates to:
-  /// **'{days, plural, =1{in 1 day} other{in {days} days}}'**
+  /// **'{days, plural, =1{tomorrow} other{in {days} days}}'**
   String homeDaysLeft(int days);
 
   /// No description provided for @homeDueToday.
@@ -383,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeBudgetWarning.
   ///
   /// In en, this message translates to:
-  /// **'Careful: left in budget'**
+  /// **'Running low: left in budget'**
   String get homeBudgetWarning;
 
   /// No description provided for @homeBudgetExceeded.
@@ -497,7 +497,7 @@ abstract class AppLocalizations {
   /// No description provided for @subscriptionPriceUnitCustom.
   ///
   /// In en, this message translates to:
-  /// **'/ custom'**
+  /// **'/ cycle'**
   String get subscriptionPriceUnitCustom;
 
   /// No description provided for @subscriptionFormAddTitle.
@@ -545,7 +545,7 @@ abstract class AppLocalizations {
   /// No description provided for @subscriptionFormCustomDaysUnit.
   ///
   /// In en, this message translates to:
-  /// **'days'**
+  /// **'day(s)'**
   String get subscriptionFormCustomDaysUnit;
 
   /// No description provided for @subscriptionFormStartDate.
@@ -821,7 +821,7 @@ abstract class AppLocalizations {
   /// No description provided for @expenseBreakdown.
   ///
   /// In en, this message translates to:
-  /// **'Manual {manual} · Subscriptions {subscription}'**
+  /// **'Manual: {manual} · Subscriptions: {subscription}'**
   String expenseBreakdown(int manual, int subscription);
 
   /// No description provided for @expenseFormAddTitle.
@@ -1103,7 +1103,7 @@ abstract class AppLocalizations {
   /// No description provided for @budgetWarningSection.
   ///
   /// In en, this message translates to:
-  /// **'Alert'**
+  /// **'Budget alerts'**
   String get budgetWarningSection;
 
   /// No description provided for @budgetWarningTitle.

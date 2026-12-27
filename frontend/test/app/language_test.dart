@@ -103,6 +103,37 @@ void main() {
     expect(find.text('6月18日(水)の予定'), findsOneWidget);
   });
 
+  testWidgets('英語の端末でも日本語を選べて、「端末の設定に従う」に戻せる', (tester) async {
+    await app.launch(tester, deviceLocales: const [Locale('en', 'US')]);
+    await chooseLanguage(tester, '日本語', settings: 'Settings');
+    expect(find.text('設定'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('端末の設定に従う'));
+    expect(find.text('Settings'), findsOneWidget);
+    expect(japaneseOnScreen(tester), {'日本語'});
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getString('app_language'), 'system');
+  });
+
+  testWidgets('日本語を選んであれば、英語の端末で開き直しても日本語', (tester) async {
+    SharedPreferences.setMockInitialValues({'app_language': 'ja'});
+    await app.launch(tester, deviceLocales: const [Locale('en', 'US')]);
+    expect(find.text('ホーム'), findsOneWidget);
+  });
+
+  testWidgets('英語でも、端末が 24 時間表示なら午前・午後を付けない', (tester) async {
+    tester.platformDispatcher.alwaysUse24HourFormatTestValue = true;
+    addTearDown(tester.platformDispatcher.clearAlwaysUse24HourTestValue);
+    await createData(tester);
+    await app.launch(tester, deviceLocales: const [Locale('en', 'US')]);
+    await openTab(tester, 'Expenses');
+    await tapAndSettle(tester, find.text('Lunch'));
+    expect(find.text('Jun 18, 2025 09:00'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('Edit'));
+    expect(find.text('Jun 18, 2025 09:00'), findsOneWidget);
+  });
+
   testWidgets('前の言語で出した知らせは、切り替えると消える', (tester) async {
     await app.launch(tester);
     await tapAndSettle(tester, find.byTooltip('設定'));
@@ -180,7 +211,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField).at(2), '14');
       await tapAndSettle(tester, find.text('Add'));
       expect(find.text('Subscription added'), findsOneWidget);
-      expect(find.text('¥980 / custom'), findsOneWidget);
+      expect(find.text('¥980 / cycle'), findsOneWidget);
       expectNoJapanese(tester);
       await waitForSnackBarToClose(tester);
 

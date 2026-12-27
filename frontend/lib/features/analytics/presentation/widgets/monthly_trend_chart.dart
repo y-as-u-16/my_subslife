@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:subslife/core/format/amount_format.dart';
 import 'package:subslife/core/format/date_format.dart';
 import 'package:subslife/core/l10n/l10n.dart';
@@ -114,7 +113,6 @@ class MonthlyTrendChart extends StatelessWidget {
     TextStyle? style,
     double interval,
   ) {
-    final amountFormat = NumberFormat.compact(locale: l10n.localeName);
     return FlTitlesData(
       rightTitles: const AxisTitles(),
       topTitles: const AxisTitles(),
@@ -138,7 +136,7 @@ class MonthlyTrendChart extends StatelessWidget {
           reservedSize: 52,
           getTitlesWidget: (value, meta) => SideTitleWidget(
             meta: meta,
-            child: Text(amountFormat.format(value.round()), style: style),
+            child: Text(l10n.compactAmountLabel(value), style: style),
           ),
         ),
       ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:subslife/app/app.dart';
 import 'package:subslife/app/app_dependencies.dart';
 import 'package:subslife/app/launch_splash.dart';
@@ -15,15 +14,12 @@ import 'package:subslife/features/subscription/domain/subscription_draft.dart';
 Future<void> main() async {
   final launch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('ja_JP');
-  await initializeDateFormatting('en_US');
 
-  final dependencies = AppDependencies(
+  final dependencies = await AppDependencies.prepare(
     database: AppDatabase(),
     clock: () => DateTime(2026, 12, 18),
     ads: const _NoAds(),
   );
-  await dependencies.language.load();
   await _seed(dependencies);
   runApp(
     SubsLifeApp(

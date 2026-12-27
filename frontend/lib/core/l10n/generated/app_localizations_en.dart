@@ -75,7 +75,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonCategory => 'Category';
 
   @override
-  String get commonBilling => 'Payment';
+  String get commonBilling => 'Subscription';
 
   @override
   String get commonExpense => 'Expense';
@@ -101,7 +101,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String commonBillingDay(int day) {
-    return 'Day $day';
+    return 'Billing day $day';
   }
 
   @override
@@ -153,7 +153,7 @@ class AppLocalizationsEn extends AppLocalizations {
       days,
       locale: localeName,
       other: 'in $days days',
-      one: 'in 1 day',
+      one: 'tomorrow',
     );
     return '$_temp0';
   }
@@ -177,7 +177,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeBudgetLeft => 'Left in budget';
 
   @override
-  String get homeBudgetWarning => 'Careful: left in budget';
+  String get homeBudgetWarning => 'Running low: left in budget';
 
   @override
   String get homeBudgetExceeded => 'Over budget by';
@@ -245,7 +245,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionPriceUnitYearly => '/ yr';
 
   @override
-  String get subscriptionPriceUnitCustom => '/ custom';
+  String get subscriptionPriceUnitCustom => '/ cycle';
 
   @override
   String get subscriptionFormAddTitle => 'Add subscription';
@@ -269,7 +269,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionFormCustomDaysHint => 'Number of days (e.g. 14)';
 
   @override
-  String get subscriptionFormCustomDaysUnit => 'days';
+  String get subscriptionFormCustomDaysUnit => 'day(s)';
 
   @override
   String get subscriptionFormStartDate => 'Start date';
@@ -422,7 +422,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String expenseBreakdown(int manual, int subscription) {
-    return 'Manual $manual · Subscriptions $subscription';
+    return 'Manual: $manual · Subscriptions: $subscription';
   }
 
   @override
@@ -569,7 +569,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetPresetPremium => 'Premium';
 
   @override
-  String get budgetWarningSection => 'Alert';
+  String get budgetWarningSection => 'Budget alerts';
 
   @override
   String get budgetWarningTitle => 'When to warn';

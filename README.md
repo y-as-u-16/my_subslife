@@ -102,7 +102,7 @@ fvm flutter test
 ./scripts/check-no-secrets.sh
 ```
 
-どちらも GitHub Actions が PR ごとに実行します。`main` に入ると TestFlight へ配信します（文書やテストだけの変更は除く）。
+どちらも GitHub Actions が PR ごとに実行します。TestFlight への配信は自動では行わず、上げたいときに手動で行います（やり方は [AGENTS.md](AGENTS.md) の「CI と配信」）。
 
 変更するときは、先に Issue を立て、`fix/25-admob-account` のような `<type>/<Issue番号>-<短い名前>` のブランチで作業して PR を出します。
 

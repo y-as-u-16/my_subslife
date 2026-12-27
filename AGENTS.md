@@ -39,7 +39,7 @@ fvm flutter test
 ## CI と配信
 
 - CI（`.github/workflows/ci.yml`）が `flutter analyze` と `flutter test` を、Guards（`guards.yml`）が上の 2 つの検査を、PR と `main` への push で実行します。
-- `main` に入ると、CD（`cd.yml`）が TestFlight へ配信します。文書やテストだけの変更は、`paths-ignore` で配信の対象外です。
+- TestFlight への配信は手動です。`main` に入れただけでは配信しません。上げたいときに、GitHub の Actions で「CD」（`cd.yml`）の「Run workflow」を `main` で押すか、`gh workflow run cd.yml --ref main` を実行します。`main` 以外のブランチを選んでも配信しません。
 
 ## コーディング規約
 

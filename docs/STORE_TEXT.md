@@ -19,8 +19,6 @@
 
 URL のページは紹介サイトにある。変えるときは、先にページが開けることを確かめる。
 
-掲載文だけの変更は、main にマージしても TestFlight へ配信されない。
-
 ## 2. App Store Connect に登録する
 
 先に要るもの: `bundle install`（リポジトリ直下）、1Password の `op` コマンド、`frontend/ios/.env.fastlane`（作り方は [SCREENSHOTS.md](SCREENSHOTS.md) の 3）。

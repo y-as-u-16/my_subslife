@@ -42,6 +42,8 @@ App Store Connect API の鍵では変えられない（[fastlane の説明](http
 
 ## 3. 審査に申請する
 
+申請するビルドは、先に TestFlight へ手動で配信しておく（やり方は [AGENTS.md](../AGENTS.md) の「CI と配信」）。
+
 まず、申請する内容を表示する。何も変えない。
 
 ```bash

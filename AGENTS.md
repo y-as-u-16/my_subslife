@@ -1,6 +1,6 @@
 # Repository Guidelines
 
-SubsLife は、サブスク管理と手入力の家計簿を 1 つにした Flutter アプリです。データは端末内の SQLite と `shared_preferences` だけに保存し、ログインやクラウド同期はありません。外部と通信するのは広告（AdMob）です。
+SubsLife は、サブスク管理と手入力の家計簿を 1 つにした Flutter アプリです。データは端末内の SQLite と `shared_preferences` だけに保存し、ログインやクラウド同期はありません。外部と通信するのは、広告（AdMob）と為替レートの取得（Frankfurter）だけです。レートは、合計と違う通貨のサブスクがあるときだけ 1 日 1 回まで取り、利用者の金額やサブスク名は送りません。
 
 配信しているのは iOS 版だけです。Android 版は出しません。`frontend/` の `android/`・`web/`・`macos/`・`linux/`・`windows/` は配信に使いませんが、消さないでください。`android/` の起動画面の色は、テスト（`frontend/test/app/launch_colors_test.dart`）がアプリの色と照合しています。
 

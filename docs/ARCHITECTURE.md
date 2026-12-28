@@ -9,12 +9,13 @@ SubsLife は、機能ごとにフォルダを分け、その中を `domain`・`d
 ```
 frontend/lib/
 ├── main.dart          起動の順番（.env → 日付の書式 → 表示言語 → 画面）
-├── app/               組み立て（AppDependencies）、MaterialApp、起動の表示、下のタブ、広告の確認を始める時機
+├── app/               組み立て（AppDependencies）、MaterialApp、起動の表示、下のタブ、広告の確認とレートの取得を始める時機
 ├── core/              機能をまたいで使うもの
 │   ├── ads/           広告と、その前の同意・追跡の確認（ADS.md）
 │   ├── database/      SQLite への接続とテーブル
 │   ├── format/        金額と日付の表示
 │   ├── l10n/          日本語と英語の文言
+│   ├── money/         通貨と、通貨の付いた金額
 │   ├── presentation/  ViewModel の土台
 │   ├── repository/    Repository が持つ状態の形と、それを配る仕組み
 │   ├── theme/         色とテーマ
@@ -24,7 +25,8 @@ frontend/lib/
     ├── subscription/  サブスク
     ├── expense/       家計簿
     ├── budget/        予算
-    ├── settings/      設定（表示言語と、予算の設定をまとめた画面）
+    ├── currency/      合計の通貨、為替レート、換算
+    ├── settings/      設定（表示言語と、予算・通貨の設定をまとめた画面）
     ├── home/          ホーム（presentation だけ）
     ├── calendar/      カレンダー（presentation だけ）
     └── analytics/     分析（presentation だけ）
@@ -49,8 +51,8 @@ frontend/lib/
 画面 ◀─通知── ViewModel ◀──changes── Repository
 ```
 
-- **正本は Repository が 1 つだけ持ちます。** Repository は画面ごとではなく、サブスク・支出・予算・表示言語というデータのまとまりごとに作ります。どこかの画面で変えると `changes` で全部の ViewModel に伝わるので、ホームや分析もすぐに変わります。
-- **ViewModel は画面ごとに 1 つです。** 画面に出す値への集計、入力の検証、保存中かどうかを持ちます。`ViewModel`（`ChangeNotifier`）を継承し、`provider` で画面に渡します。色やアイコンは持ちません。表示言語の `LanguageViewModel` だけは、全画面で使うのでアプリの根元に 1 つ置きます。
+- **正本は Repository が 1 つだけ持ちます。** Repository は画面ごとではなく、サブスク・支出・予算・合計の通貨と為替レート・表示言語というデータのまとまりごとに作ります。どこかの画面で変えると `changes` で全部の ViewModel に伝わるので、ホームや分析もすぐに変わります。
+- **ViewModel は画面ごとに 1 つです。** 画面に出す値への集計、入力の検証、保存中かどうかを持ちます。`ViewModel`（`ChangeNotifier`）を継承し、`provider` で画面に渡します。色やアイコンは持ちません。表示言語の `LanguageViewModel` と、合計の通貨とレートの `CurrencyViewModel` だけは、いくつもの画面で使うのでアプリの根元に 1 つずつ置きます。
 - **画面は ViewModel の値を並べるだけです。** ダイアログや画面の移動、アニメーションは画面の側に置きます。
 - **UseCase は作りません。** 複数の ViewModel で重なる計算だけを、`SubscriptionSummary` のように `domain` の関数へ移します。
 
@@ -58,9 +60,9 @@ frontend/lib/
 
 | # | ルール | 理由 |
 | --- | --- | --- |
-| 1 | `domain` は純粋な Dart だけで書く。使えるのは `dart:` の基本ライブラリ、`core/repository`、`core/time`、`domain` だけ | 画面や保存先の都合が計算に混ざらず、速くテストできる |
+| 1 | `domain` は純粋な Dart だけで書く。使えるのは `dart:` の基本ライブラリ、`core/money`、`core/repository`、`core/time`、`domain` だけ | 画面や保存先の都合が計算に混ざらず、速くテストできる |
 | 2 | `presentation` は `data`、`core/database`、保存用のパッケージを参照しない | 画面がデータベースの形に縛られない |
-| 3 | ViewModel が使えるのは `core/presentation`・`core/repository`・`core/time`・`domain` だけ | 画面を起動せずにテストできる |
+| 3 | ViewModel が使えるのは `core/money`・`core/presentation`・`core/repository`・`core/time`・`domain` だけ | 画面を起動せずにテストできる |
 | 4 | 画面と部品は Repository を参照しない。使うのは ViewModel | 保存の経路が画面ごとに増えない |
 | 5 | `data` は `presentation` と画面用の Flutter ライブラリを参照しない。ほかの機能の `data` も使わない | 機能どうしが実装で絡まない |
 | 6 | `core` は `features` と `app` を参照しない。`features` は `app` を参照しない。保存用のパッケージや保存先に触れる `core` は `database` だけ | 共通の部品が特定の機能に引きずられない。画面が共通部品を経由して保存先に触れない |
@@ -73,7 +75,16 @@ frontend/lib/
 
 - **`presentation` どうしは、機能をまたいで参照できます。** 画面の移動と、カテゴリの色・アイコン（`subscription_style.dart`・`expense_style.dart`）を共有するためです。
 - **`CalendarEvent` は、カレンダーの ViewModel が使います（ルール 3）。** 部品ではなく、サブスクと支出を 1 つの一覧に並べるための値です。
-- **`app/ads_preparer.dart` は、Repository を直接読みます（ルール 4）。** 画面ではなく、記録があるかを見て広告の確認を始める、組み立ての一部です。
+- **`app/ads_preparer.dart` は、Repository を直接読みます（ルール 4）。** 画面ではなく、記録があるかを見て広告の確認を始める、組み立ての一部です。`app/exchange_rates_refresher.dart` も同じ理由で、換算が要るかを見てレートを取ります。
+
+## 通貨と換算
+
+- **通貨を持つのはサブスクだけです。** 支出と予算は数字だけを保存し、合計の通貨の金額として扱います。合計の通貨を変えても換算しないので、変える前に画面で知らせます。
+- **金額は `Money` で渡します。** 換算した金額は `isApproximate` が真になり、`moneyLabel` が「約」を付けます。`Money` を作らずに数字だけを足すと、円とドルが混ざります。
+- **換算は `MoneyConverter` だけで行います。** レートが無くて換算できないものは、0 円や 1:1 で足さず、`MoneyTotal.missingCount` に数えて画面に出します。
+- **レートは最後に取れた 1 つだけを保存し、過去の月にも使います。** 応答の形や値がおかしいときと、取れないときは、前回のレートを残します。
+- **レートを取るのは、合計と違う通貨のサブスクがあるときだけです。** 成功したらその日はもう取りません。失敗したら 1 分以上空けて、アプリに戻ったときや記録が変わったときにやり直します。
+- **通貨を増やすとき:** `Currency` に足すと、`switch` の書き漏らしが解析エラーになります。1 ドルあたりのレートは、足した通貨の分も自動で取りに行きます。保存済みのレートには足した通貨が無いので、次に取れるまで換算できません。
 
 ## 文言と言語
 
@@ -92,8 +103,8 @@ frontend/lib/
 すでに使っている人のデータを読めなくなるので、次の名前は変えません。
 
 - SQLite のファイル名 `subslife.db`、テーブル `subscriptions`・`expense_entries` とその列
-- 端末の設定のキー `monthly_budget`・`budget_warning_threshold`・`app_language`
-- `BillingCycle`・`AppLanguage` などの列挙型の `value`
+- 端末の設定のキー `monthly_budget`・`budget_warning_threshold`・`app_language`・`total_currency`・`exchange_rates`
+- `BillingCycle`・`AppLanguage` などの列挙型の `value` と、`Currency` の `code`
 
 `cloud_sync_enabled`（やめたクラウド同期）と `budget_notification_enabled`（通知の仕組みができるまで隠した予算通知）は、今は読み書きしません。使っていた人の端末に値が残っているので、別の意味で使い回しません。
 

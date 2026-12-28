@@ -52,7 +52,8 @@ jobs:
         run: |
           printf '%s' "$DOTENV_BASE64" | base64 --decode > .env
 
-          # ダミーや空のまま配信すると、広告が出ないビルドが届いてしまう。
+          # TestFlight では常にテスト広告が出るので、ここで止めないと App Store に出すまで気づけない。
+          # 空のままなら広告が出ず、テスト用の ID なら利用者にテスト広告が出てしまう。
           if ! grep -qE '^ADMOB_BANNER_AD_UNIT_ID=.*ca-app-pub-[0-9]+/[0-9]+' .env || grep -q 'ca-app-pub-3940256099942544' .env; then
             echo '::error::DOTENV_BASE64 に本番の広告 ID がありません'
             exit 1

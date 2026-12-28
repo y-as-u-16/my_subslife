@@ -10,7 +10,8 @@ import 'package:subslife/core/widgets/hero_scaffold.dart';
 import 'package:subslife/core/widgets/list_row.dart';
 import 'package:subslife/core/widgets/round_icon_button.dart';
 import 'package:subslife/core/widgets/section_card.dart';
-import 'package:subslife/core/widgets/yen_text.dart';
+import 'package:subslife/core/widgets/money_text.dart';
+import 'package:subslife/features/currency/presentation/widgets/rate_note.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/presentation/subscription_form_screen.dart';
 import 'package:subslife/features/subscription/presentation/subscription_labels.dart';
@@ -25,6 +26,7 @@ class SubscriptionScreen extends StatelessWidget {
   Widget build(BuildContext context) => ChangeNotifierProvider(
     create: (context) => SubscriptionListViewModel(
       repository: context.read(),
+      currency: context.read(),
       clock: context.read(),
       dayChanges: context.read(),
     ),
@@ -112,14 +114,18 @@ class _SubscriptionViewState extends State<_SubscriptionView> {
     children: [
       HeroFigure(
         label: context.l10n.subscriptionPerMonth,
-        value: YenText(viewModel.monthlyTotal, style: context.heroValueStyle),
+        value: MoneyText(
+          viewModel.monthlyTotal.money,
+          style: context.heroValueStyle,
+        ),
       ),
       Text(
         context.l10n.subscriptionPerYear(
-          context.l10n.yenLabel(viewModel.yearlyTotal),
+          context.l10n.moneyLabel(viewModel.yearlyTotal),
         ),
         style: context.heroLabelStyle,
       ),
+      RateNote(viewModel.monthlyTotal),
     ],
   );
 
@@ -162,11 +168,14 @@ class _SubscriptionViewState extends State<_SubscriptionView> {
     return ListRow(
       leading: RowCircle.icon(subscription.category.icon),
       title: subscription.name,
-      subtitle: context.l10n.subscriptionNextDate(
-        viewModel.nextBillingDateOf(subscription),
-      ),
-      trailing: YenText(
-        subscription.price,
+      subtitle: subscription.status == SubscriptionStatus.cancelled
+          ? subscription.category.label(context.l10n)
+          : context.l10n.subscriptionNextDate(
+              viewModel.nextBillingDateOf(subscription),
+            ),
+      trailing: RowMoney(
+        subscription.charge,
+        converted: viewModel.convertedChargeOf(subscription),
         unit: subscription.billingCycle.priceUnit(context.l10n),
       ),
       onTap: () => _openForm(subscription),

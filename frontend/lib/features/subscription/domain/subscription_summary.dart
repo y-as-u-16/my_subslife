@@ -1,4 +1,6 @@
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/core/time/date_only.dart';
+import 'package:subslife/features/currency/domain/money_converter.dart';
 import 'package:subslife/features/subscription/domain/billing_schedule.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 
@@ -24,16 +26,23 @@ extension SubscriptionSummary on Iterable<Subscription> {
   List<Subscription> withStatus(SubscriptionStatus status) =>
       where((item) => item.status == status).toList();
 
-  double get totalMonthlyPrice =>
-      fold(0, (sum, item) => sum + item.monthlyPrice);
+  MoneyTotal monthlyTotal(MoneyConverter converter) =>
+      converter.total(map((item) => item.monthlyCharge));
 
-  /// カテゴリごとの月額換算。合計は [totalMonthlyPrice] と一致する。
-  Map<SubscriptionCategory, double> get monthlyPriceByCategory {
-    final prices = <SubscriptionCategory, double>{};
-    for (final item in this) {
-      prices[item.category] = (prices[item.category] ?? 0) + item.monthlyPrice;
-    }
-    return prices;
+  /// カテゴリごとの月額換算。足すと [monthlyTotal] になる。
+  ///
+  /// 1 件も換算できないカテゴリは、0 と出さずに外す。
+  Map<SubscriptionCategory, Money> monthlyAmounts(MoneyConverter converter) {
+    final convertible = where(
+      (item) => converter.convert(item.charge) != null,
+    ).toList();
+    return {
+      for (final category in convertible.map((item) => item.category).toSet())
+        category: convertible
+            .where((item) => item.category == category)
+            .monthlyTotal(converter)
+            .money,
+    };
   }
 
   /// 契約中のうち、今日から 7 日後までに請求されるもの。支払いの近い順。

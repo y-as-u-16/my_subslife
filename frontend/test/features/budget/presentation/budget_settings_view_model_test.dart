@@ -1,11 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/features/budget/domain/budget_settings.dart';
 import 'package:subslife/features/budget/presentation/budget_settings_view_model.dart';
 
+import '../../../support/fake_rates.dart';
 import '../../../support/fake_repositories.dart';
+import '../../../support/samples.dart';
 
 void main() {
   late FakeBudgetRepository repository;
+  late FakeCurrencyRepository currency;
   late BudgetSettingsViewModel viewModel;
   late int notifications;
 
@@ -16,12 +20,15 @@ void main() {
         warningThreshold: 0.6,
       );
     notifications = 0;
-    viewModel = BudgetSettingsViewModel(repository: repository)
-      ..addListener(() => notifications++);
+    currency = FakeCurrencyRepository();
+    viewModel = BudgetSettingsViewModel(
+      repository: repository,
+      currency: currency,
+    )..addListener(() => notifications++);
   });
 
   test('保存済みの予算を出す', () {
-    expect(viewModel.monthlyBudget, 50000);
+    expect(viewModel.monthlyBudget, yen(50000));
   });
 
   test('保存済みの警告の割合を、開いたときから出す', () {
@@ -36,12 +43,43 @@ void main() {
     expect(viewModel.parseBudget('-1'), isNull);
   });
 
+  test('合計の通貨を変えると、決めた予算は数字のまま、通貨だけが変わる', () async {
+    await currency.setTotalCurrency(Currency.usd);
+
+    expect(notifications, 1);
+    expect(viewModel.monthlyBudget, dollars(50000));
+  });
+
+  test('予算を決めていなければ、通貨に合う目安を出す', () {
+    repository.settings = const BudgetSettings();
+    expect(viewModel.monthlyBudget, yen(100000));
+
+    currency.totalCurrency = Currency.usd;
+    expect(viewModel.monthlyBudget, dollars(600));
+  });
+
+  test('編集中に合計の通貨を変えると、入力を捨てて閉じる', () async {
+    viewModel.startEditing();
+
+    await currency.setTotalCurrency(Currency.usd);
+
+    expect(viewModel.isEditing, isFalse);
+  });
+
+  test('編集中にレートが届いても、編集を続ける', () async {
+    viewModel.startEditing();
+
+    currency.receive(yenRate(160));
+
+    expect(viewModel.isEditing, isTrue);
+  });
+
   test('保存すると編集を終える', () async {
     viewModel.startEditing();
 
     await viewModel.saveBudget(80000);
 
-    expect(viewModel.monthlyBudget, 80000);
+    expect(viewModel.monthlyBudget, yen(80000));
     expect(viewModel.isEditing, isFalse);
   });
 
@@ -50,12 +88,12 @@ void main() {
     repository.error = '書き込めない';
 
     await expectLater(viewModel.saveBudget(80000), throwsException);
-    expect(viewModel.monthlyBudget, 50000);
+    expect(viewModel.monthlyBudget, yen(50000));
     expect(viewModel.isEditing, isTrue);
 
     repository.error = null;
     await viewModel.saveBudget(80000);
-    expect(viewModel.monthlyBudget, 80000);
+    expect(viewModel.monthlyBudget, yen(80000));
   });
 
   test('編集をやめても予算は変わらない', () {
@@ -64,7 +102,7 @@ void main() {
       ..cancelEditing();
 
     expect(viewModel.isEditing, isFalse);
-    expect(viewModel.monthlyBudget, 50000);
+    expect(viewModel.monthlyBudget, yen(50000));
   });
 
   test('よく使う金額は、選ぶとすぐ保存する', () async {
@@ -110,6 +148,6 @@ void main() {
     await repository.setMonthlyBudget(70000);
 
     expect(notifications, 1);
-    expect(viewModel.monthlyBudget, 70000);
+    expect(viewModel.monthlyBudget, yen(70000));
   });
 }

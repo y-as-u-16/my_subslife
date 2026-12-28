@@ -1,12 +1,16 @@
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/time/clock.dart';
 import 'package:subslife/core/time/date_only.dart';
 import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
+import 'package:subslife/features/currency/domain/currency_repository.dart';
+import 'package:subslife/features/currency/domain/money_converter.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/domain/expense_repository.dart';
 import 'package:subslife/features/expense/domain/expense_summary.dart';
 import 'package:subslife/features/subscription/domain/billing_schedule.dart';
+import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/domain/subscription_repository.dart';
 import 'package:subslife/features/subscription/domain/subscription_summary.dart';
 
@@ -14,15 +18,18 @@ class CalendarViewModel extends ViewModel {
   CalendarViewModel({
     required SubscriptionRepository subscriptions,
     required ExpenseRepository expenses,
+    required CurrencyRepository currency,
     required Clock clock,
     required DayChanges dayChanges,
   }) : _subscriptions = subscriptions,
        _expenses = expenses,
+       _currency = currency,
        _clock = clock,
        _focusedDay = clock(),
        _selectedDay = clock() {
     listenTo(subscriptions.changes);
     listenTo(expenses.changes);
+    listenTo(currency.changes);
     listenTo(dayChanges.stream);
   }
 
@@ -36,6 +43,7 @@ class CalendarViewModel extends ViewModel {
 
   final SubscriptionRepository _subscriptions;
   final ExpenseRepository _expenses;
+  final CurrencyRepository _currency;
   final Clock _clock;
 
   DateTime _focusedDay;
@@ -58,15 +66,17 @@ class CalendarViewModel extends ViewModel {
   int get monthlyPaymentCount =>
       _monthlyBillings.length + _monthlyExpenses.length;
 
-  double get monthlyPaymentTotal =>
-      _monthlyBillings.fold(0.0, (sum, billing) => sum + billing.amount) +
-      _monthlyExpenses.totalAmount;
+  MoneyTotal get monthlyPaymentTotal => _currency.converter.total([
+    for (final billing in _monthlyBillings) billing.amount,
+    _moneyOf(_monthlyExpenses.totalAmount),
+  ]);
 
   List<CalendarEvent> eventsOn(DateTime day) => [
     for (final item in _subscriptions.snapshot.items.active)
-      if (item.isBilledOn(day)) SubscriptionEvent(item, date: day.dateOnly),
+      if (item.isBilledOn(day)) _billingOf(item, day.dateOnly),
     for (final item in _expenses.snapshot.items)
-      if (item.date.isSameDate(day)) ExpenseEvent(item),
+      if (item.date.isSameDate(day))
+        ExpenseEvent(item, amount: _moneyOf(item.amount)),
   ]..sort((a, b) => a.date.compareTo(b.date));
 
   void selectDay(DateTime day, {required DateTime focusedDay}) {
@@ -108,10 +118,18 @@ class CalendarViewModel extends ViewModel {
     final now = _clock();
     return [
       for (final item in _subscriptions.snapshot.items.active)
-        for (final date in item.billingDatesIn(now))
-          SubscriptionEvent(item, date: date),
+        for (final date in item.billingDatesIn(now)) _billingOf(item, date),
     ];
   }
+
+  SubscriptionEvent _billingOf(Subscription subscription, DateTime date) =>
+      SubscriptionEvent(
+        subscription,
+        date: date,
+        converted: _currency.converter.convertedOf(subscription.charge),
+      );
+
+  Money _moneyOf(double amount) => Money(amount, _currency.totalCurrency);
 
   List<ExpenseEntry> get _monthlyExpenses =>
       _expenses.snapshot.items.inMonth(_clock());

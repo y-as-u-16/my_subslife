@@ -9,6 +9,7 @@ import 'package:subslife/app/app_dependencies.dart';
 import 'package:subslife/core/database/app_database.dart';
 
 import 'fake_ads.dart';
+import 'fake_rates.dart';
 import 'legacy_database.dart';
 
 /// 本物の SQLite につないだアプリ全体を起動する。
@@ -20,6 +21,9 @@ class TestApp {
   final LegacyDatabase database;
   final _appDatabase = AppDatabase();
   int _clockReads = 0;
+
+  /// 為替レートの配信元。はじめは圏外。
+  final server = FakeFrankfurter();
 
   /// 起動してから、時計をどれだけ進めたか。
   Duration elapsed = Duration.zero;
@@ -55,6 +59,7 @@ class TestApp {
       ads: fakeAds.service,
       consent: fakeAds.consent,
       tracking: fakeAds.tracking,
+      rates: server,
     );
     await tester.pumpWidget(SubsLifeApp(dependencies: dependencies));
     if (settles) await settle(tester);

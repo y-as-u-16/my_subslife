@@ -1,4 +1,6 @@
+import 'package:subslife/core/format/amount_format.dart';
 import 'package:subslife/core/l10n/l10n.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/presentation/subscription_form_view_model.dart';
 
@@ -38,12 +40,21 @@ extension BillingCycleLabel on BillingCycle {
 }
 
 extension SubscriptionInputErrorLabel on SubscriptionInputError {
-  String label(AppLocalizations l10n) => switch (this) {
+  /// [currency] は、フォームで選んでいる通貨。
+  String label(AppLocalizations l10n, Currency currency) => switch (this) {
     SubscriptionInputError.nameEmpty => l10n.subscriptionErrorNameEmpty,
     SubscriptionInputError.nameTooLong => l10n.subscriptionErrorNameTooLong,
     SubscriptionInputError.priceEmpty => l10n.subscriptionErrorPriceEmpty,
     SubscriptionInputError.priceInvalid => l10n.subscriptionErrorPriceInvalid,
-    SubscriptionInputError.priceTooLarge => l10n.subscriptionErrorPriceTooLarge,
+    SubscriptionInputError.priceTooManyDecimals => l10n.amountErrorDecimals(
+      currency.decimalDigits,
+    ),
+    SubscriptionInputError.priceTooLarge => l10n.subscriptionErrorPriceTooLarge(
+      l10n.wholeAmountLabel(
+        SubscriptionFormViewModel.maxPriceOf(currency),
+        currency,
+      ),
+    ),
     SubscriptionInputError.daysEmpty => l10n.subscriptionErrorDaysEmpty,
     SubscriptionInputError.daysTooSmall => l10n.subscriptionErrorDaysTooSmall,
     SubscriptionInputError.daysTooLarge => l10n.subscriptionErrorDaysTooLarge,

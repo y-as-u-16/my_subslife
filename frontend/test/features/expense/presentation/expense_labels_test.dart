@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/l10n/l10n.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/presentation/expense_form_view_model.dart';
 import 'package:subslife/features/expense/presentation/expense_labels.dart';
@@ -35,7 +36,7 @@ void main() {
     expect(
       {
         for (final it in ExpenseInputError.values)
-          it: (it.label(ja), it.label(en)),
+          it: (it.label(ja, Currency.jpy), it.label(en, Currency.usd)),
       },
       {
         ExpenseInputError.amountEmpty: ('金額を入力してください', 'Enter an amount'),
@@ -43,9 +44,13 @@ void main() {
           '正しい金額を入力してください',
           'Enter a valid amount',
         ),
+        ExpenseInputError.amountTooManyDecimals: (
+          '小数点以下は入力できません',
+          'Use up to 2 decimal places',
+        ),
         ExpenseInputError.amountTooLarge: (
-          '金額は1,000万円以下で入力してください',
-          'Enter ¥10,000,000 or less',
+          '金額は10,000,000円以下で入力してください',
+          r'Enter $100,000 or less',
         ),
         ExpenseInputError.descriptionEmpty: (
           '説明を入力してください',

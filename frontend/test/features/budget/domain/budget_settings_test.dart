@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/features/budget/domain/budget_settings.dart';
 
 void main() {
@@ -11,6 +12,15 @@ void main() {
     expect(settings.isWarning(80000), isTrue);
     expect(settings.isExceededBy(100000), isFalse);
     expect(settings.isExceededBy(100001), isTrue);
+  });
+
+  test('予算ちょうどなら、小数の計算の誤差があっても超過にしない', () {
+    const settings = BudgetSettings(currency: Currency.usd);
+    const spending = 273.00 + 276.91 + 50.09;
+
+    expect(spending, greaterThan(600));
+    expect(settings.isExceededBy(spending), isFalse);
+    expect(settings.isExceededBy(600.01), isTrue);
   });
 
   test('予算が 0 なら進捗は 0 で、支出があれば超過になる', () {

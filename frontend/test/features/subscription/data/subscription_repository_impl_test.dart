@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/database/app_database.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/features/subscription/data/subscription_repository_impl.dart';
 import 'package:subslife/features/subscription/data/subscription_sqlite_service.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
@@ -47,7 +48,7 @@ void main() {
     expect(item.id, 'sub-1');
     expect(item.name, 'Netflix');
     expect(item.price, 1490);
-    expect(item.currency, 'JPY');
+    expect(item.currency, Currency.jpy);
     expect(item.billingCycle, BillingCycle.custom);
     expect(item.customCycleDays, 14);
     expect(item.startDate, DateTime.parse('2025-01-15T10:20:30.123456'));
@@ -97,6 +98,49 @@ void main() {
       'createdAt': now.toIso8601String(),
       'updatedAt': now.toIso8601String(),
     });
+  });
+
+  test('ドルの料金を、セントまでそのまま保存して読める', () async {
+    await repository.add(
+      subscriptionDraft(price: 9.99, currency: Currency.usd),
+    );
+    final row = (await legacy.rows('subscriptions')).single;
+    expect(row['price'], 9.99);
+    expect(row['currency'], 'USD');
+
+    await repository.load();
+    final item = repository.snapshot.items.single;
+    expect(item.price, 9.99);
+    expect(item.currency, Currency.usd);
+
+    await repository.update(
+      item,
+      subscriptionDraft(price: 9.99, currency: Currency.usd),
+    );
+    expect((await legacy.rows('subscriptions')).single['currency'], 'USD');
+  });
+
+  test('一覧は、登録した順のまま並ぶ', () async {
+    await legacy.create(
+      subscriptions: [
+        subscriptionRow(id: 'z', name: 'Zoom'),
+        subscriptionRow(id: 'a', name: 'Apple', price: 100),
+      ],
+    );
+    await repository.load();
+    await repository.add(subscriptionDraft(name: 'Hulu'));
+    expect(repository.snapshot.items.map((item) => item.id), [
+      'z',
+      'a',
+      'new-id',
+    ]);
+
+    await repository.load();
+    expect(repository.snapshot.items.map((item) => item.id), [
+      'z',
+      'a',
+      'new-id',
+    ]);
   });
 
   test('更新すると、作成日時を残し、消したメモは空になる', () async {

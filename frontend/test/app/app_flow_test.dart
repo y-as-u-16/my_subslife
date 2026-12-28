@@ -76,12 +76,12 @@ void main() {
       await tapAndSettle(tester, find.text('ランチ'));
       await tapAndSettle(tester, find.text('編集'));
       expect(find.text('支出編集'), findsOneWidget);
-      await tester.enterText(find.byType(TextFormField).first, '1500.5');
+      await tester.enterText(find.byType(TextFormField).first, '1500');
       await tapAndSettle(tester, find.text('更新する'));
       expect(find.text('支出を更新しました'), findsOneWidget);
 
       final updated = await app.rows(tester, 'expense_entries');
-      expect(updated.single['amount'], 1500.5);
+      expect(updated.single['amount'], 1500.0);
       expect(updated.single['isSubscription'], 0);
       expect(updated.single['createdAt'], '2025-01-20T12:00:00.000');
 
@@ -165,7 +165,7 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(1), '1000001');
       await tapAndSettle(tester, find.text('追加する'));
-      expect(find.text('料金は100万円以下で入力してください'), findsOneWidget);
+      expect(find.text('料金は1,000,000円以下で入力してください'), findsOneWidget);
 
       expect(await app.rows(tester, 'subscriptions'), isEmpty);
     });
@@ -238,7 +238,7 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(0), '10000001');
       await tapAndSettle(tester, find.text('追加する'));
-      expect(find.text('金額は1,000万円以下で入力してください'), findsOneWidget);
+      expect(find.text('金額は10,000,000円以下で入力してください'), findsOneWidget);
       expect(await app.rows(tester, 'expense_entries'), isEmpty);
     });
   });
@@ -456,6 +456,24 @@ void main() {
       await tapAndSettle(tester, find.text('解約済み 1'));
       expect(find.text('Hulu'), findsOneWidget);
       expect(find.text('GitHub'), findsNothing);
+    });
+
+    testWidgets('解約済みのサブスクには、次の支払日を出さない', (tester) async {
+      await tester.runAsync(
+        () => app.database.create(
+          subscriptions: [
+            subscriptionRow(),
+            subscriptionRow(id: 'sub-2', name: 'Hulu', status: 'cancelled'),
+          ],
+        ),
+      );
+      await app.launch(tester);
+      await openTab(tester, 'サブスク');
+      expect(find.textContaining('次は'), findsOneWidget);
+
+      await tapAndSettle(tester, find.text('解約済み 1'));
+      expect(find.text('Hulu'), findsOneWidget);
+      expect(find.textContaining('次は'), findsNothing);
     });
 
     testWidgets('カレンダーは選んだ日の予定を出し、今日のボタンで戻る', (tester) async {

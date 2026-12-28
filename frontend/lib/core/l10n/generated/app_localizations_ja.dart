@@ -107,6 +107,73 @@ class AppLocalizationsJa extends AppLocalizations {
   String get amountYenUnit => '円';
 
   @override
+  String amountUsd(String amount) {
+    return '\$$amount';
+  }
+
+  @override
+  String get amountUsdUnit => 'ドル';
+
+  @override
+  String amountApproximate(String amount) {
+    return '約 $amount';
+  }
+
+  @override
+  String amountErrorDecimals(int digits) {
+    String _temp0 = intl.Intl.pluralLogic(
+      digits,
+      locale: localeName,
+      other: '小数点以下は$digits桁までで入力してください',
+      zero: '小数点以下は入力できません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get currencyYen => '円（¥）';
+
+  @override
+  String get currencyUsd => '米ドル（\$）';
+
+  @override
+  String currencyRate(String rate, String date) {
+    return '1ドル=$rateで換算（$dateの参考レート）';
+  }
+
+  @override
+  String currencyRateSource(String rate) {
+    return '$rate\nレートの提供: Frankfurter';
+  }
+
+  @override
+  String currencyMissing(int count) {
+    return '為替レートをまだ取得できていないため、$count件が合計に入っていません';
+  }
+
+  @override
+  String get currencyTotalTitle => '合計の通貨';
+
+  @override
+  String get currencyTotalNote => '合計・予算・支出に使います。サブスクの通貨は、1件ごとに選べます。';
+
+  @override
+  String currencyChangeTitle(String currency) {
+    return '合計の通貨を$currencyに変えますか？';
+  }
+
+  @override
+  String currencyChangeNote(String before, String after) {
+    return '入力済みの支出と予算は換算されません。$beforeの支出は$afterになり、数字はそのままで通貨だけが変わります。\nサブスクは登録した通貨のまま、合計だけを換算します。';
+  }
+
+  @override
+  String get currencyChange => '変える';
+
+  @override
+  String get currencySaveFailed => '通貨を変更できませんでした。もう一度お試しください';
+
+  @override
   String get homeAddButton => '追加';
 
   @override
@@ -250,6 +317,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subscriptionFormPrice => '料金';
 
   @override
+  String get subscriptionFormCurrency => '通貨';
+
+  @override
   String get subscriptionFormCycle => '支払い周期';
 
   @override
@@ -303,7 +373,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subscriptionErrorPriceInvalid => '正しい料金を入力してください';
 
   @override
-  String get subscriptionErrorPriceTooLarge => '料金は100万円以下で入力してください';
+  String subscriptionErrorPriceTooLarge(String limit) {
+    return '料金は$limit以下で入力してください';
+  }
 
   @override
   String get subscriptionErrorDaysEmpty => '周期の日数を入力してください';
@@ -455,7 +527,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get expenseErrorAmountInvalid => '正しい金額を入力してください';
 
   @override
-  String get expenseErrorAmountTooLarge => '金額は1,000万円以下で入力してください';
+  String expenseErrorAmountTooLarge(String limit) {
+    return '金額は$limit以下で入力してください';
+  }
 
   @override
   String get expenseErrorDescriptionEmpty => '説明を入力してください';
@@ -524,7 +598,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get budgetChange => '予算を変更';
 
   @override
-  String get budgetInputHint => '例: 100,000';
+  String get budgetInputHintYen => '例: 100,000';
+
+  @override
+  String get budgetInputHintUsd => '例: 600';
 
   @override
   String get budgetInvalid => '有効な金額を入力してください';

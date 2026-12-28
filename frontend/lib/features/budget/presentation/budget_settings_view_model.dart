@@ -1,19 +1,35 @@
+import 'package:subslife/core/money/currency.dart';
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/features/budget/domain/budget_repository.dart';
+import 'package:subslife/features/currency/domain/currency_repository.dart';
 
 class BudgetSettingsViewModel extends ViewModel {
-  BudgetSettingsViewModel({required BudgetRepository repository})
-    : _repository = repository {
+  BudgetSettingsViewModel({
+    required BudgetRepository repository,
+    required CurrencyRepository currency,
+  }) : _repository = repository,
+       _currency = currency,
+       _editingCurrency = currency.totalCurrency {
     listenTo(repository.changes);
+    listenTo(currency.changes, onChange: _closeEditingOfOldCurrency);
   }
 
   final BudgetRepository _repository;
+  final CurrencyRepository _currency;
+  Currency _editingCurrency;
   bool _isEditing = false;
 
   /// スライダーを動かし始めてから、保存が終わるまでの位置。
   double? _previewThreshold;
 
-  double get monthlyBudget => _repository.settings.monthlyBudget;
+  /// 予算の通貨。合計の通貨と同じ。
+  Currency get currency => _currency.totalCurrency;
+
+  Money get monthlyBudget => Money(
+    _repository.settings.copyWith(currency: currency).monthlyBudget,
+    currency,
+  );
 
   /// スライダーの位置。指を離すまでは保存しない。
   double get warningThreshold =>
@@ -55,6 +71,13 @@ class BudgetSettingsViewModel extends ViewModel {
         notifyListeners();
       }
     }
+  }
+
+  /// 入力の途中で通貨が変わったら閉じる。残すと、同じ数字が別の通貨の予算になる。
+  void _closeEditingOfOldCurrency() {
+    if (_editingCurrency == currency) return;
+    _editingCurrency = currency;
+    _isEditing = false;
   }
 
   void _setEditing(bool isEditing) {

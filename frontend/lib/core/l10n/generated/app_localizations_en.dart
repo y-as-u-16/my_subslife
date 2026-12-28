@@ -113,6 +113,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amountYenUnit => 'yen';
 
   @override
+  String amountUsd(String amount) {
+    return '\$$amount';
+  }
+
+  @override
+  String get amountUsdUnit => 'dollars';
+
+  @override
+  String amountApproximate(String amount) {
+    return '≈ $amount';
+  }
+
+  @override
+  String amountErrorDecimals(int digits) {
+    String _temp0 = intl.Intl.pluralLogic(
+      digits,
+      locale: localeName,
+      other: 'Use up to $digits decimal places',
+      zero: 'Enter a whole number',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get currencyYen => 'Yen (¥)';
+
+  @override
+  String get currencyUsd => 'US dollar (\$)';
+
+  @override
+  String currencyRate(String rate, String date) {
+    return 'Converted at \$1 = $rate (reference rate, $date)';
+  }
+
+  @override
+  String currencyRateSource(String rate) {
+    return '$rate\nRates by Frankfurter';
+  }
+
+  @override
+  String currencyMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items aren\'t',
+      one: '1 item isn\'t',
+    );
+    return '$_temp0 in the total because the exchange rate isn\'t available yet';
+  }
+
+  @override
+  String get currencyTotalTitle => 'Currency for totals';
+
+  @override
+  String get currencyTotalNote =>
+      'Used for totals, your budget, and expenses. Each subscription has its own currency.';
+
+  @override
+  String currencyChangeTitle(String currency) {
+    return 'Change totals to $currency?';
+  }
+
+  @override
+  String currencyChangeNote(String before, String after) {
+    return 'Expenses and the budget you\'ve entered won\'t be converted. The numbers stay the same and only the currency changes, so an expense of $before becomes $after.\nSubscriptions keep their own currency. Only their totals are converted.';
+  }
+
+  @override
+  String get currencyChange => 'Change';
+
+  @override
+  String get currencySaveFailed =>
+      'Couldn\'t change the currency. Please try again.';
+
+  @override
   String get homeAddButton => 'Add';
 
   @override
@@ -263,6 +338,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionFormPrice => 'Price';
 
   @override
+  String get subscriptionFormCurrency => 'Currency';
+
+  @override
   String get subscriptionFormCycle => 'Billing cycle';
 
   @override
@@ -318,7 +396,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionErrorPriceInvalid => 'Enter a valid price';
 
   @override
-  String get subscriptionErrorPriceTooLarge => 'Enter ¥1,000,000 or less';
+  String subscriptionErrorPriceTooLarge(String limit) {
+    return 'Enter $limit or less';
+  }
 
   @override
   String get subscriptionErrorDaysEmpty => 'Enter the number of days';
@@ -472,7 +552,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseErrorAmountInvalid => 'Enter a valid amount';
 
   @override
-  String get expenseErrorAmountTooLarge => 'Enter ¥10,000,000 or less';
+  String expenseErrorAmountTooLarge(String limit) {
+    return 'Enter $limit or less';
+  }
 
   @override
   String get expenseErrorDescriptionEmpty => 'Enter a description';
@@ -541,7 +623,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetChange => 'Change budget';
 
   @override
-  String get budgetInputHint => 'e.g. 100,000';
+  String get budgetInputHintYen => 'e.g. 100,000';
+
+  @override
+  String get budgetInputHintUsd => 'e.g. 600';
 
   @override
   String get budgetInvalid => 'Enter a valid amount';

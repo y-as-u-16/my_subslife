@@ -1,10 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/money/currency.dart';
+import 'package:subslife/features/currency/domain/money_converter.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/domain/subscription_summary.dart';
 
+import '../../../support/fake_rates.dart';
 import '../../../support/samples.dart';
 
 void main() {
+  const inYen = MoneyConverter(currency: Currency.jpy);
+
   test('契約中のものだけを月額に換算して合計する', () {
     final items = [
       subscription(price: 1000),
@@ -20,7 +25,7 @@ void main() {
       subscription(id: '6', price: 5000, status: SubscriptionStatus.trial),
     ];
 
-    expect(items.active.totalMonthlyPrice, 1000 + 100 + 200 + 50);
+    expect(items.active.monthlyTotal(inYen).money, yen(1000 + 100 + 200 + 50));
     expect(items.withStatus(SubscriptionStatus.cancelled).single.id, '5');
   });
 
@@ -31,7 +36,7 @@ void main() {
       customCycleDays: 0,
     );
 
-    expect([item].totalMonthlyPrice, 50);
+    expect([item].monthlyTotal(inYen).money, yen(50));
   });
 
   test('カテゴリごとの月額換算を足すと、月額の合計になる', () {
@@ -41,14 +46,53 @@ void main() {
       subscription(id: '3', price: 500, category: SubscriptionCategory.work),
     ];
 
-    expect(items.monthlyPriceByCategory, {
-      SubscriptionCategory.entertainment: 2000,
-      SubscriptionCategory.work: 500,
+    expect(items.monthlyAmounts(inYen), {
+      SubscriptionCategory.entertainment: yen(2000),
+      SubscriptionCategory.work: yen(500),
     });
-    expect(
-      items.monthlyPriceByCategory.values.reduce((a, b) => a + b),
-      items.totalMonthlyPrice,
-    );
+    expect(items.monthlyTotal(inYen).money, yen(2500));
+  });
+
+  group('円とドルが混ざるとき', () {
+    final items = [
+      subscription(price: 1000),
+      subscription(
+        id: '2',
+        price: 120,
+        currency: Currency.usd,
+        billingCycle: BillingCycle.yearly,
+      ),
+      subscription(
+        id: '3',
+        price: 9.99,
+        currency: Currency.usd,
+        category: SubscriptionCategory.work,
+      ),
+    ];
+
+    test('合計もカテゴリ別も、1 つの通貨に換算する', () {
+      final converter = MoneyConverter(
+        currency: Currency.jpy,
+        rates: yenRate(100),
+      );
+
+      expect(
+        items.monthlyTotal(converter).money,
+        yen(1000 + 1000 + 999, isApproximate: true),
+      );
+      expect(items.monthlyAmounts(converter), {
+        SubscriptionCategory.entertainment: yen(2000, isApproximate: true),
+        SubscriptionCategory.work: yen(999, isApproximate: true),
+      });
+    });
+
+    test('レートが無ければ、換算できないカテゴリは出さない', () {
+      expect(items.monthlyTotal(inYen).money, yen(1000));
+      expect(items.monthlyTotal(inYen).missingCount, 2);
+      expect(items.monthlyAmounts(inYen), {
+        SubscriptionCategory.entertainment: yen(1000),
+      });
+    });
   });
 
   group('1 週間以内の支払い', () {

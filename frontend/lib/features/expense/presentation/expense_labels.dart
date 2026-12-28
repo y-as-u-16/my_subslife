@@ -1,4 +1,6 @@
+import 'package:subslife/core/format/amount_format.dart';
 import 'package:subslife/core/l10n/l10n.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/presentation/expense_form_view_model.dart';
 
@@ -17,10 +19,19 @@ extension ExpenseCategoryLabel on ExpenseCategory {
 }
 
 extension ExpenseInputErrorLabel on ExpenseInputError {
-  String label(AppLocalizations l10n) => switch (this) {
+  /// [currency] は、フォームの金額の通貨。
+  String label(AppLocalizations l10n, Currency currency) => switch (this) {
     ExpenseInputError.amountEmpty => l10n.expenseErrorAmountEmpty,
     ExpenseInputError.amountInvalid => l10n.expenseErrorAmountInvalid,
-    ExpenseInputError.amountTooLarge => l10n.expenseErrorAmountTooLarge,
+    ExpenseInputError.amountTooManyDecimals => l10n.amountErrorDecimals(
+      currency.decimalDigits,
+    ),
+    ExpenseInputError.amountTooLarge => l10n.expenseErrorAmountTooLarge(
+      l10n.wholeAmountLabel(
+        ExpenseFormViewModel.maxAmountOf(currency),
+        currency,
+      ),
+    ),
     ExpenseInputError.descriptionEmpty => l10n.expenseErrorDescriptionEmpty,
     ExpenseInputError.descriptionTooLong => l10n.expenseErrorDescriptionTooLong,
   };

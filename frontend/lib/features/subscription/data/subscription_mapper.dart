@@ -1,3 +1,4 @@
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/features/subscription/domain/billing_schedule.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 
@@ -9,7 +10,7 @@ Map<String, Object?> subscriptionToMap(Subscription subscription) => {
   'id': subscription.id,
   'name': subscription.name,
   'price': subscription.price,
-  'currency': subscription.currency,
+  'currency': subscription.currency.code,
   'billingCycle': subscription.billingCycle.value,
   'customCycleDays': subscription.customCycleDays,
   'startDate': subscription.startDate.toIso8601String(),
@@ -27,7 +28,7 @@ Subscription subscriptionFromMap(Map<String, Object?> map) => Subscription(
   id: map['id'] as String,
   name: map['name'] as String,
   price: (map['price'] as num).toDouble(),
-  currency: map['currency'] as String? ?? 'JPY',
+  currency: Currency.fromCode(map['currency'] as String?),
   billingCycle: BillingCycle.values.firstWhere(
     (cycle) => cycle.value == map['billingCycle'],
     orElse: () => BillingCycle.monthly,

@@ -278,6 +278,96 @@ abstract class AppLocalizations {
   /// **'yen'**
   String get amountYenUnit;
 
+  /// No description provided for @amountUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'\${amount}'**
+  String amountUsd(String amount);
+
+  /// No description provided for @amountUsdUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'dollars'**
+  String get amountUsdUnit;
+
+  /// 参考のレートで換算した金額。amount は通貨の印まで付いた金額
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {amount}'**
+  String amountApproximate(String amount);
+
+  /// No description provided for @amountErrorDecimals.
+  ///
+  /// In en, this message translates to:
+  /// **'{digits, plural, =0{Enter a whole number} other{Use up to {digits} decimal places}}'**
+  String amountErrorDecimals(int digits);
+
+  /// No description provided for @currencyYen.
+  ///
+  /// In en, this message translates to:
+  /// **'Yen (¥)'**
+  String get currencyYen;
+
+  /// No description provided for @currencyUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'US dollar (\$)'**
+  String get currencyUsd;
+
+  /// No description provided for @currencyRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Converted at \$1 = {rate} (reference rate, {date})'**
+  String currencyRate(String rate, String date);
+
+  /// No description provided for @currencyRateSource.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate}\nRates by Frankfurter'**
+  String currencyRateSource(String rate);
+
+  /// No description provided for @currencyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item isn\'t} other{{count} items aren\'t}} in the total because the exchange rate isn\'t available yet'**
+  String currencyMissing(int count);
+
+  /// No description provided for @currencyTotalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency for totals'**
+  String get currencyTotalTitle;
+
+  /// No description provided for @currencyTotalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for totals, your budget, and expenses. Each subscription has its own currency.'**
+  String get currencyTotalNote;
+
+  /// No description provided for @currencyChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change totals to {currency}?'**
+  String currencyChangeTitle(String currency);
+
+  /// No description provided for @currencyChangeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses and the budget you\'ve entered won\'t be converted. The numbers stay the same and only the currency changes, so an expense of {before} becomes {after}.\nSubscriptions keep their own currency. Only their totals are converted.'**
+  String currencyChangeNote(String before, String after);
+
+  /// No description provided for @currencyChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get currencyChange;
+
+  /// No description provided for @currencySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the currency. Please try again.'**
+  String get currencySaveFailed;
+
   /// 右上の + の読み上げ
   ///
   /// In en, this message translates to:
@@ -530,6 +620,12 @@ abstract class AppLocalizations {
   /// **'Price'**
   String get subscriptionFormPrice;
 
+  /// No description provided for @subscriptionFormCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get subscriptionFormCurrency;
+
   /// No description provided for @subscriptionFormCycle.
   ///
   /// In en, this message translates to:
@@ -635,8 +731,8 @@ abstract class AppLocalizations {
   /// No description provided for @subscriptionErrorPriceTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'Enter ¥1,000,000 or less'**
-  String get subscriptionErrorPriceTooLarge;
+  /// **'Enter {limit} or less'**
+  String subscriptionErrorPriceTooLarge(String limit);
 
   /// No description provided for @subscriptionErrorDaysEmpty.
   ///
@@ -911,8 +1007,8 @@ abstract class AppLocalizations {
   /// No description provided for @expenseErrorAmountTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'Enter ¥10,000,000 or less'**
-  String get expenseErrorAmountTooLarge;
+  /// **'Enter {limit} or less'**
+  String expenseErrorAmountTooLarge(String limit);
 
   /// No description provided for @expenseErrorDescriptionEmpty.
   ///
@@ -1046,11 +1142,17 @@ abstract class AppLocalizations {
   /// **'Change budget'**
   String get budgetChange;
 
-  /// No description provided for @budgetInputHint.
+  /// No description provided for @budgetInputHintYen.
   ///
   /// In en, this message translates to:
   /// **'e.g. 100,000'**
-  String get budgetInputHint;
+  String get budgetInputHintYen;
+
+  /// No description provided for @budgetInputHintUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 600'**
+  String get budgetInputHintUsd;
 
   /// No description provided for @budgetInvalid.
   ///

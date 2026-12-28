@@ -4,6 +4,7 @@ import 'package:subslife/app/app_dependencies.dart';
 import 'package:subslife/app/launch_splash.dart';
 import 'package:subslife/core/ads/ad_service.dart';
 import 'package:subslife/core/database/app_database.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/features/expense/domain/expense_draft.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/settings/domain/app_language.dart';
@@ -41,6 +42,7 @@ Future<void> _seed(AppDependencies dependencies) async {
       SubscriptionDraft(
         name: isJapanese ? name.ja : name.en,
         price: price,
+        currency: Currency.jpy,
         billingCycle: cycle,
         startDate: DateTime(next.year - 1, next.month, next.day),
         category: category,

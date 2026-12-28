@@ -1,3 +1,5 @@
+import 'package:subslife/core/money/currency.dart';
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/features/expense/domain/expense_draft.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
@@ -5,10 +7,17 @@ import 'package:subslife/features/subscription/domain/subscription_draft.dart';
 
 final _defaultDate = DateTime(2025, 1, 15);
 
+Money yen(double amount, {bool isApproximate = false}) =>
+    Money(amount, Currency.jpy, isApproximate: isApproximate);
+
+Money dollars(double amount, {bool isApproximate = false}) =>
+    Money(amount, Currency.usd, isApproximate: isApproximate);
+
 Subscription subscription({
   String id = 'sub-1',
   String name = 'Netflix',
   double price = 1490,
+  Currency currency = Currency.jpy,
   BillingCycle billingCycle = BillingCycle.monthly,
   int? customCycleDays,
   DateTime? startDate,
@@ -19,6 +28,7 @@ Subscription subscription({
   id: id,
   name: name,
   price: price,
+  currency: currency,
   billingCycle: billingCycle,
   customCycleDays: customCycleDays,
   startDate: startDate ?? _defaultDate,
@@ -29,17 +39,22 @@ Subscription subscription({
   updatedAt: _defaultDate,
 );
 
-SubscriptionDraft subscriptionDraft({String name = 'Netflix', String? memo}) =>
-    SubscriptionDraft(
-      name: name,
-      price: 1490,
-      billingCycle: BillingCycle.custom,
-      customCycleDays: 14,
-      startDate: _defaultDate,
-      category: SubscriptionCategory.work,
-      status: SubscriptionStatus.trial,
-      memo: memo,
-    );
+SubscriptionDraft subscriptionDraft({
+  String name = 'Netflix',
+  double price = 1490,
+  Currency currency = Currency.jpy,
+  String? memo,
+}) => SubscriptionDraft(
+  name: name,
+  price: price,
+  currency: currency,
+  billingCycle: BillingCycle.custom,
+  customCycleDays: 14,
+  startDate: _defaultDate,
+  category: SubscriptionCategory.work,
+  status: SubscriptionStatus.trial,
+  memo: memo,
+);
 
 ExpenseEntry expense({
   String id = 'exp-1',

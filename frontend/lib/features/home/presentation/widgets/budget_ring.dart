@@ -3,10 +3,11 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:subslife/core/format/amount_format.dart';
 import 'package:subslife/core/l10n/l10n.dart';
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/theme/reduced_motion.dart';
 import 'package:subslife/core/widgets/hero_scaffold.dart';
-import 'package:subslife/core/widgets/yen_text.dart';
+import 'package:subslife/core/widgets/money_text.dart';
 import 'package:subslife/features/home/presentation/home_view_model.dart';
 
 /// 予算をどれだけ使ったかを示すリング。先端のコインが、使った分だけ進む。
@@ -24,8 +25,8 @@ class BudgetRing extends StatelessWidget {
   static const _duration = Duration(milliseconds: 700);
 
   /// 予算の残り。超えた分は負になる。
-  final double remaining;
-  final double monthlyBudget;
+  final Money remaining;
+  final Money monthlyBudget;
 
   /// 使った割合（0〜1）。
   final double progress;
@@ -78,11 +79,14 @@ class BudgetRing extends StatelessWidget {
           BudgetStatus.warning => l10n.homeBudgetWarning,
           BudgetStatus.exceeded => l10n.homeBudgetExceeded,
         }, style: labelStyle),
-        YenText(remaining.abs(), style: context.heroValueStyle),
+        MoneyText(
+          remaining.withAmount(remaining.amount.abs()),
+          style: context.heroValueStyle,
+        ),
         Text(
           l10n.homeBudgetUsed(
             (progress * 100).round(),
-            l10n.yenLabel(monthlyBudget),
+            l10n.moneyLabel(monthlyBudget),
           ),
           style: labelStyle,
         ),

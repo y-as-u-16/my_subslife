@@ -7,9 +7,15 @@ abstract class ViewModel extends ChangeNotifier {
   final List<StreamSubscription<void>> _subscriptions = [];
   bool _isDisposed = false;
 
+  /// [onChange] は、画面へ伝える前に、ViewModel の中の状態を直すときに使う。
   @protected
-  void listenTo(Stream<void> changes) {
-    _subscriptions.add(changes.listen((_) => notifyListeners()));
+  void listenTo(Stream<void> changes, {void Function()? onChange}) {
+    _subscriptions.add(
+      changes.listen((_) {
+        onChange?.call();
+        notifyListeners();
+      }),
+    );
   }
 
   @override

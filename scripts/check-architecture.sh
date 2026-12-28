@@ -53,10 +53,10 @@ code() {
 
 # ルール 1: domain は純粋な Dart。使ってよいものだけを並べる。
 while read -r hit; do
-  report "domain が使えるのは dart: と core/repository・core/time・domain だけです（ルール 1）" <<<"$hit"
+  report "domain が使えるのは dart: と core/money・core/repository・core/time・domain だけです（ルール 1）" <<<"$hit"
 done < <(directives '*/features/*/domain/*' |
   grep -vE "'dart:(async|collection|convert|core|math)'" |
-  grep -vE "'$SELF/core/(repository|time)/" |
+  grep -vE "'$SELF/core/(money|repository|time)/" |
   grep -vE "'$SELF/features/[a-z_]+/domain/")
 
 # ルール 2: presentation は data と保存先を知らない。
@@ -67,10 +67,10 @@ done < <(directives '*/features/*/presentation/*' |
 
 # ルール 3: ViewModel は画面の部品を知らない。使ってよいものだけを並べる。
 while read -r hit; do
-  report "ViewModel が使えるのは core/presentation・core/repository・core/time・domain だけです（ルール 3）" <<<"$hit"
+  report "ViewModel が使えるのは core/money・core/presentation・core/repository・core/time・domain だけです（ルール 3）" <<<"$hit"
 done < <(directives '*_view_model.dart' |
   grep -vE "'dart:(async|collection|convert|core|math)'" |
-  grep -vE "'$SELF/core/(presentation|repository|time)/" |
+  grep -vE "'$SELF/core/(money|presentation|repository|time)/" |
   grep -vE "'$SELF/features/[a-z_]+/domain/" |
   grep -vE "calendar_view_model\.dart:.*/calendar_event\.dart'")
 

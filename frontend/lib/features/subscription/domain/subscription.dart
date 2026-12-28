@@ -1,3 +1,6 @@
+import 'package:subslife/core/money/currency.dart';
+import 'package:subslife/core/money/money.dart';
+
 enum BillingCycle {
   monthly('monthly'),
   yearly('yearly'),
@@ -44,7 +47,7 @@ class Subscription {
     required this.category,
     required this.createdAt,
     required this.updatedAt,
-    this.currency = 'JPY',
+    this.currency = Currency.jpy,
     this.customCycleDays,
     this.status = SubscriptionStatus.active,
     this.memo,
@@ -55,7 +58,7 @@ class Subscription {
   final String id;
   final String name;
   final double price;
-  final String currency;
+  final Currency currency;
   final BillingCycle billingCycle;
 
   /// [billingCycle] が [BillingCycle.custom] のときだけ入る。
@@ -68,15 +71,18 @@ class Subscription {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// 1 回の請求額。
+  Money get charge => Money(price, currency);
+
   /// 1 か月あたりに直した金額。
-  double get monthlyPrice {
+  Money get monthlyCharge {
     final days = customCycleDays;
-    return switch (billingCycle) {
+    return charge.withAmount(switch (billingCycle) {
       BillingCycle.monthly => price,
       BillingCycle.yearly => price / 12,
       BillingCycle.custom =>
         days == null || days <= 0 ? price : price / (days / _daysPerMonth),
-    };
+    });
   }
 
   @override

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:subslife/core/format/amount_input_formatter.dart';
 import 'package:subslife/core/l10n/l10n.dart';
+import 'package:subslife/core/money/currency.dart';
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/widgets/hero_scaffold.dart';
-import 'package:subslife/core/widgets/yen_text.dart';
-import 'package:subslife/features/budget/presentation/currency_input_formatter.dart';
+import 'package:subslife/core/widgets/money_text.dart';
+import 'package:subslife/features/currency/presentation/currency_style.dart';
 
 /// 緑の面に置く、毎月の予算。編集を始めると入力欄に変わる。
 class BudgetAmountPanel extends StatelessWidget {
@@ -18,7 +20,7 @@ class BudgetAmountPanel extends StatelessWidget {
     super.key,
   });
 
-  final double monthlyBudget;
+  final Money monthlyBudget;
   final bool isEditing;
   final TextEditingController inputController;
   final VoidCallback onEdit;
@@ -29,6 +31,7 @@ class BudgetAmountPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l10n = context.l10n;
+    final currency = monthlyBudget.currency;
     final primaryStyle = FilledButton.styleFrom(
       backgroundColor: colors.coin,
       foregroundColor: colors.onCoin,
@@ -39,7 +42,7 @@ class BudgetAmountPanel extends StatelessWidget {
         children: [
           HeroFigure(
             label: l10n.budgetMonthly,
-            value: YenText(monthlyBudget, style: context.heroValueStyle),
+            value: MoneyText(monthlyBudget, style: context.heroValueStyle),
           ),
           const SizedBox(height: 16),
           FilledButton(
@@ -58,15 +61,15 @@ class BudgetAmountPanel extends StatelessWidget {
         TextFormField(
           controller: inputController,
           autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            CurrencyInputFormatter(),
-          ],
+          keyboardType: currency.keyboardType,
+          inputFormatters: [AmountInputFormatter(currency, groupsDigits: true)],
           style: Theme.of(context).textTheme.titleLarge,
           decoration: InputDecoration(
-            hintText: l10n.budgetInputHint,
-            suffixText: l10n.amountYenUnit,
+            hintText: switch (currency) {
+              Currency.jpy => l10n.budgetInputHintYen,
+              Currency.usd => l10n.budgetInputHintUsd,
+            },
+            suffixText: currency.unit(l10n),
           ),
         ),
         const SizedBox(height: 16),

@@ -1,3 +1,4 @@
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 
@@ -7,13 +8,20 @@ sealed class CalendarEvent {
 
   String get title;
 
-  double get amount;
+  Money get amount;
+
+  /// 合計の通貨に直した金額。直す必要が無いときと、レートが分からないときは null。
+  Money? get converted;
 
   DateTime get date;
 }
 
 final class SubscriptionEvent extends CalendarEvent {
-  const SubscriptionEvent(this.subscription, {required this.date});
+  const SubscriptionEvent(
+    this.subscription, {
+    required this.date,
+    this.converted,
+  });
 
   final Subscription subscription;
 
@@ -21,22 +29,29 @@ final class SubscriptionEvent extends CalendarEvent {
   final DateTime date;
 
   @override
+  final Money? converted;
+
+  @override
   String get title => subscription.name;
 
   @override
-  double get amount => subscription.price;
+  Money get amount => subscription.charge;
 }
 
 final class ExpenseEvent extends CalendarEvent {
-  const ExpenseEvent(this.expense);
+  const ExpenseEvent(this.expense, {required this.amount});
 
   final ExpenseEntry expense;
 
+  /// 支出は、合計の通貨で入力されている。
   @override
-  String get title => expense.description;
+  final Money amount;
 
   @override
-  double get amount => expense.amount;
+  Money? get converted => null;
+
+  @override
+  String get title => expense.description;
 
   @override
   DateTime get date => expense.date;

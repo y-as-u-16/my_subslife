@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/app/app_dependencies.dart';
 import 'package:subslife/app/day_change_watcher.dart';
+import 'package:subslife/app/exchange_rates_refresher.dart';
 import 'package:subslife/app/launch_splash.dart';
 import 'package:subslife/app/main_screen.dart';
 import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/theme/app_theme.dart';
+import 'package:subslife/features/currency/presentation/currency_view_model.dart';
 import 'package:subslife/features/expense/presentation/expense_form_screen.dart';
 import 'package:subslife/features/settings/domain/app_language.dart';
 import 'package:subslife/features/settings/presentation/language_view_model.dart';
@@ -29,11 +31,15 @@ class SubsLifeApp extends StatelessWidget {
       Provider.value(value: dependencies.subscriptions),
       Provider.value(value: dependencies.expenses),
       Provider.value(value: dependencies.budget),
+      Provider.value(value: dependencies.currency),
       Provider.value(value: dependencies.clock),
       Provider.value(value: dependencies.dayChanges),
       ChangeNotifierProvider.value(value: dependencies.adsGate),
       ChangeNotifierProvider(
         create: (_) => LanguageViewModel(repository: dependencies.language),
+      ),
+      ChangeNotifierProvider(
+        create: (_) => CurrencyViewModel(repository: dependencies.currency),
       ),
     ],
     builder: (context, _) => MaterialApp(
@@ -49,7 +55,7 @@ class SubsLifeApp extends StatelessWidget {
       ),
       home: DayChangeWatcher(
         dayChanges: dependencies.dayChanges,
-        child: const MainScreen(),
+        child: const ExchangeRatesRefresher(child: MainScreen()),
       ),
       routes: {
         '/subscription-form': (_) => const SubscriptionFormScreen(),

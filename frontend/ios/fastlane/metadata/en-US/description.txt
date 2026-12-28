@@ -18,6 +18,8 @@ View subscriptions and expenses by category, and see how your expenses change fr
 NO ACCOUNT NEEDED
 Your subscriptions and expenses are stored only on your device. Dark Mode is supported.
 
-All amounts are shown in Japanese yen (¥). Other currencies are not supported.
+TRACK SUBSCRIPTIONS IN YEN AND DOLLARS
+Set each subscription to Japanese yen (¥) or US dollars ($). Totals are converted at a reference exchange rate into the one currency you choose. Other currencies are not supported.
+
 This app contains ads.
 Available in English and Japanese.

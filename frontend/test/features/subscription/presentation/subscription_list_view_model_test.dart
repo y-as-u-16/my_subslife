@@ -6,12 +6,14 @@ import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/presentation/subscription_labels.dart';
 import 'package:subslife/features/subscription/presentation/subscription_list_view_model.dart';
 
+import '../../../support/fake_rates.dart';
 import '../../../support/fake_repositories.dart';
 import '../../../support/localized_app.dart';
 import '../../../support/samples.dart';
 
 void main() {
   late FakeSubscriptionRepository repository;
+  late FakeCurrencyRepository currency;
   late SubscriptionListViewModel viewModel;
   late DayChanges dayChanges;
   late DateTime now;
@@ -26,10 +28,12 @@ void main() {
 
   setUp(() {
     repository = FakeSubscriptionRepository();
+    currency = FakeCurrencyRepository();
     now = DateTime(2025, 6, 14, 10);
     dayChanges = DayChanges(() => now);
     viewModel = SubscriptionListViewModel(
       repository: repository,
+      currency: currency,
       clock: () => now,
       dayChanges: dayChanges,
     );
@@ -48,7 +52,7 @@ void main() {
     );
   });
 
-  test('最初は契約中だけを出し、状態を選ぶと切り替わる', () {
+  test('最初は契約中だけを登録した順に出し、状態を選ぶと切り替わる', () {
     expect(viewModel.selectedStatus, SubscriptionStatus.active);
     expect(visibleIds(), ['sub-1', 'work']);
 
@@ -98,8 +102,17 @@ void main() {
     expect(viewModel.countOf(SubscriptionStatus.active), 2);
     expect(viewModel.countOf(SubscriptionStatus.cancelled), 1);
     expect(viewModel.countOf(SubscriptionStatus.trial), 1);
-    expect(viewModel.monthlyTotal, 1500);
-    expect(viewModel.yearlyTotal, 18000);
+    expect(viewModel.monthlyTotal.money, yen(1500));
+    expect(viewModel.yearlyTotal, yen(18000));
+  });
+
+  test('レートが届くと、画面へ伝える', () {
+    var notifications = 0;
+    viewModel.addListener(() => notifications++);
+
+    currency.receive(yenRate(160));
+
+    expect(notifications, 1);
   });
 
   test('読み込みの失敗を知らせる', () {

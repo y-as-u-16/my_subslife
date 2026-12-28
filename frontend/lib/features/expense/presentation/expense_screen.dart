@@ -25,8 +25,11 @@ class ExpenseScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-    create: (context) =>
-        ExpenseListViewModel(repository: context.read(), clock: context.read()),
+    create: (context) => ExpenseListViewModel(
+      repository: context.read(),
+      clock: context.read(),
+      dayChanges: context.read(),
+    ),
     child: const _ExpenseView(),
   );
 }
@@ -52,7 +55,7 @@ class _ExpenseViewState extends State<_ExpenseView> {
     final date = await showDatePicker(
       context: context,
       initialDate: viewModel.selectedMonth,
-      firstDate: DateTime(2020),
+      firstDate: viewModel.firstSelectableDate,
       lastDate: viewModel.lastSelectableDate,
     );
     if (date != null) viewModel.selectMonth(date);

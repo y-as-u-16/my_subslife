@@ -458,6 +458,24 @@ void main() {
       expect(find.text('GitHub'), findsNothing);
     });
 
+    testWidgets('解約済みのサブスクには、次の支払日を出さない', (tester) async {
+      await tester.runAsync(
+        () => app.database.create(
+          subscriptions: [
+            subscriptionRow(),
+            subscriptionRow(id: 'sub-2', name: 'Hulu', status: 'cancelled'),
+          ],
+        ),
+      );
+      await app.launch(tester);
+      await openTab(tester, 'サブスク');
+      expect(find.textContaining('次は'), findsOneWidget);
+
+      await tapAndSettle(tester, find.text('解約済み 1'));
+      expect(find.text('Hulu'), findsOneWidget);
+      expect(find.textContaining('次は'), findsNothing);
+    });
+
     testWidgets('カレンダーは選んだ日の予定を出し、今日のボタンで戻る', (tester) async {
       await tester.runAsync(
         () => app.database.create(

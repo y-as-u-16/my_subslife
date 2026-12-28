@@ -1,5 +1,7 @@
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/time/clock.dart';
+import 'package:subslife/core/time/date_only.dart';
+import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/domain/expense_repository.dart';
 import 'package:subslife/features/expense/domain/expense_summary.dart';
@@ -8,26 +10,43 @@ class ExpenseListViewModel extends ViewModel {
   ExpenseListViewModel({
     required ExpenseRepository repository,
     required Clock clock,
+    required DayChanges dayChanges,
   }) : _repository = repository,
-       _clock = clock,
-       _selectedMonth = clock() {
+       _clock = clock {
     listenTo(repository.changes);
+    listenTo(dayChanges.stream, onChange: _followCurrentMonth);
   }
+
+  static final _firstSelectableDate = DateTime(2020);
 
   final ExpenseRepository _repository;
   final Clock _clock;
-  DateTime _selectedMonth;
+
+  /// 自分で選んだ月。null なら今月を出し、月が変わればついていく。
+  DateTime? _pickedMonth;
 
   bool get isLoading => _repository.snapshot.isLoading;
 
   bool get isLoadFailed => _repository.snapshot.isLoadFailed;
 
-  DateTime get selectedMonth => _selectedMonth;
+  DateTime get selectedMonth {
+    final now = _clock();
+    return _pickedMonth ?? DateTime(now.year, now.month);
+  }
 
-  DateTime get lastSelectableDate => _clock().add(const Duration(days: 365));
+  /// 矢印ではいくらでも先へ移れるので、表示中の月も選べる範囲に入れる。
+  DateTime get firstSelectableDate =>
+      selectedMonth.isBefore(_firstSelectableDate)
+      ? selectedMonth
+      : _firstSelectableDate;
+
+  DateTime get lastSelectableDate {
+    final yearAhead = _clock().add(const Duration(days: 365));
+    return selectedMonth.isAfter(yearAhead) ? selectedMonth : yearAhead;
+  }
 
   List<ExpenseEntry> get monthlyExpenses =>
-      _repository.snapshot.items.inMonth(_selectedMonth);
+      _repository.snapshot.items.inMonth(selectedMonth);
 
   double get monthlyTotal => monthlyExpenses.totalAmount;
 
@@ -39,10 +58,10 @@ class ExpenseListViewModel extends ViewModel {
   Future<void> load() => _repository.load();
 
   void showPreviousMonth() =>
-      _showMonth(_selectedMonth.year, _selectedMonth.month - 1);
+      _showMonth(selectedMonth.year, selectedMonth.month - 1);
 
   void showNextMonth() =>
-      _showMonth(_selectedMonth.year, _selectedMonth.month + 1);
+      _showMonth(selectedMonth.year, selectedMonth.month + 1);
 
   void selectMonth(DateTime date) => _showMonth(date.year, date.month);
 
@@ -50,7 +69,12 @@ class ExpenseListViewModel extends ViewModel {
   Future<void> delete(ExpenseEntry expense) => _repository.delete(expense.id);
 
   void _showMonth(int year, int month) {
-    _selectedMonth = DateTime(year, month);
+    _pickedMonth = DateTime(year, month);
+    _followCurrentMonth();
     notifyListeners();
+  }
+
+  void _followCurrentMonth() {
+    if (_pickedMonth?.isSameMonth(_clock()) ?? false) _pickedMonth = null;
   }
 }

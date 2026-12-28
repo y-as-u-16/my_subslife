@@ -162,9 +162,11 @@ class _SubscriptionViewState extends State<_SubscriptionView> {
     return ListRow(
       leading: RowCircle.icon(subscription.category.icon),
       title: subscription.name,
-      subtitle: context.l10n.subscriptionNextDate(
-        viewModel.nextBillingDateOf(subscription),
-      ),
+      subtitle: subscription.status == SubscriptionStatus.cancelled
+          ? subscription.category.label(context.l10n)
+          : context.l10n.subscriptionNextDate(
+              viewModel.nextBillingDateOf(subscription),
+            ),
       trailing: YenText(
         subscription.price,
         unit: subscription.billingCycle.priceUnit(context.l10n),

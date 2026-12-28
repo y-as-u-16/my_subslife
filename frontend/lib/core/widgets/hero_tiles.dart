@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/theme/app_layout.dart';
 import 'package:subslife/core/widgets/hero_scaffold.dart';
-import 'package:subslife/core/widgets/yen_text.dart';
+import 'package:subslife/core/widgets/money_text.dart';
 
 /// 緑の面に並べる、内訳の枠。文字サイズが大きいときは縦に積む。
 class HeroTiles extends StatelessWidget {
@@ -10,7 +11,7 @@ class HeroTiles extends StatelessWidget {
 
   static const _gap = 10.0;
 
-  final List<({String label, double amount})> items;
+  final List<({String label, Money amount})> items;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +37,7 @@ class _HeroTile extends StatelessWidget {
   const _HeroTile({required this.label, required this.amount});
 
   final String label;
-  final double amount;
+  final Money amount;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +50,7 @@ class _HeroTile extends StatelessWidget {
       ),
       child: HeroFigure(
         label: label,
-        value: YenText(
+        value: MoneyText(
           amount,
           style: Theme.of(
             context,

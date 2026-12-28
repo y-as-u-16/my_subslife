@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/l10n/l10n.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event_style.dart';
 import 'package:subslife/features/calendar/presentation/calendar_view_model.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 
+import '../../../support/fake_rates.dart';
 import '../../../support/fake_repositories.dart';
 import '../../../support/localized_app.dart';
 import '../../../support/samples.dart';
@@ -13,12 +15,14 @@ import '../../../support/samples.dart';
 void main() {
   late FakeSubscriptionRepository subscriptions;
   late FakeExpenseRepository expenses;
+  late FakeCurrencyRepository currency;
   late DateTime now;
   late DayChanges dayChanges;
 
   CalendarViewModel create() => CalendarViewModel(
     subscriptions: subscriptions,
     expenses: expenses,
+    currency: currency,
     clock: () => now,
     dayChanges: dayChanges,
   );
@@ -26,6 +30,7 @@ void main() {
   setUp(() {
     subscriptions = FakeSubscriptionRepository();
     expenses = FakeExpenseRepository();
+    currency = FakeCurrencyRepository();
     now = DateTime(2025, 1, 15, 9);
     dayChanges = DayChanges(() => now);
     subscriptions.emit(
@@ -53,11 +58,11 @@ void main() {
     final [billing, record] = create().eventsOn(DateTime(2025, 1, 15));
 
     expect(billing, isA<SubscriptionEvent>());
-    expect(billing.amount, 1490);
+    expect(billing.amount, yen(1490));
     expect(billing.categoryLabel(l10n), 'エンタメ');
     expect(billing.date, DateTime(2025, 1, 15));
     expect(record, isA<ExpenseEvent>());
-    expect(record.amount, 1200);
+    expect(record.amount, yen(1200));
     expect(record.categoryLabel(l10n), '食費');
     expect(record.date, DateTime(2025, 1, 15, 12));
   });
@@ -183,11 +188,39 @@ void main() {
 
     // 週ごとの分は 1・8・15・22・29 日の 5 回。最後の 1 件は支出。
     expect(viewModel.monthlyPaymentCount, 3 + 5 + 1);
-    expect(viewModel.monthlyPaymentTotal, 1110 + 5 + 1200);
+    expect(viewModel.monthlyPaymentTotal.money, yen(1110 + 5 + 1200));
     expect([
       for (var day = 1; day <= 31; day++)
         ...viewModel.eventsOn(DateTime(2025, 1, day)),
     ], hasLength(viewModel.monthlyPaymentCount));
+  });
+
+  test('ドルの請求は、元の金額と換算額を持ち、合計には換算額が入る', () {
+    subscriptions.emit(
+      items: [
+        subscription(
+          price: 9.99,
+          currency: Currency.usd,
+          startDate: DateTime(2024, 10, 15),
+        ),
+      ],
+    );
+    final viewModel = create();
+    expect(viewModel.selectedEvents.first.converted, isNull);
+    expect(viewModel.monthlyPaymentTotal.money, yen(1200));
+    expect(viewModel.monthlyPaymentTotal.missingCount, 1);
+
+    currency.rates = yenRate(100);
+
+    expect(viewModel.selectedEvents.first.amount, dollars(9.99));
+    expect(
+      viewModel.selectedEvents.first.converted,
+      yen(999, isApproximate: true),
+    );
+    expect(
+      viewModel.monthlyPaymentTotal.money,
+      yen(1200 + 999, isApproximate: true),
+    );
   });
 
   test('どちらかが読み込み中なら、読み込み中とする', () {

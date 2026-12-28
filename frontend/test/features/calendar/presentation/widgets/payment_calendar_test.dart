@@ -125,7 +125,7 @@ void main() {
               if (marks.contains(_Mark.billing))
                 SubscriptionEvent(subscription(), date: day),
               if (marks.contains(_Mark.expense))
-                ExpenseEvent(expense(date: day)),
+                ExpenseEvent(expense(date: day), amount: yen(1200)),
             ],
           );
 

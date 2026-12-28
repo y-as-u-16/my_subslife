@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:subslife/core/l10n/l10n.dart';
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/presentation/expense_labels.dart';
 import 'package:subslife/features/expense/presentation/expense_style.dart';
@@ -18,7 +19,7 @@ class CategoryAmount {
   factory CategoryAmount.ofSubscription(
     AppLocalizations l10n,
     SubscriptionCategory category,
-    double amount,
+    Money amount,
   ) => CategoryAmount(
     label: category.label(l10n),
     icon: category.icon,
@@ -28,7 +29,7 @@ class CategoryAmount {
   factory CategoryAmount.ofExpense(
     AppLocalizations l10n,
     ExpenseCategory category,
-    double amount,
+    Money amount,
   ) => CategoryAmount(
     label: category.label(l10n),
     icon: category.icon,
@@ -37,9 +38,9 @@ class CategoryAmount {
 
   final String label;
   final IconData icon;
-  final double amount;
+  final Money amount;
 }
 
 extension CategoryAmounts on Iterable<CategoryAmount> {
-  double get total => fold(0, (sum, item) => sum + item.amount);
+  double get total => fold(0, (sum, item) => sum + item.amount.amount);
 }

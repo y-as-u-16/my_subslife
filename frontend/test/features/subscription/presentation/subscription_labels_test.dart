@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/l10n/l10n.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/presentation/subscription_form_view_model.dart';
 import 'package:subslife/features/subscription/presentation/subscription_labels.dart';
@@ -60,7 +61,7 @@ void main() {
     expect(
       {
         for (final it in SubscriptionInputError.values)
-          it: (it.label(ja), it.label(en)),
+          it: (it.label(ja, Currency.jpy), it.label(en, Currency.usd)),
       },
       {
         SubscriptionInputError.nameEmpty: (
@@ -76,9 +77,13 @@ void main() {
           '正しい料金を入力してください',
           'Enter a valid price',
         ),
+        SubscriptionInputError.priceTooManyDecimals: (
+          '小数点以下は入力できません',
+          'Use up to 2 decimal places',
+        ),
         SubscriptionInputError.priceTooLarge: (
-          '料金は100万円以下で入力してください',
-          'Enter ¥1,000,000 or less',
+          '料金は1,000,000円以下で入力してください',
+          r'Enter $10,000 or less',
         ),
         SubscriptionInputError.daysEmpty: (
           '周期の日数を入力してください',

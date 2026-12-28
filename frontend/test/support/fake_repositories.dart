@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/core/repository/repository_snapshot.dart';
 import 'package:subslife/features/budget/domain/budget_repository.dart';
 import 'package:subslife/features/budget/domain/budget_settings.dart';
+import 'package:subslife/features/currency/domain/currency_repository.dart';
+import 'package:subslife/features/currency/domain/exchange_rates.dart';
 import 'package:subslife/features/expense/domain/expense_draft.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/domain/expense_repository.dart';
@@ -68,6 +71,31 @@ class FakeSubscriptionRepository
 
 class FakeExpenseRepository extends _FakeStore<ExpenseEntry, ExpenseDraft>
     implements ExpenseRepository {}
+
+class FakeCurrencyRepository implements CurrencyRepository {
+  final _changes = StreamController<void>.broadcast(sync: true);
+
+  @override
+  Currency totalCurrency = Currency.jpy;
+
+  @override
+  ExchangeRates? rates;
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  @override
+  Future<void> load() async {}
+
+  @override
+  Future<void> setTotalCurrency(Currency currency) async {
+    totalCurrency = currency;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> refreshRates() async {}
+}
 
 class FakeBudgetRepository implements BudgetRepository {
   final _changes = StreamController<void>.broadcast(sync: true);

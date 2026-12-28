@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/presentation/subscription_form_view_model.dart';
 
@@ -9,11 +10,13 @@ import '../../../support/samples.dart';
 
 void main() {
   late FakeSubscriptionRepository repository;
+  late FakeCurrencyRepository currency;
   final now = DateTime(2025, 1, 20, 9, 30);
 
   SubscriptionFormViewModel create({Subscription? original}) =>
       SubscriptionFormViewModel(
         repository: repository,
+        currency: currency,
         clock: () => now,
         original: original,
       );
@@ -29,7 +32,10 @@ void main() {
     memo: memo,
   );
 
-  setUp(() => repository = FakeSubscriptionRepository());
+  setUp(() {
+    repository = FakeSubscriptionRepository();
+    currency = FakeCurrencyRepository();
+  });
 
   group('最初の値', () {
     test('新規追加は、エンタメ・月額・契約中・今日で始まる', () {
@@ -58,6 +64,61 @@ void main() {
       expect(viewModel.billingCycle, BillingCycle.yearly);
       expect(viewModel.status, SubscriptionStatus.trial);
       expect(viewModel.startDate, DateTime(2024, 3, 4));
+    });
+  });
+
+  group('通貨', () {
+    test('新規追加は合計の通貨、編集は元の通貨で始まる', () {
+      expect(create().currency, Currency.jpy);
+
+      currency.totalCurrency = Currency.usd;
+      expect(create().currency, Currency.usd);
+      expect(create(original: subscription()).currency, Currency.jpy);
+    });
+
+    test('選んだ通貨で保存する', () async {
+      final viewModel = create()..selectCurrency(Currency.usd);
+
+      await viewModel.save(
+        name: 'Claude',
+        price: '9.99',
+        customCycleDays: '',
+        memo: '',
+      );
+
+      final draft = repository.added.single;
+      expect(draft.price, 9.99);
+      expect(draft.currency, Currency.usd);
+    });
+
+    test('ドルは小数 2 桁まで・1 万ドル以下、円は整数だけ', () {
+      final viewModel = create();
+      expect(
+        viewModel.validatePrice('9.99'),
+        SubscriptionInputError.priceTooManyDecimals,
+      );
+
+      viewModel.selectCurrency(Currency.usd);
+      expect(viewModel.validatePrice('9.99'), isNull);
+      expect(viewModel.validatePrice('10000'), isNull);
+      expect(
+        viewModel.validatePrice('9.999'),
+        SubscriptionInputError.priceTooManyDecimals,
+      );
+      expect(
+        viewModel.validatePrice('10001'),
+        SubscriptionInputError.priceTooLarge,
+      );
+    });
+
+    test('前の版で保存した円の小数は、触らなければそのまま保存できる', () {
+      final viewModel = create(original: subscription(price: 1500.5));
+
+      expect(viewModel.validatePrice('1500.5'), isNull);
+      expect(
+        viewModel.validatePrice('1500.6'),
+        SubscriptionInputError.priceTooManyDecimals,
+      );
     });
   });
 

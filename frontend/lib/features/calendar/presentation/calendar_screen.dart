@@ -10,12 +10,13 @@ import 'package:subslife/core/widgets/hero_scaffold.dart';
 import 'package:subslife/core/widgets/list_row.dart';
 import 'package:subslife/core/widgets/round_icon_button.dart';
 import 'package:subslife/core/widgets/section_card.dart';
-import 'package:subslife/core/widgets/yen_text.dart';
+import 'package:subslife/core/widgets/money_text.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event.dart';
 import 'package:subslife/features/calendar/presentation/calendar_event_style.dart';
 import 'package:subslife/features/calendar/presentation/calendar_view_model.dart';
 import 'package:subslife/features/calendar/presentation/widgets/event_detail_sheet.dart';
 import 'package:subslife/features/calendar/presentation/widgets/payment_calendar.dart';
+import 'package:subslife/features/currency/presentation/widgets/rate_note.dart';
 
 class CalendarScreen extends StatelessWidget {
   const CalendarScreen({super.key});
@@ -25,6 +26,7 @@ class CalendarScreen extends StatelessWidget {
     create: (context) => CalendarViewModel(
       subscriptions: context.read(),
       expenses: context.read(),
+      currency: context.read(),
       clock: context.read(),
       dayChanges: context.read(),
     ),
@@ -68,15 +70,21 @@ class _CalendarView extends StatelessWidget {
       onRetry: viewModel.retry,
       hero: SizedBox(
         width: double.infinity,
-        child: HeroFigure(
-          label: l10n.calendarMonthlyTotal(
-            today,
-            viewModel.monthlyPaymentCount,
-          ),
-          value: YenText(
-            viewModel.monthlyPaymentTotal,
-            style: context.heroValueStyle,
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            HeroFigure(
+              label: l10n.calendarMonthlyTotal(
+                today,
+                viewModel.monthlyPaymentCount,
+              ),
+              value: MoneyText(
+                viewModel.monthlyPaymentTotal.money,
+                style: context.heroValueStyle,
+              ),
+            ),
+            RateNote(viewModel.monthlyPaymentTotal),
+          ],
         ),
       ),
       slivers: [
@@ -134,7 +142,7 @@ class _CalendarView extends StatelessWidget {
       leading: leading,
       title: event.title,
       subtitle: l10n.commonDotJoined(event.categoryLabel(l10n), kind),
-      trailing: YenText(event.amount),
+      trailing: RowMoney(event.amount, converted: event.converted),
       onTap: () => unawaited(
         DetailSheet.show(
           context,

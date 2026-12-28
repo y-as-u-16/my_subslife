@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/theme/app_layout.dart';
-import 'package:subslife/core/widgets/yen_text.dart';
+import 'package:subslife/core/widgets/money_text.dart';
 
 /// カテゴリ 1 つ分の金額と、全体に占める割合の棒。
 ///
@@ -19,7 +20,7 @@ class ShareRow extends StatelessWidget {
 
   final IconData icon;
   final String label;
-  final double amount;
+  final Money amount;
 
   /// 全体に占める割合（0〜1）。
   final double ratio;
@@ -33,7 +34,7 @@ class ShareRow extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text('${(ratio * 100).toStringAsFixed(0)}%', style: text.bodySmall),
-        YenText(amount),
+        MoneyText(amount),
       ],
     );
     return MergeSemantics(

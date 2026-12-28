@@ -30,6 +30,7 @@ void main() {
     dayChanges = DayChanges(() => now);
     viewModel = SubscriptionListViewModel(
       repository: repository,
+      currency: FakeCurrencyRepository(),
       clock: () => now,
       dayChanges: dayChanges,
     );
@@ -48,7 +49,7 @@ void main() {
     );
   });
 
-  test('最初は契約中だけを出し、状態を選ぶと切り替わる', () {
+  test('最初は契約中だけを登録した順に出し、状態を選ぶと切り替わる', () {
     expect(viewModel.selectedStatus, SubscriptionStatus.active);
     expect(visibleIds(), ['sub-1', 'work']);
 
@@ -98,8 +99,8 @@ void main() {
     expect(viewModel.countOf(SubscriptionStatus.active), 2);
     expect(viewModel.countOf(SubscriptionStatus.cancelled), 1);
     expect(viewModel.countOf(SubscriptionStatus.trial), 1);
-    expect(viewModel.monthlyTotal, 1500);
-    expect(viewModel.yearlyTotal, 18000);
+    expect(viewModel.monthlyTotal.money, yen(1500));
+    expect(viewModel.yearlyTotal, yen(18000));
   });
 
   test('読み込みの失敗を知らせる', () {

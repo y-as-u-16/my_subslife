@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/presentation/expense_form_view_model.dart';
 
@@ -9,15 +10,20 @@ import '../../../support/samples.dart';
 
 void main() {
   late FakeExpenseRepository repository;
+  late FakeCurrencyRepository currency;
   final now = DateTime(2025, 1, 20, 9, 30);
 
   ExpenseFormViewModel create({ExpenseEntry? original}) => ExpenseFormViewModel(
     repository: repository,
+    currency: currency,
     clock: () => now,
     original: original,
   );
 
-  setUp(() => repository = FakeExpenseRepository());
+  setUp(() {
+    repository = FakeExpenseRepository();
+    currency = FakeCurrencyRepository();
+  });
 
   test('新規追加は、その他・今で始まり、明日まで選べる', () {
     final viewModel = create();
@@ -55,6 +61,38 @@ void main() {
     expect(
       viewModel.validateAmount('10000001'),
       ExpenseInputError.amountTooLarge,
+    );
+  });
+
+  test('合計の通貨がドルなら、小数 2 桁まで・10 万ドル以下になる', () {
+    currency.totalCurrency = Currency.usd;
+    final viewModel = create();
+
+    expect(viewModel.currency, Currency.usd);
+    expect(viewModel.validateAmount('9.99'), isNull);
+    expect(viewModel.validateAmount('100000'), isNull);
+    expect(
+      viewModel.validateAmount('9.999'),
+      ExpenseInputError.amountTooManyDecimals,
+    );
+    expect(
+      viewModel.validateAmount('100001'),
+      ExpenseInputError.amountTooLarge,
+    );
+  });
+
+  test('通貨を変える前の金額は、触らなければそのまま保存できる', () {
+    final cents = create(original: expense(amount: 9.99));
+    expect(cents.validateAmount('9.99'), isNull);
+    expect(
+      cents.validateAmount('9.98'),
+      ExpenseInputError.amountTooManyDecimals,
+    );
+
+    currency.totalCurrency = Currency.usd;
+    expect(
+      create(original: expense(amount: 5000000)).validateAmount('5000000'),
+      isNull,
     );
   });
 

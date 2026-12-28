@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:subslife/core/format/amount_format.dart';
+import 'package:subslife/core/l10n/l10n.dart';
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/core/theme/app_layout.dart';
 import 'package:subslife/core/widgets/list_row.dart';
-import 'package:subslife/core/widgets/yen_text.dart';
+import 'package:subslife/core/widgets/money_text.dart';
 
 /// 1 件の詳細を画面の下から出すシート。
 class DetailSheet extends StatelessWidget {
@@ -11,12 +14,16 @@ class DetailSheet extends StatelessWidget {
     required this.amount,
     required this.details,
     required this.footer,
+    this.converted,
     super.key,
   });
 
   final IconData icon;
   final String title;
-  final double amount;
+  final Money amount;
+
+  /// 合計の通貨に換算した額。あれば [amount] の下に添える。
+  final Money? converted;
 
   /// 項目名と値。上から順に並べる。
   final List<(String label, String value)> details;
@@ -36,6 +43,7 @@ class DetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final converted = this.converted;
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -56,7 +64,9 @@ class DetailSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            YenText(amount, style: text.displaySmall),
+            MoneyText(amount, style: text.displaySmall),
+            if (converted != null)
+              Text(context.l10n.moneyLabel(converted), style: text.bodyMedium),
             const SizedBox(height: 12),
             for (final (label, value) in details) ...[
               const Divider(),

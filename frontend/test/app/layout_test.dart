@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/theme/app_colors.dart';
+import 'package:subslife/features/currency/domain/exchange_rates.dart';
 
+import '../support/fake_rates.dart';
 import '../support/legacy_database.dart';
 import '../support/localized_app.dart';
 import '../support/test_app.dart';
@@ -35,6 +37,13 @@ void main() {
           startDate: '2025-01-20T00:00:00.000',
         ),
         subscriptionRow(id: 'sub-2', name: 'Prime', billingCycle: 'yearly'),
+        subscriptionRow(
+          id: 'sub-3',
+          name: 'とても長い名前のドルのサブスクリプションサービス',
+          price: 9999.99,
+          currency: 'USD',
+          startDate: '2025-01-20T00:00:00.000',
+        ),
       ],
       expenses: [
         expenseRow(amount: 9999999, date: '2025-06-18T09:00:00.000'),
@@ -58,11 +67,13 @@ void main() {
     double textScale = 1,
     Brightness brightness = Brightness.light,
     Locale locale = japanese,
+    ExchangeRates? rates,
   }) async {
     tester.platformDispatcher
       ..textScaleFactorTestValue = textScale
       ..platformBrightnessTestValue = brightness;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
+    app.server.rates = rates;
     await app.launch(tester, deviceLocales: [locale]);
     tester.view.physicalSize = size;
     await settle(tester);
@@ -89,6 +100,22 @@ void main() {
           textScale: textScale,
           brightness: brightness,
           locale: locale,
+        );
+        for (final tab in tabs) {
+          await openTab(tester, tab);
+          await scrollToEnd(tester);
+        }
+      });
+
+      testWidgets('$nameで、換算した金額があっても 5 つのタブを端まで見られる', (tester) async {
+        await createData(tester);
+        await launchWith(
+          tester,
+          size: size,
+          textScale: textScale,
+          brightness: brightness,
+          locale: locale,
+          rates: yenRate(161.99),
         );
         for (final tab in tabs) {
           await openTab(tester, tab);

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/core/format/amount_format.dart';
+import 'package:subslife/core/format/amount_input_formatter.dart';
 import 'package:subslife/core/format/date_format.dart';
 import 'package:subslife/core/l10n/l10n.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/core/widgets/choice_pills.dart';
 import 'package:subslife/core/widgets/delete_confirmation_dialog.dart';
 import 'package:subslife/core/widgets/form/form_date_field.dart';
@@ -13,6 +15,7 @@ import 'package:subslife/core/widgets/form/form_submit_button.dart';
 import 'package:subslife/core/widgets/form/form_text_field.dart';
 import 'package:subslife/core/widgets/form/form_validation.dart';
 import 'package:subslife/core/widgets/result_snack_bar.dart';
+import 'package:subslife/features/currency/presentation/currency_style.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/presentation/subscription_form_view_model.dart';
 import 'package:subslife/features/subscription/presentation/subscription_labels.dart';
@@ -29,6 +32,7 @@ class SubscriptionFormScreen extends StatelessWidget {
   Widget build(BuildContext context) => ChangeNotifierProvider(
     create: (context) => SubscriptionFormViewModel(
       repository: context.read(),
+      currency: context.read(),
       clock: context.read(),
       original: subscription,
     ),
@@ -141,6 +145,15 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
           child: _buildNameField(viewModel),
         ),
         FormSection(
+          title: l10n.subscriptionFormCurrency,
+          child: ChoicePills(
+            values: Currency.values,
+            selected: viewModel.currency,
+            labelOf: (currency) => currency.label(l10n),
+            onSelected: viewModel.selectCurrency,
+          ),
+        ),
+        FormSection(
           title: l10n.subscriptionFormPrice,
           child: _buildPriceField(viewModel),
         ),
@@ -184,24 +197,27 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
     );
   }
 
+  String? _messageOf(
+    SubscriptionFormViewModel viewModel,
+    SubscriptionInputError? error,
+  ) => error?.label(context.l10n, viewModel.currency);
+
   Widget _buildNameField(SubscriptionFormViewModel viewModel) => FormTextField(
     controller: _name,
     hintText: context.l10n.subscriptionFormNameHint,
     prefixIcon: Icons.subscriptions_rounded,
-    validator: (value) => viewModel.validateName(value)?.label(context.l10n),
+    validator: (value) => _messageOf(viewModel, viewModel.validateName(value)),
     textInputAction: TextInputAction.next,
   );
 
   Widget _buildPriceField(SubscriptionFormViewModel viewModel) => FormTextField(
     controller: _price,
-    hintText: '1000',
-    prefixIcon: Icons.currency_yen_rounded,
-    suffixText: context.l10n.amountYenUnit,
+    hintText: viewModel.currency.inputHint,
+    prefixIcon: viewModel.currency.icon,
+    suffixText: viewModel.currency.unit(context.l10n),
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    inputFormatters: [
-      FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-    ],
-    validator: (value) => viewModel.validatePrice(value)?.label(context.l10n),
+    inputFormatters: [AmountInputFormatter(viewModel.currency)],
+    validator: (value) => _messageOf(viewModel, viewModel.validatePrice(value)),
     textInputAction: TextInputAction.next,
   );
 
@@ -217,7 +233,7 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
           LengthLimitingTextInputFormatter(3),
         ],
         validator: (value) =>
-            viewModel.validateCustomCycleDays(value)?.label(context.l10n),
+            _messageOf(viewModel, viewModel.validateCustomCycleDays(value)),
         textInputAction: TextInputAction.next,
       );
 

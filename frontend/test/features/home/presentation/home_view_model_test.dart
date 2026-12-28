@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/core/time/day_changes.dart';
 import 'package:subslife/features/budget/domain/budget_settings.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/home/presentation/home_view_model.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 
+import '../../../support/fake_rates.dart';
 import '../../../support/fake_repositories.dart';
 import '../../../support/samples.dart';
 
@@ -12,6 +14,7 @@ void main() {
   late FakeSubscriptionRepository subscriptions;
   late FakeExpenseRepository expenses;
   late FakeBudgetRepository budget;
+  late FakeCurrencyRepository currency;
   late DateTime now;
   late DayChanges dayChanges;
   late HomeViewModel viewModel;
@@ -20,11 +23,13 @@ void main() {
     subscriptions = FakeSubscriptionRepository();
     expenses = FakeExpenseRepository();
     budget = FakeBudgetRepository();
+    currency = FakeCurrencyRepository();
     now = DateTime(2025, 1, 20, 9);
     viewModel = HomeViewModel(
       subscriptions: subscriptions,
       expenses: expenses,
       budget: budget,
+      currency: currency,
       clock: () => now,
       dayChanges: dayChanges = DayChanges(() => now),
     );
@@ -83,9 +88,35 @@ void main() {
 
     expect(viewModel.activeSubscriptionCount, 2);
     expect(viewModel.expenseCount, 1);
-    expect(viewModel.subscriptionTotal, 2000);
-    expect(viewModel.expenseTotal, 500);
-    expect(viewModel.total, 2500);
+    expect(viewModel.subscriptionTotal.money, yen(2000));
+    expect(viewModel.expenseTotal, yen(500));
+    expect(viewModel.total, yen(2500));
+  });
+
+  test('円とドルが混ざると、合計も予算の残りも換算した額になる', () {
+    subscriptions.emit(
+      items: [
+        subscription(price: 1000),
+        subscription(id: 'usd', price: 9.99, currency: Currency.usd),
+      ],
+    );
+    expenses.emit(items: [expense(amount: 500)]);
+    currency.rates = yenRate(100);
+
+    expect(viewModel.subscriptionTotal.money, yen(1999, isApproximate: true));
+    expect(viewModel.expenseTotal, yen(500));
+    expect(viewModel.total, yen(2499, isApproximate: true));
+    expect(viewModel.remainingBudget, yen(97501, isApproximate: true));
+  });
+
+  test('合計の通貨を変えると、画面へ伝え、予算の目安も変わる', () async {
+    var notifications = 0;
+    viewModel.addListener(() => notifications++);
+
+    await currency.setTotalCurrency(Currency.usd);
+
+    expect(notifications, 1);
+    expect(viewModel.monthlyBudget, dollars(600));
   });
 
   test('予算の判定は、警告の割合に達すると注意、予算を超えると超過になる', () {
@@ -101,8 +132,8 @@ void main() {
     expect(statusOf(1000), BudgetStatus.warning);
     expect(statusOf(1001), BudgetStatus.exceeded);
     expect(viewModel.budgetProgress, 1);
-    expect(viewModel.monthlyBudget, 1000);
-    expect(viewModel.remainingBudget, -1);
+    expect(viewModel.monthlyBudget, yen(1000));
+    expect(viewModel.remainingBudget, yen(-1));
   });
 
   test('今週の予定は近い順に 4 件まで出し、件数は全部を数える', () {
@@ -147,7 +178,7 @@ void main() {
       ExpenseCategory.utility,
       ExpenseCategory.food,
     ]);
-    expect(categories.first.amount, 400);
+    expect(categories.first.amount, yen(400));
     expect(categories.first.ratio, 0.4);
   });
 
@@ -183,7 +214,7 @@ void main() {
       ],
     );
 
-    expect(viewModel.expenseTotal, 100);
+    expect(viewModel.expenseTotal, yen(100));
 
     viewModel.addListener(() => notifications++);
     now = DateTime(2025, 2);
@@ -191,7 +222,7 @@ void main() {
 
     expect(notifications, 1);
     expect(viewModel.month, now);
-    expect(viewModel.expenseTotal, 900);
+    expect(viewModel.expenseTotal, yen(900));
   });
 
   test('どのデータが変わっても画面へ伝える', () async {

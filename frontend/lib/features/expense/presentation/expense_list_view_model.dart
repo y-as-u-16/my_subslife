@@ -1,7 +1,9 @@
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/time/clock.dart';
 import 'package:subslife/core/time/date_only.dart';
 import 'package:subslife/core/time/day_changes.dart';
+import 'package:subslife/features/currency/domain/currency_repository.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/domain/expense_repository.dart';
 import 'package:subslife/features/expense/domain/expense_summary.dart';
@@ -9,17 +11,21 @@ import 'package:subslife/features/expense/domain/expense_summary.dart';
 class ExpenseListViewModel extends ViewModel {
   ExpenseListViewModel({
     required ExpenseRepository repository,
+    required CurrencyRepository currency,
     required Clock clock,
     required DayChanges dayChanges,
   }) : _repository = repository,
+       _currency = currency,
        _clock = clock {
     listenTo(repository.changes);
+    listenTo(currency.changes);
     listenTo(dayChanges.stream, onChange: _followCurrentMonth);
   }
 
   static final _firstSelectableDate = DateTime(2020);
 
   final ExpenseRepository _repository;
+  final CurrencyRepository _currency;
   final Clock _clock;
 
   /// 自分で選んだ月。null なら今月を出し、月が変わればついていく。
@@ -48,7 +54,9 @@ class ExpenseListViewModel extends ViewModel {
   List<ExpenseEntry> get monthlyExpenses =>
       _repository.snapshot.items.inMonth(selectedMonth);
 
-  double get monthlyTotal => monthlyExpenses.totalAmount;
+  Money get monthlyTotal => _moneyOf(monthlyExpenses.totalAmount);
+
+  Money amountOf(ExpenseEntry expense) => _moneyOf(expense.amount);
 
   int get subscriptionCount =>
       monthlyExpenses.where((item) => item.isSubscription).length;
@@ -67,6 +75,8 @@ class ExpenseListViewModel extends ViewModel {
 
   /// 削除できなければ例外を投げる。
   Future<void> delete(ExpenseEntry expense) => _repository.delete(expense.id);
+
+  Money _moneyOf(double amount) => Money(amount, _currency.totalCurrency);
 
   void _showMonth(int year, int month) {
     _pickedMonth = DateTime(year, month);

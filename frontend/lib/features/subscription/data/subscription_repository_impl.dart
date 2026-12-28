@@ -74,6 +74,7 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
     id: id,
     name: draft.name,
     price: draft.price,
+    currency: draft.currency,
     billingCycle: draft.billingCycle,
     customCycleDays: draft.customCycleDays,
     startDate: draft.startDate,

@@ -12,7 +12,7 @@ import 'package:subslife/core/widgets/list_row.dart';
 import 'package:subslife/core/widgets/result_snack_bar.dart';
 import 'package:subslife/core/widgets/round_icon_button.dart';
 import 'package:subslife/core/widgets/section_card.dart';
-import 'package:subslife/core/widgets/yen_text.dart';
+import 'package:subslife/core/widgets/money_text.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/presentation/expense_form_screen.dart';
 import 'package:subslife/features/expense/presentation/expense_labels.dart';
@@ -27,6 +27,7 @@ class ExpenseScreen extends StatelessWidget {
   Widget build(BuildContext context) => ChangeNotifierProvider(
     create: (context) => ExpenseListViewModel(
       repository: context.read(),
+      currency: context.read(),
       clock: context.read(),
       dayChanges: context.read(),
     ),
@@ -61,16 +62,18 @@ class _ExpenseViewState extends State<_ExpenseView> {
     if (date != null) viewModel.selectMonth(date);
   }
 
-  void _showDetails(ExpenseEntry expense) => unawaited(
-    DetailSheet.show(
-      context,
-      builder: (_) => ExpenseDetailSheet(
-        expense: expense,
-        onEdit: () => _openForm(expense),
-        onDelete: () => _delete(expense),
-      ),
-    ),
-  );
+  void _showDetails(ExpenseListViewModel viewModel, ExpenseEntry expense) =>
+      unawaited(
+        DetailSheet.show(
+          context,
+          builder: (_) => ExpenseDetailSheet(
+            expense: expense,
+            amount: viewModel.amountOf(expense),
+            onEdit: () => _openForm(expense),
+            onDelete: () => _delete(expense),
+          ),
+        ),
+      );
 
   void _openForm([ExpenseEntry? expense]) => unawaited(
     Navigator.of(context).push(
@@ -151,7 +154,7 @@ class _ExpenseViewState extends State<_ExpenseView> {
         else
           SliverSectionCard(
             itemCount: expenses.length,
-            itemBuilder: (_, index) => _buildRow(expenses[index]),
+            itemBuilder: (_, index) => _buildRow(viewModel, expenses[index]),
           ),
       ],
     );
@@ -165,7 +168,7 @@ class _ExpenseViewState extends State<_ExpenseView> {
           children: [
             HeroFigure(
               label: context.l10n.expenseTotal,
-              value: YenText(
+              value: MoneyText(
                 viewModel.monthlyTotal,
                 style: context.heroValueStyle,
               ),
@@ -188,7 +191,7 @@ class _ExpenseViewState extends State<_ExpenseView> {
     ],
   );
 
-  Widget _buildRow(ExpenseEntry expense) {
+  Widget _buildRow(ExpenseListViewModel viewModel, ExpenseEntry expense) {
     final isSubscription = expense.isSubscription;
     final l10n = context.l10n;
     final kind = isSubscription
@@ -201,8 +204,8 @@ class _ExpenseViewState extends State<_ExpenseView> {
         kind.label(l10n),
         l10n.weekdayDateLabel(expense.date),
       ),
-      trailing: YenText(expense.amount),
-      onTap: isSubscription ? null : () => _showDetails(expense),
+      trailing: MoneyText(viewModel.amountOf(expense)),
+      onTap: isSubscription ? null : () => _showDetails(viewModel, expense),
     );
   }
 }

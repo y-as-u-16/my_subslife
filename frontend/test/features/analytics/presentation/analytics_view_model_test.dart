@@ -22,6 +22,7 @@ void main() {
     viewModel = AnalyticsViewModel(
       subscriptions: subscriptions,
       expenses: expenses,
+      currency: FakeCurrencyRepository(),
       clock: () => now,
       dayChanges: dayChanges,
     );
@@ -46,12 +47,12 @@ void main() {
     );
     expenses.emit(items: [expense(amount: 300, date: DateTime(2025, 3, 5))]);
 
-    expect(viewModel.subscriptionTotal, 2500);
-    expect(viewModel.expenseTotal, 300);
-    expect(viewModel.total, 2800);
+    expect(viewModel.subscriptionTotal.money, yen(2500));
+    expect(viewModel.expenseTotal, yen(300));
+    expect(viewModel.total, yen(2800));
     expect(viewModel.subscriptionAmounts, {
-      SubscriptionCategory.entertainment: 2000,
-      SubscriptionCategory.work: 500,
+      SubscriptionCategory.entertainment: yen(2000),
+      SubscriptionCategory.work: yen(500),
     });
   });
 
@@ -64,7 +65,7 @@ void main() {
       ],
     );
 
-    expect(viewModel.expenseAmounts, {ExpenseCategory.food: 300});
+    expect(viewModel.expenseAmounts, {ExpenseCategory.food: yen(300)});
   });
 
   test('推移は年をまたいで 6 か月分を、支出のあった月だけ古い順に出す', () {
@@ -105,13 +106,13 @@ void main() {
     );
     var notifications = 0;
     viewModel.addListener(() => notifications++);
-    expect(viewModel.expenseTotal, 100);
+    expect(viewModel.expenseTotal, yen(100));
 
     now = DateTime(2025, 4);
     dayChanges.check();
 
     expect(notifications, 1);
-    expect(viewModel.expenseTotal, 900);
+    expect(viewModel.expenseTotal, yen(900));
   });
 
   test('どちらかが読み込み中なら、読み込み中とする', () {

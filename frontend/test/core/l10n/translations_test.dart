@@ -38,6 +38,7 @@ void main() {
 
   test('日本語の文言が、英語のまま残っていない', () {
     const sameInEveryLanguage = {
+      'amountUsd',
       'settingsLanguageEnglish',
       'subscriptionStatusCount',
     };

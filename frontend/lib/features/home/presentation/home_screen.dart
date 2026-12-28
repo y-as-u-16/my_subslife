@@ -11,7 +11,8 @@ import 'package:subslife/core/widgets/list_row.dart';
 import 'package:subslife/core/widgets/round_icon_button.dart';
 import 'package:subslife/core/widgets/section_card.dart';
 import 'package:subslife/core/widgets/share_row.dart';
-import 'package:subslife/core/widgets/yen_text.dart';
+import 'package:subslife/core/widgets/money_text.dart';
+import 'package:subslife/features/currency/presentation/widgets/rate_note.dart';
 import 'package:subslife/features/expense/presentation/expense_labels.dart';
 import 'package:subslife/features/expense/presentation/expense_style.dart';
 import 'package:subslife/features/home/presentation/home_view_model.dart';
@@ -30,6 +31,7 @@ class HomeScreen extends StatelessWidget {
       subscriptions: context.read(),
       expenses: context.read(),
       budget: context.read(),
+      currency: context.read(),
       clock: context.read(),
       dayChanges: context.read(),
     ),
@@ -124,13 +126,14 @@ class _HomeViewState extends State<_HomeView> {
           label: context.l10n.homeSubscriptionTotal(
             viewModel.activeSubscriptionCount,
           ),
-          amount: viewModel.subscriptionTotal,
+          amount: viewModel.subscriptionTotal.money,
         ),
         (
           label: context.l10n.homeExpenseTotal(viewModel.expenseCount),
           amount: viewModel.expenseTotal,
         ),
       ]),
+      RateNote(viewModel.subscriptionTotal),
     ],
   );
 
@@ -161,7 +164,10 @@ class _HomeViewState extends State<_HomeView> {
                       ? l10n.homeDueToday
                       : l10n.homeDaysLeft(daysUntil),
                 ),
-                trailing: YenText(subscription.price),
+                trailing: RowMoney(
+                  subscription.charge,
+                  converted: viewModel.convertedChargeOf(subscription),
+                ),
               ),
           ],
         ),
@@ -206,7 +212,7 @@ class _HomeViewState extends State<_HomeView> {
                 leading: RowCircle.icon(expense.category.icon),
                 title: expense.description,
                 subtitle: l10n.weekdayDateLabel(expense.date),
-                trailing: YenText(expense.amount),
+                trailing: MoneyText(viewModel.amountOf(expense)),
               ),
           ],
         ),

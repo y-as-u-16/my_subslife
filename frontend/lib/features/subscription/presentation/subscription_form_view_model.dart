@@ -1,5 +1,7 @@
+import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/core/presentation/view_model.dart';
 import 'package:subslife/core/time/clock.dart';
+import 'package:subslife/features/currency/domain/currency_repository.dart';
 import 'package:subslife/features/subscription/domain/subscription.dart';
 import 'package:subslife/features/subscription/domain/subscription_draft.dart';
 import 'package:subslife/features/subscription/domain/subscription_repository.dart';
@@ -10,6 +12,7 @@ enum SubscriptionInputError {
   nameTooLong,
   priceEmpty,
   priceInvalid,
+  priceTooManyDecimals,
   priceTooLarge,
   daysEmpty,
   daysTooSmall,
@@ -19,18 +22,25 @@ enum SubscriptionInputError {
 class SubscriptionFormViewModel extends ViewModel {
   SubscriptionFormViewModel({
     required SubscriptionRepository repository,
+    required CurrencyRepository currency,
     required Clock clock,
     this.original,
   }) : _repository = repository,
        _clock = clock,
+       _currency = original?.currency ?? currency.totalCurrency,
        _category = original?.category ?? SubscriptionCategory.entertainment,
        _billingCycle = original?.billingCycle ?? BillingCycle.monthly,
        _status = original?.status ?? SubscriptionStatus.active,
        _startDate = original?.startDate ?? clock();
 
   static const _maxNameLength = 50;
-  static const _maxPrice = 1000000;
   static const _maxCustomCycleDays = 365;
+
+  /// 料金の上限。円とドルで、だいたい同じ価値にする。
+  static int maxPriceOf(Currency currency) => switch (currency) {
+    Currency.jpy => 1000000,
+    Currency.usd => 10000,
+  };
 
   final SubscriptionRepository _repository;
   final Clock _clock;
@@ -38,6 +48,7 @@ class SubscriptionFormViewModel extends ViewModel {
   /// 編集するサブスク。新規追加なら null。
   final Subscription? original;
 
+  Currency _currency;
   SubscriptionCategory _category;
   BillingCycle _billingCycle;
   SubscriptionStatus _status;
@@ -45,6 +56,8 @@ class SubscriptionFormViewModel extends ViewModel {
   bool _isSaving = false;
 
   bool get isEditing => original != null;
+
+  Currency get currency => _currency;
 
   SubscriptionCategory get category => _category;
 
@@ -57,6 +70,11 @@ class SubscriptionFormViewModel extends ViewModel {
   DateTime get lastSelectableDate => _clock().add(const Duration(days: 365));
 
   bool get isSaving => _isSaving;
+
+  void selectCurrency(Currency currency) {
+    _currency = currency;
+    notifyListeners();
+  }
 
   void selectCategory(SubscriptionCategory category) {
     _category = category;
@@ -91,9 +109,19 @@ class SubscriptionFormViewModel extends ViewModel {
     }
     final price = double.tryParse(value);
     if (price == null || price <= 0) return SubscriptionInputError.priceInvalid;
-    if (price > _maxPrice) return SubscriptionInputError.priceTooLarge;
+    if (price > maxPriceOf(_currency)) {
+      return SubscriptionInputError.priceTooLarge;
+    }
+    if (_isUnchanged(price)) return null;
+    if (!_currency.allowsDecimalsOf(value)) {
+      return SubscriptionInputError.priceTooManyDecimals;
+    }
     return null;
   }
+
+  /// 前の版では円でも小数を保存できたので、触っていない金額はそのまま通す。
+  bool _isUnchanged(double price) =>
+      price == original?.price && _currency == original?.currency;
 
   SubscriptionInputError? validateCustomCycleDays(String? value) {
     if (_billingCycle != BillingCycle.custom) return null;
@@ -147,6 +175,7 @@ class SubscriptionFormViewModel extends ViewModel {
     return SubscriptionDraft(
       name: name,
       price: price,
+      currency: _currency,
       billingCycle: _billingCycle,
       customCycleDays: _billingCycle == BillingCycle.custom
           ? customCycleDays

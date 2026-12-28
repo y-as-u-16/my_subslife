@@ -7,10 +7,11 @@ import 'package:subslife/core/widgets/hero_scaffold.dart';
 import 'package:subslife/core/widgets/hero_tiles.dart';
 import 'package:subslife/core/widgets/section_card.dart';
 import 'package:subslife/core/widgets/share_row.dart';
-import 'package:subslife/core/widgets/yen_text.dart';
+import 'package:subslife/core/widgets/money_text.dart';
 import 'package:subslife/features/analytics/presentation/analytics_view_model.dart';
 import 'package:subslife/features/analytics/presentation/category_amount.dart';
 import 'package:subslife/features/analytics/presentation/widgets/monthly_trend_chart.dart';
+import 'package:subslife/features/currency/presentation/widgets/rate_note.dart';
 
 class AnalyticsScreen extends StatelessWidget {
   const AnalyticsScreen({super.key});
@@ -20,6 +21,7 @@ class AnalyticsScreen extends StatelessWidget {
     create: (context) => AnalyticsViewModel(
       subscriptions: context.read(),
       expenses: context.read(),
+      currency: context.read(),
       clock: context.read(),
       dayChanges: context.read(),
     ),
@@ -58,7 +60,7 @@ class _AnalyticsView extends StatelessWidget {
             _buildShares(l10n, viewModel),
             if (trend.isNotEmpty) ...[
               SectionTitle(l10n.analyticsTrendTitle),
-              MonthlyTrendChart(trend: trend),
+              MonthlyTrendChart(trend: trend, currency: viewModel.currency),
             ],
           ],
         ),
@@ -72,19 +74,20 @@ class _AnalyticsView extends StatelessWidget {
         children: [
           HeroFigure(
             label: context.l10n.analyticsTotal,
-            value: YenText(viewModel.total, style: context.heroValueStyle),
+            value: MoneyText(viewModel.total, style: context.heroValueStyle),
           ),
           const SizedBox(height: 14),
           HeroTiles([
             (
               label: context.l10n.analyticsSubscription,
-              amount: viewModel.subscriptionTotal,
+              amount: viewModel.subscriptionTotal.money,
             ),
             (
               label: context.l10n.analyticsExpense,
               amount: viewModel.expenseTotal,
             ),
           ]),
+          RateNote(viewModel.subscriptionTotal),
         ],
       );
 
@@ -100,7 +103,8 @@ class _AnalyticsView extends StatelessWidget {
       );
     }
     final total = amounts.total;
-    final sorted = [...amounts]..sort((a, b) => b.amount.compareTo(a.amount));
+    final sorted = [...amounts]
+      ..sort((a, b) => b.amount.amount.compareTo(a.amount.amount));
     return SectionCard(
       children: [
         for (final CategoryAmount(:icon, :label, :amount) in sorted)
@@ -108,7 +112,7 @@ class _AnalyticsView extends StatelessWidget {
             icon: icon,
             label: label,
             amount: amount,
-            ratio: total > 0 ? amount / total : 0,
+            ratio: total > 0 ? amount.amount / total : 0,
           ),
       ],
     );

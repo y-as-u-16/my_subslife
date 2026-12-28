@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:subslife/core/format/amount_format.dart';
+import 'package:subslife/core/format/amount_input_formatter.dart';
 import 'package:subslife/core/format/date_format.dart';
 import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/widgets/choice_pills.dart';
@@ -12,6 +12,7 @@ import 'package:subslife/core/widgets/form/form_submit_button.dart';
 import 'package:subslife/core/widgets/form/form_text_field.dart';
 import 'package:subslife/core/widgets/form/form_validation.dart';
 import 'package:subslife/core/widgets/result_snack_bar.dart';
+import 'package:subslife/features/currency/presentation/currency_style.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
 import 'package:subslife/features/expense/presentation/expense_form_view_model.dart';
 import 'package:subslife/features/expense/presentation/expense_labels.dart';
@@ -27,6 +28,7 @@ class ExpenseFormScreen extends StatelessWidget {
   Widget build(BuildContext context) => ChangeNotifierProvider(
     create: (context) => ExpenseFormViewModel(
       repository: context.read(),
+      currency: context.read(),
       clock: context.read(),
       original: expense,
     ),
@@ -147,14 +149,14 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
 
   Widget _buildAmountField(ExpenseFormViewModel viewModel) => FormTextField(
     controller: _amount,
-    hintText: '1000',
-    prefixIcon: Icons.currency_yen_rounded,
-    suffixText: context.l10n.amountYenUnit,
+    hintText: viewModel.currency.inputHint,
+    prefixIcon: viewModel.currency.icon,
+    suffixText: viewModel.currency.unit(context.l10n),
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    inputFormatters: [
-      FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-    ],
-    validator: (value) => viewModel.validateAmount(value)?.label(context.l10n),
+    inputFormatters: [AmountInputFormatter(viewModel.currency)],
+    validator: (value) => viewModel
+        .validateAmount(value)
+        ?.label(context.l10n, viewModel.currency),
     textInputAction: TextInputAction.next,
   );
 
@@ -164,8 +166,9 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
         hintText: context.l10n.expenseFormDescriptionHint,
         prefixIcon: Icons.description_rounded,
         maxLength: 100,
-        validator: (value) =>
-            viewModel.validateDescription(value)?.label(context.l10n),
+        validator: (value) => viewModel
+            .validateDescription(value)
+            ?.label(context.l10n, viewModel.currency),
         textInputAction: TextInputAction.next,
       );
 

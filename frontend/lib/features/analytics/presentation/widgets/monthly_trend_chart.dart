@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:subslife/core/format/amount_format.dart';
 import 'package:subslife/core/format/date_format.dart';
 import 'package:subslife/core/l10n/l10n.dart';
+import 'package:subslife/core/money/currency.dart';
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/theme/reduced_motion.dart';
 import 'package:subslife/core/widgets/section_card.dart';
@@ -12,12 +14,17 @@ import 'package:subslife/features/analytics/presentation/analytics_view_model.da
 
 /// 月ごとの支出の棒グラフ。[trend] は 1 件以上あること。
 class MonthlyTrendChart extends StatelessWidget {
-  const MonthlyTrendChart({required this.trend, super.key});
+  const MonthlyTrendChart({
+    required this.trend,
+    required this.currency,
+    super.key,
+  });
 
   static const _maxGridLines = 4;
   static const _maxTextScale = 1.3;
 
   final List<MonthlyAmount> trend;
+  final Currency currency;
 
   @override
   Widget build(BuildContext context) => SectionCard(
@@ -26,7 +33,7 @@ class MonthlyTrendChart extends StatelessWidget {
         label: [
           for (final item in trend)
             '${context.l10n.shortMonthLabel(item.month)} '
-                '${context.l10n.yenLabel(item.amount)}',
+                '${context.l10n.moneyLabel(Money(item.amount, currency))}',
         ].join(context.l10n.commonListSeparator),
         excludeSemantics: true,
         child: Padding(
@@ -63,7 +70,7 @@ class MonthlyTrendChart extends StatelessWidget {
             getTooltipColor: (_) => colors.text,
             getTooltipItem: (group, _, rod, _) => BarTooltipItem(
               '${l10n.shortMonthLabel(trend[group.x].month)}\n'
-              '${l10n.yenLabel(rod.toY)}',
+              '${l10n.moneyLabel(Money(rod.toY, currency))}',
               (text.labelLarge ?? const TextStyle()).copyWith(
                 color: colors.surface,
               ),
@@ -136,7 +143,7 @@ class MonthlyTrendChart extends StatelessWidget {
           reservedSize: 52,
           getTitlesWidget: (value, meta) => SideTitleWidget(
             meta: meta,
-            child: Text(l10n.compactAmountLabel(value), style: style),
+            child: Text(l10n.compactAmountLabel(value, currency), style: style),
           ),
         ),
       ),

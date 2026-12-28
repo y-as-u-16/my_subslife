@@ -15,6 +15,7 @@ class EventDetailSheet extends StatelessWidget {
     icon: event.icon,
     title: event.title,
     amount: event.amount,
+    converted: event.converted,
     details: [
       (context.l10n.commonCategory, event.categoryLabel(context.l10n)),
       (

@@ -16,6 +16,7 @@ void main() {
     now = DateTime(2025, 1, 20);
     viewModel = ExpenseListViewModel(
       repository: repository,
+      currency: FakeCurrencyRepository(),
       clock: () => now,
       dayChanges: dayChanges = DayChanges(() => now),
     );
@@ -30,7 +31,7 @@ void main() {
 
   test('今月の支出を集計する', () {
     expect(viewModel.monthlyExpenses.map((item) => item.id), ['exp-1', 'sub']);
-    expect(viewModel.monthlyTotal, 300);
+    expect(viewModel.monthlyTotal, yen(300));
     expect(viewModel.subscriptionCount, 1);
     expect(viewModel.manualCount, 1);
     expect(viewModel.lastSelectableDate, DateTime(2026, 1, 20));
@@ -39,7 +40,7 @@ void main() {
   test('前後の月へ、年をまたいで動ける', () {
     viewModel.showPreviousMonth();
     expect(viewModel.selectedMonth, DateTime(2024, 12));
-    expect(viewModel.monthlyTotal, 400);
+    expect(viewModel.monthlyTotal, yen(400));
 
     viewModel
       ..showNextMonth()

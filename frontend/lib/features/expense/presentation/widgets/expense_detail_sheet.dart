@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:subslife/core/format/date_format.dart';
 import 'package:subslife/core/l10n/l10n.dart';
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/core/theme/app_colors.dart';
 import 'package:subslife/core/widgets/detail_sheet.dart';
 import 'package:subslife/features/expense/domain/expense_entry.dart';
@@ -10,12 +11,14 @@ import 'package:subslife/features/expense/presentation/expense_style.dart';
 class ExpenseDetailSheet extends StatelessWidget {
   const ExpenseDetailSheet({
     required this.expense,
+    required this.amount,
     required this.onEdit,
     required this.onDelete,
     super.key,
   });
 
   final ExpenseEntry expense;
+  final Money amount;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -32,7 +35,7 @@ class ExpenseDetailSheet extends StatelessWidget {
     return DetailSheet(
       icon: expense.category.icon,
       title: expense.description,
-      amount: expense.amount,
+      amount: amount,
       details: [
         (l10n.commonCategory, expense.category.label(l10n)),
         (

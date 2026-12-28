@@ -39,8 +39,10 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(DatePickerDialog), findsOneWidget);
 
-      final toPicked = arrow == Icons.chevron_left_rounded ? '翌月' : '前月';
-      await tapAndSettle(tester, find.byTooltip(toPicked));
+      final back = arrow == Icons.chevron_left_rounded
+          ? Icons.chevron_right
+          : Icons.chevron_left;
+      await tapAndSettle(tester, find.byIcon(back));
       await tapAndSettle(
         tester,
         find.descendant(

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:subslife/core/format/amount_format.dart';
 import 'package:subslife/core/l10n/l10n.dart';
 import 'package:subslife/core/money/currency.dart';
+import 'package:subslife/core/money/money.dart';
 import 'package:subslife/core/widgets/choice_row.dart';
 import 'package:subslife/core/widgets/result_snack_bar.dart';
 import 'package:subslife/core/widgets/section_card.dart';
@@ -13,10 +15,18 @@ import 'package:subslife/features/currency/presentation/widgets/rate_note.dart';
 class CurrencySection extends StatelessWidget {
   const CurrencySection({super.key});
 
+  /// 確認の文で、通貨だけが変わることを示す例の金額。
+  static const _exampleAmount = 1000.0;
+
   Future<void> _select(BuildContext context, Currency currency) async {
     final viewModel = context.read<CurrencyViewModel>();
     if (currency == viewModel.totalCurrency) return;
-    if (!await _confirmChange(context, currency)) return;
+    final isConfirmed = await _confirmChange(
+      context,
+      from: viewModel.totalCurrency,
+      to: currency,
+    );
+    if (!isConfirmed) return;
     try {
       await viewModel.select(currency);
     } on Object {
@@ -26,13 +36,24 @@ class CurrencySection extends StatelessWidget {
   }
 
   /// 支出と予算は換算されず、数字の意味だけが変わるので、先に知らせる。
-  Future<bool> _confirmChange(BuildContext context, Currency currency) async {
+  Future<bool> _confirmChange(
+    BuildContext context, {
+    required Currency from,
+    required Currency to,
+  }) async {
     final l10n = context.l10n;
     final isConfirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.currencyChangeTitle(currency.label(l10n))),
-        content: SingleChildScrollView(child: Text(l10n.currencyChangeNote)),
+        title: Text(l10n.currencyChangeTitle(to.label(l10n))),
+        content: SingleChildScrollView(
+          child: Text(
+            l10n.currencyChangeNote(
+              l10n.moneyLabel(Money(_exampleAmount, from)),
+              l10n.moneyLabel(Money(_exampleAmount, to)),
+            ),
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),

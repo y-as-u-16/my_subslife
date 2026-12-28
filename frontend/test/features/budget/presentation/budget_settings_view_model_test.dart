@@ -3,6 +3,7 @@ import 'package:subslife/core/money/currency.dart';
 import 'package:subslife/features/budget/domain/budget_settings.dart';
 import 'package:subslife/features/budget/presentation/budget_settings_view_model.dart';
 
+import '../../../support/fake_rates.dart';
 import '../../../support/fake_repositories.dart';
 import '../../../support/samples.dart';
 
@@ -55,6 +56,22 @@ void main() {
 
     currency.totalCurrency = Currency.usd;
     expect(viewModel.monthlyBudget, dollars(600));
+  });
+
+  test('編集中に合計の通貨を変えると、入力を捨てて閉じる', () async {
+    viewModel.startEditing();
+
+    await currency.setTotalCurrency(Currency.usd);
+
+    expect(viewModel.isEditing, isFalse);
+  });
+
+  test('編集中にレートが届いても、編集を続ける', () async {
+    viewModel.startEditing();
+
+    currency.receive(yenRate(160));
+
+    expect(viewModel.isEditing, isTrue);
   });
 
   test('保存すると編集を終える', () async {

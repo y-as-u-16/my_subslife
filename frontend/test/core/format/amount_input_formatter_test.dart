@@ -9,9 +9,14 @@ void main() {
     String before = '',
     Currency currency = Currency.usd,
     bool groupsDigits = false,
+    TextSelection? selection,
   }) => AmountInputFormatter(currency, groupsDigits: groupsDigits)
       .formatEditUpdate(
-        TextEditingValue(text: before),
+        TextEditingValue(
+          text: before,
+          selection:
+              selection ?? TextSelection.collapsed(offset: before.length),
+        ),
         TextEditingValue(text: input),
       );
 
@@ -34,10 +39,45 @@ void main() {
     expect(format('￥1,234', currency: Currency.jpy).text, '1234');
   });
 
+  test('全部を選んで貼り付けた桁区切りを、打った小数点と間違えない', () {
+    const all = TextSelection(baseOffset: 0, extentOffset: 4);
+
+    expect(format('1,299', before: '1299', selection: all).text, '1299');
+    expect(format('1,500', before: '1000', selection: all).text, '1500');
+    expect(
+      format(
+        '1,500',
+        before: '1000',
+        selection: all,
+        currency: Currency.jpy,
+      ).text,
+      '1500',
+    );
+  });
+
   test('数字で始まらない入力は受け付けない', () {
-    for (final input in ['-5', 'abc', '.5', '..']) {
+    for (final input in ['-5', 'abc']) {
       expect(format(input).text, '', reason: input);
     }
+  });
+
+  test('先頭が小数点でも、打った数字を残す', () {
+    expect(format('.', before: '').text, '.');
+    expect(format('.99', before: '.9').text, '.99');
+    expect(format('.99', before: '9.99').text, '.99');
+  });
+
+  test('小数点を足せない場所で打っても、後ろの桁を消さない', () {
+    const yen = Currency.jpy;
+    expect(format('100.000', before: '100000', currency: yen).text, '100000');
+    expect(
+      format('1,,000', before: '1,000', currency: yen, groupsDigits: true).text,
+      '1,000',
+    );
+    expect(format('1.234.50', before: '1234.50').text, '1234.50');
+    expect(format('10.000', before: '10000').text, '10000');
+    expect(format('10.00', before: '1000').text, '10.00');
+    expect(format('1,,500', before: '1,500', groupsDigits: true).text, '1,500');
   });
 
   test('3 桁ごとに区切り直し、カーソルを末尾に置く', () {

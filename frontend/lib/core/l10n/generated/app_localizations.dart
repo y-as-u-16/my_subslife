@@ -353,8 +353,8 @@ abstract class AppLocalizations {
   /// No description provided for @currencyChangeNote.
   ///
   /// In en, this message translates to:
-  /// **'Expenses and the budget you\'ve entered won\'t be converted. The numbers stay the same and only the currency changes, so an expense of ¥1,000 becomes \$1,000.00.\nSubscriptions keep their own currency. Only their totals are converted.'**
-  String get currencyChangeNote;
+  /// **'Expenses and the budget you\'ve entered won\'t be converted. The numbers stay the same and only the currency changes, so an expense of {before} becomes {after}.\nSubscriptions keep their own currency. Only their totals are converted.'**
+  String currencyChangeNote(String before, String after);
 
   /// No description provided for @currencyChange.
   ///

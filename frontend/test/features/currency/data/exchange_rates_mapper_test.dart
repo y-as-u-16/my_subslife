@@ -28,6 +28,8 @@ void main() {
       'null': null,
       '0': [row(rate: 0)],
       '負': [row(rate: -1)],
+      '桁外れに大きい': [row(rate: 1e308)],
+      '逆向き': [row(rate: 0.0062)],
       '無限': [row(rate: double.infinity)],
       '文字のレート': [row(rate: '161.99')],
       'レートの欠け': [row(rate: null)],

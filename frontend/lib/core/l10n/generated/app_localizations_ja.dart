@@ -163,8 +163,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get currencyChangeNote =>
-      '入力済みの支出と予算は換算されません。1,000円の支出は\$1,000.00のように、数字はそのままで通貨だけが変わります。\nサブスクは登録した通貨のまま、合計だけを換算します。';
+  String currencyChangeNote(String before, String after) {
+    return '入力済みの支出と予算は換算されません。$beforeの支出は$afterになり、数字はそのままで通貨だけが変わります。\nサブスクは登録した通貨のまま、合計だけを換算します。';
+  }
 
   @override
   String get currencyChange => '変える';

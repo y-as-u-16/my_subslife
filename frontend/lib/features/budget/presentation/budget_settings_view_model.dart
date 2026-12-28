@@ -9,13 +9,15 @@ class BudgetSettingsViewModel extends ViewModel {
     required BudgetRepository repository,
     required CurrencyRepository currency,
   }) : _repository = repository,
-       _currency = currency {
+       _currency = currency,
+       _editingCurrency = currency.totalCurrency {
     listenTo(repository.changes);
-    listenTo(currency.changes);
+    listenTo(currency.changes, onChange: _closeEditingOfOldCurrency);
   }
 
   final BudgetRepository _repository;
   final CurrencyRepository _currency;
+  Currency _editingCurrency;
   bool _isEditing = false;
 
   /// スライダーを動かし始めてから、保存が終わるまでの位置。
@@ -69,6 +71,13 @@ class BudgetSettingsViewModel extends ViewModel {
         notifyListeners();
       }
     }
+  }
+
+  /// 入力の途中で通貨が変わったら閉じる。残すと、同じ数字が別の通貨の予算になる。
+  void _closeEditingOfOldCurrency() {
+    if (_editingCurrency == currency) return;
+    _editingCurrency = currency;
+    _isEditing = false;
   }
 
   void _setEditing(bool isEditing) {

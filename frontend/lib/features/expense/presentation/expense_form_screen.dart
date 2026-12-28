@@ -152,7 +152,7 @@ class _ExpenseFormViewState extends State<_ExpenseFormView> {
     hintText: viewModel.currency.inputHint,
     prefixIcon: viewModel.currency.icon,
     suffixText: viewModel.currency.unit(context.l10n),
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    keyboardType: viewModel.currency.keyboardType,
     inputFormatters: [AmountInputFormatter(viewModel.currency)],
     validator: (value) => viewModel
         .validateAmount(value)

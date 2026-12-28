@@ -243,5 +243,7 @@ void main() {
     expect(notifications, 1);
     expenses.emit();
     expect(notifications, 2);
+    currency.receive(yenRate(160));
+    expect(notifications, 3);
   });
 }

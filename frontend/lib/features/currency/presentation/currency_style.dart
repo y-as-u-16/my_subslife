@@ -19,6 +19,9 @@ extension CurrencyStyle on Currency {
     Currency.usd => l10n.amountUsdUnit,
   };
 
+  TextInputType get keyboardType =>
+      TextInputType.numberWithOptions(decimal: decimalDigits > 0);
+
   /// 入力欄に薄く出す例。
   String get inputHint => switch (this) {
     Currency.jpy => '1000',

@@ -97,7 +97,11 @@ class _AnalyticsView extends StatelessWidget {
       return EmptyState(
         icon: Icons.bar_chart_rounded,
         title: switch (viewModel.selectedTab) {
-          AnalyticsTab.subscription => l10n.analyticsSubscriptionEmpty,
+          AnalyticsTab.subscription =>
+            switch (viewModel.subscriptionTotal.missingCount) {
+              0 => l10n.analyticsSubscriptionEmpty,
+              final count => l10n.currencyMissing(count),
+            },
           AnalyticsTab.expense => l10n.analyticsExpenseEmpty,
         },
       );

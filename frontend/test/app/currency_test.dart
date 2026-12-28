@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/failing_preferences.dart';
 import '../support/fake_rates.dart';
 import '../support/japanese_text.dart';
 import '../support/legacy_database.dart';
@@ -115,6 +116,7 @@ void main() {
       await openTab(tester, tab);
       expect(find.text(note), findsOneWidget, reason: tab);
     }
+    expect(find.text('エンタメ'), findsOneWidget);
 
     app.server.rates = yenRate(160);
     leaveAndReturn(
@@ -123,6 +125,19 @@ void main() {
     );
     await settle(tester);
     expect(find.text(note), findsNothing);
+  });
+
+  testWidgets('ドルだけでレートが無いとき、分析は「サブスクがない」と言わない', (tester) async {
+    await tester.runAsync(
+      () => app.database.create(
+        subscriptions: [subscriptionRow(price: 20, currency: 'USD')],
+      ),
+    );
+    await app.launch(tester);
+    await openTab(tester, '分析');
+
+    expect(find.text('サブスクリプションがありません'), findsNothing);
+    expect(find.textContaining('1件が合計に入っていません'), findsNWidgets(2));
   });
 
   testWidgets('圏外でも、前回のレートとその日付で合計を出す', (tester) async {
@@ -149,6 +164,7 @@ void main() {
     await app.launch(tester);
     await selectDollarTotal(tester);
     expect(find.textContaining('支出と予算は換算されません'), findsOneWidget);
+    expect(find.textContaining('1,000円の支出は\$1,000.00になり'), findsOneWidget);
 
     await tapAndSettle(tester, find.text('キャンセル'));
     final prefs = await SharedPreferences.getInstance();
@@ -165,17 +181,92 @@ void main() {
     expect(find.text('約 \$30.00'), findsOneWidget);
     expect(find.text('約 \$10.00'), findsOneWidget);
     expect((await app.rows(tester, 'expense_entries')).single['amount'], 1200);
+
+    await openTab(tester, '分析');
+    await tapAndSettle(tester, find.text('今月の支出'));
+    expect(find.text('\$1,200.00'), findsNWidgets(2));
+    await openTab(tester, 'ホーム');
+    await tapAndSettle(tester, find.byTooltip('設定'));
+    await tester.scrollUntilVisible(find.text('円（¥）'), 200);
+    await tapAndSettle(tester, find.text('円（¥）'));
+    expect(find.textContaining('\$1,000.00の支出は1,000円になり'), findsOneWidget);
+  });
+
+  testWidgets('円だけの人が合計をドルに変えると、すぐにレートを取って換算する', (tester) async {
+    app.server.rates = yenRate(100);
+    await createSubscriptions(tester, hasDollars: false);
+    await app.launch(tester);
+    expect(app.server.fetchCount, 0);
+
+    await selectDollarTotal(tester);
+    await tapAndSettle(tester, find.text('変える'));
+    await tapAndSettle(tester, find.byType(BackButton));
+    await openTab(tester, 'サブスク');
+
+    expect(app.server.fetchCount, 1);
+    expect(find.text('約 \$10.00'), findsNWidgets(2));
+  });
+
+  testWidgets('通貨を保存できなければ、円のまま知らせ、直れば変えられる', (tester) async {
+    final preferences = FailingPreferences.install()..isFailing = false;
+    await app.launch(tester);
+    await selectDollarTotal(tester);
+    preferences.isFailing = true;
+    await tapAndSettle(tester, find.text('変える'));
+    expect(find.text('通貨を変更できませんでした。もう一度お試しください'), findsOneWidget);
+    expect(find.text('100,000円'), findsWidgets);
+
+    preferences.isFailing = false;
+    await waitForSnackBarToClose(tester);
+    await tapAndSettle(tester, find.text('米ドル（\$）'));
+    await tapAndSettle(tester, find.text('変える'));
+    expect(find.text('\$600.00'), findsWidgets);
+  });
+
+  testWidgets('ホームの予定・カレンダーの予定と詳細にも、換算額を添える', (tester) async {
+    app.server.rates = yenRate(160);
+    await createSubscriptions(tester);
+    await app.launch(tester);
+    expect(find.text('\$20.00'), findsOneWidget);
+    expect(find.text('約 3,200円'), findsOneWidget);
+
+    await openTab(tester, 'カレンダー');
+    await tapAndSettle(tester, find.text('20').first);
+    expect(find.text('約 3,200円'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Claude'));
+    expect(find.text('約 3,200円'), findsNWidgets(2));
+  });
+
+  testWidgets('開いたまま日付が変わると、新しいレートを取る', (tester) async {
+    app.server.rates = yenRate(160);
+    await createSubscriptions(tester);
+    await app.launch(tester);
+    expect(app.server.fetchCount, 1);
+
+    app.elapsed += const Duration(days: 1);
+    await tester.pump(const Duration(days: 1));
+    await settle(tester);
+    expect(app.server.fetchCount, 2);
   });
 
   testWidgets('合計がドルなら、支出と予算をセントまで入力できる', (tester) async {
     await prepare({'total_currency': 'USD'});
     await app.launch(tester);
+    expect(find.text('\$600.00中 0%'), findsOneWidget);
     await tapAndSettle(tester, find.byTooltip('設定'));
-    expect(find.text('\$600.00'), findsWidgets);
+    for (final preset in ['\$300.00', '\$1,000.00', '\$1,500.00']) {
+      expect(find.text(preset), findsOneWidget);
+    }
     await tapAndSettle(tester, find.text('予算を変更'));
     await tester.enterText(find.byType(TextField), '1250.5');
     await tapAndSettle(tester, find.text('保存'));
     expect(find.text('\$1,250.50'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('予算を変更'));
+    expect(find.text('1,250.50'), findsOneWidget);
+    await tapAndSettle(tester, find.text('保存'));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getDouble('monthly_budget'), 1250.5);
     await tapAndSettle(tester, find.byType(BackButton));
     await waitForSnackBarToClose(tester);
 

@@ -215,7 +215,7 @@ class _SubscriptionFormViewState extends State<_SubscriptionFormView> {
     hintText: viewModel.currency.inputHint,
     prefixIcon: viewModel.currency.icon,
     suffixText: viewModel.currency.unit(context.l10n),
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    keyboardType: viewModel.currency.keyboardType,
     inputFormatters: [AmountInputFormatter(viewModel.currency)],
     validator: (value) => _messageOf(viewModel, viewModel.validatePrice(value)),
     textInputAction: TextInputAction.next,

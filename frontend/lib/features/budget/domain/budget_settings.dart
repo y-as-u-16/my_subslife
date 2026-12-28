@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:subslife/core/money/currency.dart';
 
 class BudgetSettings {
@@ -30,7 +32,12 @@ class BudgetSettings {
 
   bool isWarning(double spending) => progressOf(spending) >= warningThreshold;
 
-  bool isExceededBy(double spending) => spending > monthlyBudget;
+  /// 画面に出る桁で比べる。小数の計算の誤差で「0 だけ超過」にしないため。
+  bool isExceededBy(double spending) =>
+      _roundedUnits(spending) > _roundedUnits(monthlyBudget);
+
+  int _roundedUnits(double amount) =>
+      (amount * pow(10, currency.decimalDigits)).round();
 
   BudgetSettings copyWith({
     double? monthlyBudget,

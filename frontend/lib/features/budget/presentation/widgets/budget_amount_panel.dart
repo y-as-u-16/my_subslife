@@ -61,7 +61,7 @@ class BudgetAmountPanel extends StatelessWidget {
         TextFormField(
           controller: inputController,
           autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          keyboardType: currency.keyboardType,
           inputFormatters: [AmountInputFormatter(currency, groupsDigits: true)],
           style: Theme.of(context).textTheme.titleLarge,
           decoration: InputDecoration(

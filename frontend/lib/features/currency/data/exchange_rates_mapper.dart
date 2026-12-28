@@ -61,10 +61,21 @@ Map<String, Object?> _rowOf(
 );
 
 Map<Currency, double> _readRates(Object? Function(Currency currency) valueOf) =>
-    {for (final currency in _quotes) currency: _readRate(valueOf(currency))};
+    {
+      for (final currency in _quotes)
+        currency: _readRate(currency, valueOf(currency)),
+    };
 
-double _readRate(Object? value) {
-  if (value is! num || !value.isFinite || value <= 0) {
+/// 桁や向きを間違えたレートで、合計を何百倍にもしないための範囲。
+({double min, double max}) _plausibleRange(Currency currency) =>
+    switch (currency) {
+      Currency.jpy => (min: 10, max: 10000),
+      ExchangeRates.base => (min: 1, max: 1),
+    };
+
+double _readRate(Currency currency, Object? value) {
+  final (:min, :max) = _plausibleRange(currency);
+  if (value is! num || !(value >= min && value <= max)) {
     throw FormatException('使えないレート: $value');
   }
   return value.toDouble();

@@ -176,8 +176,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get currencyChangeNote =>
-      'Expenses and the budget you\'ve entered won\'t be converted. The numbers stay the same and only the currency changes, so an expense of ¥1,000 becomes \$1,000.00.\nSubscriptions keep their own currency. Only their totals are converted.';
+  String currencyChangeNote(String before, String after) {
+    return 'Expenses and the budget you\'ve entered won\'t be converted. The numbers stay the same and only the currency changes, so an expense of $before becomes $after.\nSubscriptions keep their own currency. Only their totals are converted.';
+  }
 
   @override
   String get currencyChange => 'Change';

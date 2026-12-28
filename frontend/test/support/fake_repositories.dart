@@ -93,6 +93,11 @@ class FakeCurrencyRepository implements CurrencyRepository {
     _changes.add(null);
   }
 
+  void receive(ExchangeRates newRates) {
+    rates = newRates;
+    _changes.add(null);
+  }
+
   @override
   Future<void> refreshRates() async {}
 }

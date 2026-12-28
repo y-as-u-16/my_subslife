@@ -46,7 +46,7 @@
   "currencyTotalTitle": "合計の通貨",
   "currencyTotalNote": "合計・予算・支出に使います。サブスクの通貨は、1件ごとに選べます。",
   "currencyChangeTitle": "合計の通貨を{currency}に変えますか？",
-  "currencyChangeNote": "入力済みの支出と予算は換算されません。1,000円の支出は$1,000.00のように、数字はそのままで通貨だけが変わります。\nサブスクは登録した通貨のまま、合計だけを換算します。",
+  "currencyChangeNote": "入力済みの支出と予算は換算されません。{before}の支出は{after}になり、数字はそのままで通貨だけが変わります。\nサブスクは登録した通貨のまま、合計だけを換算します。",
   "currencyChange": "変える",
   "currencySaveFailed": "通貨を変更できませんでした。もう一度お試しください",
 

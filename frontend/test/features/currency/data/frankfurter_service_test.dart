@@ -26,6 +26,10 @@ void main() {
     );
   }
 
+  test('本番の配信元は、HTTPS の Frankfurter', () {
+    expect(const FrankfurterService().origin, 'https://api.frankfurter.dev');
+  });
+
   test('通貨の名前だけを送り、レートを受け取る', () async {
     final service = await respond((response) {
       response.write(

@@ -75,7 +75,10 @@
   "currencyTotalNote": "Used for totals, your budget, and expenses. Each subscription has its own currency.",
   "currencyChangeTitle": "Change totals to {currency}?",
   "@currencyChangeTitle": {"placeholders": {"currency": {"type": "String"}}},
-  "currencyChangeNote": "Expenses and the budget you've entered won't be converted. The numbers stay the same and only the currency changes, so an expense of ¥1,000 becomes $1,000.00.\nSubscriptions keep their own currency. Only their totals are converted.",
+  "currencyChangeNote": "Expenses and the budget you've entered won't be converted. The numbers stay the same and only the currency changes, so an expense of {before} becomes {after}.\nSubscriptions keep their own currency. Only their totals are converted.",
+  "@currencyChangeNote": {
+    "placeholders": {"before": {"type": "String"}, "after": {"type": "String"}}
+  },
   "currencyChange": "Change",
   "currencySaveFailed": "Couldn't change the currency. Please try again.",
 

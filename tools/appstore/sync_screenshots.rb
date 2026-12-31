@@ -1,4 +1,4 @@
-# App Store Connect の選んだ端末と言語の掲載画像を、手元の画像に置き換える。公開前のバージョンだけが対象。
+# App Store Connect の選んだ端末と言語の掲載画像を、リポジトリの画像に置き換える。公開前のバージョンだけが対象。
 #
 # fastlane の deliver は、削除が反映される前にアップロードして二重に登録することがあるため使わない。
 # 使い方は docs/SCREENSHOTS.md。
@@ -14,6 +14,7 @@ module Screenshots
   }.freeze
   DELETE_TIMEOUT_SECONDS = 120
   POLL_INTERVAL_SECONDS = 5
+  CONFIRMED_OPTION = '--yes'.freeze
   PNG_SIGNATURE = "\x89PNG\r\n\x1A\n".b.freeze
 
   module_function
@@ -23,6 +24,15 @@ module Screenshots
 
     spec = DEVICES.fetch(name)
     Device.new(**spec.except(:folder), locale: locale, directory: File.join(ROOT, locale, *spec[:folder]))
+  end
+
+  def parse(arguments)
+    options, targets = arguments.partition { |argument| argument.start_with?('--') }
+    return unless (options - [CONFIRMED_OPTION]).empty?
+
+    pairs = targets == ['all'] ? DEVICES.keys.product(AppStore::LOCALES) : [targets]
+    devices = pairs.map { |pair| pair.size == 2 ? device(*pair) : nil }
+    [devices, options.any?] if devices.all?
   end
 
   def png_size(path)
@@ -52,10 +62,13 @@ module Screenshots
     screenshot_set(version, device)&.app_screenshots || []
   end
 
-  def confirm!(version, device, files)
+  def announce(version, device, files)
     puts "バージョン #{version.version_string}（#{device.locale}）の#{device.label}の画像 " \
          "#{registered(version, device).size} 枚を消し、次の #{files.size} 枚に置き換えます。"
     files.each { |path| puts "  #{File.basename(path)}" }
+  end
+
+  def confirm!
     print '続けるには yes と入力: '
     abort('中止しました。') unless $stdin.gets.to_s.strip == 'yes'
   end
@@ -79,22 +92,34 @@ module Screenshots
     end
   end
 
-  def run(device, timeout: DELETE_TIMEOUT_SECONDS, interval: POLL_INTERVAL_SECONDS)
-    files = local_files(device)
-    AppStore.connect!
-    version = AppStore.editable_version(AppStore.find_app)
-    confirm!(version, device, files)
+  def replace(version, device, files, timeout, interval)
+    puts "#{device.label}（#{device.locale}）"
     delete_all(version, device, timeout, interval)
     upload(version, device, files)
 
     actual = registered(version, device).map(&:file_name).sort
-    abort("登録された画像が手元と違います: #{actual.join(', ')}") unless actual == files.map { |path| File.basename(path) }
+    abort("登録された画像がリポジトリと違います: #{actual.join(', ')}") unless actual == files.map { |path| File.basename(path) }
+  end
+
+  def run(devices, confirmed: false, timeout: DELETE_TIMEOUT_SECONDS, interval: POLL_INTERVAL_SECONDS)
+    targets = devices.map { |device| [device, local_files(device)] }
+    AppStore.connect!
+    version = AppStore.editable_version(AppStore.find_app)
+    # どれかの言語の欄が無いときも、消し始める前にここで止まる。
+    targets.each { |device, files| announce(version, device, files) }
+    confirm! unless confirmed
+
+    targets.each { |device, files| replace(version, device, files, timeout, interval) }
     puts '完了しました。'
+  end
+
+  def main(arguments)
+    devices, confirmed = parse(arguments)
+    if devices.nil?
+      abort("使い方: #{$PROGRAM_NAME} <all | #{DEVICES.keys.join('|')} #{AppStore::LOCALES.join('|')}> [#{CONFIRMED_OPTION}]")
+    end
+    run(devices, confirmed: confirmed)
   end
 end
 
-if $PROGRAM_NAME == __FILE__
-  device = Screenshots.device(*ARGV) if ARGV.size == 2
-  abort("使い方: #{$PROGRAM_NAME} <#{Screenshots::DEVICES.keys.join('|')}> <#{AppStore::LOCALES.join('|')}>") if device.nil?
-  Screenshots.run(device)
-end
+Screenshots.main(ARGV) if $PROGRAM_NAME == __FILE__

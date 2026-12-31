@@ -24,7 +24,7 @@ module AppStore
 
   def connect!
     missing = KEY_NAMES.select { |name| ENV[name].to_s.empty? }
-    abort("鍵がありません: #{missing.join(', ')}。docs/SCREENSHOTS.md の 3 の手順で用意してください。") if missing.any?
+    abort("鍵がありません: #{missing.join(', ')}。docs/SCREENSHOTS.md の「App Store Connect に登録する」の手順で用意してください。") if missing.any?
 
     Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.create(
       key_id: ENV.fetch('APP_STORE_CONNECT_KEY_ID'),

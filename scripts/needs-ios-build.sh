@@ -11,6 +11,7 @@ base=${1:-}
 targets=(
   frontend/ios
   ':(exclude)frontend/ios/fastlane/metadata'
+  ':(exclude)frontend/ios/fastlane/screenshots'
   frontend/pubspec.yaml
   frontend/pubspec.lock
   frontend/.fvmrc

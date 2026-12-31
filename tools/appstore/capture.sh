@@ -28,14 +28,16 @@ app=$(cd "$here/../../frontend" && pwd)
 cd "$app"
 
 # flutter build は ios/ を書き換える。終わったら戻せるよう、手元の変更が無いときだけ進める。
-if [ -n "$(git status --porcelain -- ios)" ]; then
+# 撮った画像も ios/ の下に置くため、戻す対象から外さないと、撮り終えた直後に前の画像へ戻ってしまう。
+build_changes=(ios ":(exclude)ios/fastlane/screenshots")
+if [ -n "$(git status --porcelain -- "${build_changes[@]}")" ]; then
   echo "frontend/ios にコミットしていない変更があります。先にコミットしてください" >&2
   exit 1
 fi
 
 device=
 cleanup() {
-  git -C "$app" checkout -q -- ios
+  git -C "$app" checkout -q -- "${build_changes[@]}"
   # git の対象外の設定にも撮影用の入口が残り、Xcode から本番のつもりで架空データのアプリを作ってしまう。
   rm -f "$app/ios/Flutter/Generated.xcconfig" "$app/ios/Flutter/flutter_export_environment.sh"
   if [ -n "$device" ]; then

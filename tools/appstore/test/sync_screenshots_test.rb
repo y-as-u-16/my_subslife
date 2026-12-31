@@ -66,24 +66,29 @@ class SyncScreenshotsTest < Minitest::Test
   Localization = Struct.new(:locale, :get_app_screenshot_sets)
   Version = Struct.new(:version_string, :get_app_store_version_localizations)
 
-  def replace_ipad_images(answer, locale: 'ja', **set_options)
+  # 差し替えないと、確認を求める形に壊れたときに、本物の入力を待って止まり続ける。
+  def with_stdin(answer)
+    original = $stdin
+    $stdin = StringIO.new(answer)
+    yield
+  ensure
+    $stdin = original
+  end
+
+  def replace_ipad_images(answer, locale: 'ja', confirmed: false, **set_options)
     log = []
     iphone = FakeSet.new('APP_IPHONE_67', ['old.png'], log)
     ipad = FakeSet.new('APP_IPAD_PRO_3GEN_129', ['old.png'], log, **set_options)
     others = [FakeSet.new('APP_IPAD_PRO_3GEN_129', ['old.png'], [])]
     localizations = AppStore::LOCALES.map { |name| Localization.new(name, name == locale ? [iphone, ipad] : others) }
     version = Version.new('1.0.8', localizations)
-    original_stdin = $stdin
-    $stdin = StringIO.new(answer)
     device_with('01.png' => png(2064, 2752)) do |device|
       device.display_type = 'APP_IPAD_PRO_3GEN_129'
       device.locale = locale
       with_stubs([[AppStore, :connect!, nil], [AppStore, :find_app, nil], [AppStore, :editable_version, version]]) do
-        yield -> { Screenshots.run(device, timeout: 0, interval: 0) }, log, others
+        with_stdin(answer) { yield -> { Screenshots.run([device], confirmed: confirmed, timeout: 0, interval: 0) }, log, others }
       end
     end
-  ensure
-    $stdin = original_stdin
   end
 
   def test_changes_nothing_without_yes
@@ -93,6 +98,84 @@ class SyncScreenshotsTest < Minitest::Test
         assert_empty log
       end
     end
+  end
+
+  def test_replaces_without_asking_when_already_confirmed
+    replace_ipad_images('', confirmed: true) do |action, log|
+      output, = capture_io(&action)
+      refute_match(/yes と入力/, output)
+      assert_match(/ja.*1 枚を消し、次の 1 枚に置き換えます.*01\.png/m, output)
+      assert_equal [[:delete, 'APP_IPAD_PRO_3GEN_129'], [:upload, 'APP_IPAD_PRO_3GEN_129']], log
+    end
+  end
+
+  def image_name(locale, display_type) = "#{locale}-#{display_type}.png"
+
+  def replace_all_images(locales: AppStore::LOCALES, missing: nil)
+    log = []
+    version = Version.new('1.0.8', locales.map do |locale|
+      Localization.new(locale, Screenshots::DEVICES.values.map { |spec| FakeSet.new(spec[:display_type], ['old.png'], log) })
+    end)
+    Dir.mktmpdir do |root|
+      devices = Screenshots.parse(%w[all --yes]).first.each do |device|
+        device.directory = File.join(root, device.locale, device.display_type)
+        FileUtils.mkdir_p(device.directory)
+        next if [device.display_type, device.locale] == missing
+
+        File.binwrite(File.join(device.directory, image_name(device.locale, device.display_type)), png(*device.size))
+      end
+      with_stubs([[AppStore, :connect!, nil], [AppStore, :find_app, nil], [AppStore, :editable_version, version]]) do
+        with_stdin('') { yield -> { Screenshots.run(devices, confirmed: true, timeout: 0, interval: 0) }, log, version }
+      end
+    end
+  end
+
+  def test_replaces_every_device_and_language_at_once
+    replace_all_images do |action, _, version|
+      capture_io(&action)
+      version.get_app_store_version_localizations.each do |localization|
+        localization.get_app_screenshot_sets.each do |set|
+          assert_equal [image_name(localization.locale, set.screenshot_display_type)], set.app_screenshots.map(&:file_name)
+        end
+      end
+    end
+  end
+
+  def test_deletes_nothing_when_one_of_the_sets_has_no_images
+    replace_all_images(missing: %w[APP_IPAD_PRO_3GEN_129 en-US]) do |action, log|
+      assert_aborts(/画像がありません/, &action)
+      assert_empty log
+    end
+  end
+
+  def test_deletes_nothing_when_one_of_the_languages_is_not_registered
+    replace_all_images(locales: %w[ja]) do |action, log|
+      assert_aborts(/en-US がありません/, &action)
+      assert_empty log
+    end
+  end
+
+  def test_reads_the_targets_and_the_confirmation_from_the_arguments
+    describe = ->(arguments) { Screenshots.parse(arguments)&.then { |devices, confirmed| [devices.size, confirmed] } }
+    assert_equal [1, false], describe.call(%w[iphone ja])
+    assert_equal [1, true], describe.call(%w[iphone ja --yes])
+    assert_equal [4, false], describe.call(%w[all])
+    assert_equal [4, true], describe.call(%w[all --yes])
+    [[], %w[--yes], %w[iphone], %w[iphone fr], %w[all ja], %w[iphone ja --force]].each { |arguments| assert_nil describe.call(arguments) }
+  end
+
+  def test_asks_for_confirmation_unless_the_option_is_given
+    calls = []
+    with_stubs([[Screenshots, :run, ->(devices, confirmed:) { calls << [devices.size, confirmed] }]]) do
+      Screenshots.main(%w[all])
+      Screenshots.main(%w[all --yes])
+      assert_aborts(/使い方/) { Screenshots.main(%w[all --force]) }
+    end
+    assert_equal [[4, false], [4, true]], calls
+  end
+
+  def test_images_in_this_repository_are_ready_to_register
+    Screenshots.parse(%w[all]).first.each { |device| refute_empty Screenshots.local_files(device) }
   end
 
   def test_replaces_only_the_chosen_device
@@ -130,7 +213,7 @@ class SyncScreenshotsTest < Minitest::Test
 
   def test_fails_when_an_image_is_missing_after_upload
     replace_ipad_images("yes\n", uploads: false) do |action, _|
-      assert_aborts(/登録された画像が手元と違います/, &action)
+      assert_aborts(/登録された画像がリポジトリと違います/, &action)
     end
   end
 end

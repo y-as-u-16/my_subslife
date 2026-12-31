@@ -1,6 +1,8 @@
 # App Store の掲載画像の作り方
 
-撮る → 見出しを付ける（iPhone だけ）→ 登録する、の 3 段階。コマンドはどれもリポジトリ直下で実行する。画像は git に入れない。
+撮る → 見出しを付ける（iPhone だけ）→ `main` に入れる → 登録する、の 4 段階。コマンドはどれもリポジトリ直下で実行する。
+
+画像は `frontend/ios/fastlane/screenshots/` にあり、git に入れて公開している。
 
 ## 1. 画面を撮る
 
@@ -13,7 +15,7 @@ tools/appstore/capture.sh frontend/ios/fastlane/screenshots/ja/ipad ipad ja
 tools/appstore/capture.sh frontend/ios/fastlane/screenshots/en-US/ipad ipad en-US
 ```
 
-端末（`iphone`・`ipad`）と言語（`ja`・`en-US`）を選んで、1 組ずつ撮る。iPad は撮った画面をそのまま登録するため、登録用のフォルダに直接書き出す。途中で失敗すると前の画像と混ざるため、最後まで撮れてから登録する。
+端末（`iphone`・`ipad`）と言語（`ja`・`en-US`）を選んで、1 組ずつ撮る。iPad は撮った画面をそのまま登録するため、登録用のフォルダに直接書き出す。途中で失敗すると前の画像と混ざるため、最後まで撮れてから先に進む。
 
 `frontend/demo/main.dart` で架空のデータを入れたアプリを組み立て、専用のシミュレータ（iPhone 17 Pro Max か iPad Pro 13 インチ）を作って 5 画面を撮り、最後にシミュレータを消す。本物のデータ・広告は使わない。
 
@@ -31,11 +33,44 @@ swift tools/appstore/compose-screenshots.swift /tmp/subslife-shots/en-US fronten
 
 1320×2868（6.9 インチ）、透過なしの PNG ができる。見出しの文と色は `compose-screenshots.swift` の中にある。
 
-## 3. App Store Connect に登録する
+## 3. `main` に入れる
 
-先に要るもの: `bundle install`（リポジトリ直下）、1Password の `op` コマンド。
+**コミットする前に、できた画像を 1 枚ずつ目で確かめる。** リポジトリは公開なので、一度入れた画像は消しても履歴に残る。写ってよいのは `frontend/demo/main.dart` の架空のデータだけ。
 
-**必ず、できた画像を目で確かめてから実行する。** 公開前のバージョンの、選んだ端末（iPhone は 6.9 インチ、iPad は 13 インチ）と言語の画像を全部消して置き換える。ほかの大きさの枠に古い画像があれば、App Store Connect の画面で消す。始める前に、消す枚数と新しい画像を示して確認を求める。大きさの違う画像が混ざっているときや、下書きのバージョンが `frontend/pubspec.yaml` と違うとき、審査待ちなどで変更できないときは、何も消さずに止まる。
+確かめたら PR を作り、`main` に入れる。
+
+## 4. App Store Connect に登録する
+
+公開前のバージョンの、選んだ端末（iPhone は 6.9 インチ、iPad は 13 インチ）と言語の画像を全部消して置き換える。ほかの大きさの枠に古い画像があれば、App Store Connect の画面で消す。
+
+次のときは、何も消さずに止まる。
+
+- 登録する画像が 1 組でも無い、大きさの違う画像が混ざっている
+- App Store Connect に編集できるバージョンが無い（先に画面で作る）
+- 下書きのバージョンが `frontend/pubspec.yaml` と違う
+- 審査待ちなどで変更できない
+- App Store Connect に、登録する言語の欄が無い。英語の画像は、英語の掲載文を登録したあとに登録する（[STORE_TEXT.md](STORE_TEXT.md)）
+- 鍵が渡っていない
+
+登録の途中で止まると、画像が足りないまま残ることがある。原因を直してから、同じ操作をもう一度行えば入れ直せる。
+
+### GitHub から登録する
+
+Mac が無くても登録できる。日本語と英語の、iPhone と iPad の 4 組をまとめて置き換える。
+
+1. リポジトリの「Actions」→「Store Listing」→「Run workflow」を開く
+2. ブランチは `main` のまま、「登録するもの」で「画像」を選んで実行する
+3. 緑になったら、App Store Connect の画面で画像を確かめる
+
+**確認の画面は出ず、押すとすぐに置き換わる。** `main` 以外を選ぶと何もしない。コマンドで動かすときは次のとおり。
+
+```bash
+gh workflow run store-listing.yml --ref main -f content=画像
+```
+
+### Mac から登録する
+
+先に要るもの: `bundle install`（リポジトリ直下）、1Password の `op` コマンド。端末と言語を選べる。始める前に、消す枚数と新しい画像を示して確認を求める。
 
 ```bash
 op run --env-file=frontend/ios/.env.fastlane -- bundle exec ruby tools/appstore/sync_screenshots.rb iphone ja
@@ -44,7 +79,7 @@ op run --env-file=frontend/ios/.env.fastlane -- bundle exec ruby tools/appstore/
 op run --env-file=frontend/ios/.env.fastlane -- bundle exec ruby tools/appstore/sync_screenshots.rb ipad en-US
 ```
 
-英語の画像は、英語の掲載文を登録したあとに登録する（[STORE_TEXT.md](STORE_TEXT.md)）。英語の欄が無いと止まる。
+4 組をまとめて登録するときは、`iphone ja` などの代わりに `all` と書く。最後に `--yes` を付けると、確認を求めずに置き換える。
 
 初めてのときは、`frontend/ios/.env.fastlane` を作る（git には入らない）。書くのは 1Password の参照だけで、鍵そのものは書かない。
 

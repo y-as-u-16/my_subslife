@@ -23,13 +23,6 @@ URL のページは紹介サイトにある。変えるときは、先にペー�
 
 ## 2. App Store Connect に登録する
 
-先に要るもの: `bundle install`（リポジトリ直下）、1Password の `op` コマンド、`frontend/ios/.env.fastlane`（作り方は [SCREENSHOTS.md](SCREENSHOTS.md) の 3）。
-
-```bash
-cd frontend/ios
-op run --env-file=.env.fastlane -- bundle exec fastlane upload_text_only
-```
-
 公開前のバージョンの日本語と英語の掲載文だけを、確認なしで置き換える。App Store Connect に英語の欄がまだ無ければ、先に作る。画像・ビルド・価格・年齢制限・公開方法には触れず、審査にも出さない。
 
 次のときは、何も登録せずに止まる。
@@ -41,6 +34,29 @@ op run --env-file=.env.fastlane -- bundle exec fastlane upload_text_only
 - 鍵が渡っていない
 
 英語の欄を初めて作るときに、アプリ名がほかのアプリと重なっていると、そこで止まる。`en-US/name.txt` を変えてやり直す。
+
+### GitHub から登録する
+
+Mac が無くても登録できる。登録されるのは `main` の文なので、先に PR で `main` に入れておく。
+
+1. リポジトリの「Actions」→「Store Listing」→「Run workflow」を開く
+2. ブランチは `main` のまま、「登録するもの」で「掲載文」を選んで実行する
+3. 緑になれば、登録後の内容がファイルと同じことまで確かめ終わっている
+
+**確認の画面は出ず、押すとすぐに置き換わる。** `main` 以外を選ぶと何もしない。コマンドで動かすときは次のとおり。
+
+```bash
+gh workflow run store-listing.yml --ref main -f content=掲載文
+```
+
+### Mac から登録する
+
+先に要るもの: `bundle install`（リポジトリ直下）、1Password の `op` コマンド、`frontend/ios/.env.fastlane`（作り方は [SCREENSHOTS.md](SCREENSHOTS.md) の「Mac から登録する」）。
+
+```bash
+cd frontend/ios
+op run --env-file=.env.fastlane -- bundle exec fastlane upload_text_only
+```
 
 ## 入れてはいけないもの
 

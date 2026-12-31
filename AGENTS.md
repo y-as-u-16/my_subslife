@@ -38,9 +38,10 @@ fvm flutter test
 
 ## CI と配信
 
-- CI（`.github/workflows/ci.yml`）が `flutter analyze` と `flutter test` を、Guards（`guards.yml`）が上の 2 つの検査を、PR と `main` への push で実行します。
+- CI（`.github/workflows/ci.yml`）が `flutter analyze` と `flutter test` を、Guards（`guards.yml`）が上の 2 つの検査と `tools/appstore/` のテストを、PR と `main` への push で実行します。
 - iOS のビルドに関わる変更がある PR では、CI が署名なしのリリースビルド（「iOS Build」）も試します。対象のファイルは `scripts/needs-ios-build.sh` にあり、ビルドに効くファイルを足したらここにも足します。`main` への push では動きません。手で試すときは `gh workflow run ci.yml --ref <ブランチ>` を実行します。
 - TestFlight への配信は手動です。`main` に入れただけでは配信しません。上げたいときに、GitHub の Actions で「CD」（`cd.yml`）の「Run workflow」を `main` で押すか、`gh workflow run cd.yml --ref main` を実行します。`main` 以外のブランチを選んでも配信しません。
+- App Store の掲載文と画像も、手動の「Store Listing」（`store-listing.yml`）で登録できます（[docs/STORE_TEXT.md](docs/STORE_TEXT.md)・[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)）。押すとすぐにストアの下書きが変わるので、登録は頼まれたときだけにします。審査への提出と価格の変更は入れません。
 
 ## コーディング規約
 

@@ -4,7 +4,7 @@
 
 コマンドはリポジトリ直下で実行する。先に要るものは [SCREENSHOTS.md](SCREENSHOTS.md) の「Mac から登録する」と同じ。
 
-審査への申請と価格の変更は、GitHub Actions からは行わない。
+審査への申請と価格の変更は、GitHub Actions からは行わない。申請したあとの状態は、「Store Listing」の「確認だけ」で見られる（[STORE_TEXT.md](STORE_TEXT.md)）。
 
 ## 1. 年齢制限
 

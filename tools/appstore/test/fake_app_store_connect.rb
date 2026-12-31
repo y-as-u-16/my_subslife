@@ -1,0 +1,84 @@
+require 'json'
+require 'openssl'
+require 'spaceship'
+
+# App Store Connect の代わりに応答し、受け取った通信を記録する。fastlane の処理は本物を通す。
+class FakeAppStoreConnect < Faraday::Adapter
+  APP_ID = '1'.freeze
+
+  class << self
+    attr_accessor :requests, :versions, :locales, :app_info_state, :draft_items, :app_found, :failure
+
+    def reset
+      self.requests = []
+      self.versions = []
+      self.locales = %w[ja en-US]
+      self.app_info_state = 'PREPARE_FOR_SUBMISSION'
+      self.draft_items = []
+      self.app_found = true
+      self.failure = nil
+    end
+
+    def respond(method, url)
+      requests << [method, url.path]
+      raise "読み取り以外の通信です: #{method} #{url.path}" unless method == :get
+      return failure if failure
+
+      [200, body(url.path, URI.decode_www_form(url.query.to_s).to_h)]
+    end
+
+    def body(path, query)
+      case path
+      when %r{/apps\z} then { data: app_found ? [resource('apps', APP_ID, bundleId: AppStore::APP_IDENTIFIER)] : [] }
+      when %r{/appStoreVersions\z} then { data: version_resources(query['filter[appVersionState]']) }
+      when %r{/appStoreVersionLocalizations\z}
+        { data: locales.map { |locale| resource('appStoreVersionLocalizations', locale, locale: locale) } }
+      when %r{/appInfos\z} then { data: [resource('appInfos', '1', state: app_info_state)] }
+      when %r{/reviewSubmissions\z} then draft_body
+      else raise "用意していない通信です: #{path}"
+      end
+    end
+
+    def version_resources(states)
+      found = states ? versions.select { |_, state| states.split(',').include?(state) } : versions
+      found.map { |number, state| resource('appStoreVersions', number, versionString: number, appVersionState: state) }
+    end
+
+    def draft_body
+      return { data: [] } if draft_items.empty?
+
+      items = draft_items.map { |id| { type: 'reviewSubmissionItems', id: id } }
+      submission = resource('reviewSubmissions', '1', state: 'READY_FOR_REVIEW')
+      { data: [submission.merge(relationships: { items: { data: items } })],
+        included: draft_items.map { |id| resource('reviewSubmissionItems', id, {}) } }
+    end
+
+    def resource(type, id, attributes)
+      { type: type, id: id, attributes: attributes }
+    end
+  end
+
+  def call(env)
+    super
+    status, body = self.class.respond(env.method, env.url)
+    save_response(env, status, JSON.generate(body), { 'Content-Type' => 'application/json' })
+    @app.call(env)
+  end
+
+  Faraday::Adapter.register_middleware(fake_app_store_connect: self)
+  # fastlane は、断られた通信を 3 秒ずつ待って送り直す。
+  Spaceship::Client.define_method(:sleep) { |_seconds| }
+
+  def self.connect
+    reset
+    original_adapter = Faraday.default_adapter
+    original_env = ENV.to_h
+    Faraday.default_adapter = :fake_app_store_connect
+    ENV.update('APP_STORE_CONNECT_KEY_ID' => 'key-id', 'APP_STORE_CONNECT_ISSUER_ID' => 'issuer-id',
+               'APP_STORE_CONNECT_API_KEY' => OpenSSL::PKey::EC.generate('prime256v1').to_pem)
+    yield
+  ensure
+    Faraday.default_adapter = original_adapter
+    ENV.replace(original_env)
+  end
+end

@@ -31,6 +31,8 @@ module AppStore
       issuer_id: ENV.fetch('APP_STORE_CONNECT_ISSUER_ID'),
       key: ENV.fetch('APP_STORE_CONNECT_API_KEY')
     )
+  rescue OpenSSL::OpenSSLError, JWT::EncodeError, ArgumentError
+    abort('秘密鍵の形が正しくありません。APP_STORE_CONNECT_API_KEY に、.p8 ファイルの中身が全部入っているかを確かめてください。')
   end
 
   def find_app
@@ -43,25 +45,38 @@ module AppStore
   end
 
   # 審査用の下書きに入ったバージョンは、編集できるバージョンの検索に出てこない。
-  def abort_without_version(app)
+  def missing_version_problem(app)
     if app.get_ready_review_submission(platform: PLATFORM, includes: 'items')&.items&.any?
-      abort('審査用の下書きに入ったまま、申請されていないものがあります。App Store Connect の画面で、申請するか下書きから外してください。')
+      return '審査用の下書きに入ったまま、申請されていないものがあります。App Store Connect の画面で、申請するか下書きから外してください。'
     end
-    abort('編集できるバージョンがありません。App Store Connect で審査中でないかを確かめ、無ければ新しいバージョンを作ってください。')
+    '編集できるバージョンがありません。App Store Connect で審査中でないかを確かめ、無ければ新しいバージョンを作ってください。'
+  end
+
+  def version_problem(app, version)
+    return missing_version_problem(app) if version.nil?
+    unless version.version_string == expected_version
+      return "App Store Connect の下書きは #{version.version_string}、pubspec.yaml は #{expected_version} です。版をそろえてください。"
+    end
+    return if EDITABLE_STATES.include?(version.app_version_state)
+
+    "#{version.version_string} は今は変更できません（状態: #{version.app_version_state}）。"
+  end
+
+  def draft_version(app)
+    app.get_edit_app_store_version(platform: PLATFORM)
   end
 
   def editable_version(app)
-    version = app.get_edit_app_store_version(platform: PLATFORM) || abort_without_version(app)
-    unless version.version_string == expected_version
-      abort("App Store Connect の下書きは #{version.version_string}、pubspec.yaml は #{expected_version} です。版をそろえてください。")
-    end
-    unless EDITABLE_STATES.include?(version.app_version_state)
-      abort("#{version.version_string} は今は変更できません（状態: #{version.app_version_state}）。")
-    end
-    version
+    version = draft_version(app)
+    problem = version_problem(app, version)
+    problem ? abort(problem) : version
+  end
+
+  def missing_locale_problem(locale)
+    "掲載情報に #{locale} がありません。"
   end
 
   def in_locale(localizations, locale)
-    localizations.find { |item| item.locale == locale } || abort("掲載情報に #{locale} がありません。")
+    localizations.find { |item| item.locale == locale } || abort(missing_locale_problem(locale))
   end
 end

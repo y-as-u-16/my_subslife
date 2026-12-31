@@ -43,7 +43,7 @@ my_subslife/
 ├── docs/               構成のルールと、App Store の掲載・提出の手順
 ├── design/             アイコンと起動画面の元データ
 ├── scripts/            構成と機密情報の検査、iOS のビルドが要る変更かの判定
-└── tools/appstore/     App Store の掲載画像・掲載文・審査申請の道具
+└── tools/appstore/     App Store のバージョン作成・掲載画像・掲載文・審査申請の道具
 ```
 
 配信しているのは iOS 版だけです。`frontend/` にある `android/`・`web/`・`macos/`・`linux/`・`windows/` は配信に使っていません。
@@ -112,7 +112,7 @@ fvm flutter test
 - [AGENTS.md](AGENTS.md): 開発の決まり（コマンド、規約、ブランチ・コミット・PR、機密情報の扱い）
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): 層の分け方、依存のルール、画面を足す手順
 - [docs/ADS.md](docs/ADS.md): 広告の同意と追跡の許可
-- [docs/STORE_TEXT.md](docs/STORE_TEXT.md): App Store の掲載文の直し方
+- [docs/STORE_TEXT.md](docs/STORE_TEXT.md): App Store のバージョンの作り方と掲載文の直し方
 - [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md): App Store の掲載画像の作り方
 - [docs/STORE_SUBMISSION.md](docs/STORE_SUBMISSION.md): App Store の審査に出す手順
 - [design/README.md](design/README.md): アイコンと起動画面の作り直し方

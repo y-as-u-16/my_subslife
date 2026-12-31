@@ -19,6 +19,11 @@ module AppStore
     VERSION_STATE::METADATA_REJECTED,
     VERSION_STATE::INVALID_BINARY
   ].freeze
+  RELEASE_TYPES = {
+    'AFTER_APPROVAL' => '承認されたら自動で公開',
+    'MANUAL' => '承認されたあと手動で公開',
+    'SCHEDULED' => '指定した日時以降に自動で公開'
+  }.freeze
 
   module_function
 
@@ -49,7 +54,7 @@ module AppStore
     if app.get_ready_review_submission(platform: PLATFORM, includes: 'items')&.items&.any?
       return '審査用の下書きに入ったまま、申請されていないものがあります。App Store Connect の画面で、申請するか下書きから外してください。'
     end
-    '編集できるバージョンがありません。App Store Connect で審査中でないかを確かめ、無ければ新しいバージョンを作ってください。'
+    '編集できるバージョンがありません。App Store Connect で審査中でないかを確かめ、無ければ新しいバージョンを作ってください（docs/STORE_TEXT.md の「新しいバージョンを作る」）。'
   end
 
   def version_problem(app, version)
@@ -70,6 +75,10 @@ module AppStore
     version = draft_version(app)
     problem = version_problem(app, version)
     problem ? abort(problem) : version
+  end
+
+  def describe_release_type(release_type)
+    RELEASE_TYPES.fetch(release_type, release_type.inspect)
   end
 
   def missing_locale_problem(locale)

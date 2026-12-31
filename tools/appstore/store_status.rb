@@ -38,13 +38,25 @@ module StoreStatus
     end.join('、')
   end
 
+  def versions(app)
+    app.get_app_store_versions(filter: { platform: AppStore::PLATFORM }, includes: nil)
+  end
+
+  # App Store Connect は、新しい版に置き換わった過去の版にも READY_FOR_DISTRIBUTION を返す。
+  def newest_live(versions)
+    versions.select { |version| LIVE_STATES.include?(version.app_version_state) }
+            .max_by { |version| Gem::Version.new(version.version_string) }
+  end
+
+  # Apple が増やした知らない状態も、進行中として扱う。
+  def in_progress(versions)
+    versions.reject { |version| (LIVE_STATES + PAST_STATES).include?(version.app_version_state) }
+  end
+
   def show_versions(app)
-    versions = app.get_app_store_versions(filter: { platform: AppStore::PLATFORM }, includes: nil)
-    live, others = versions.partition { |version| LIVE_STATES.include?(version.app_version_state) }
-    # App Store Connect は、新しい版に置き換わった過去の版にも READY_FOR_DISTRIBUTION を返す。
-    newest_live = live.max_by { |version| Gem::Version.new(version.version_string) }
-    puts "公開中のバージョン: #{describe([newest_live].compact)}"
-    puts "進行中のバージョン: #{describe(others.reject { |version| PAST_STATES.include?(version.app_version_state) })}"
+    found = versions(app)
+    puts "公開中のバージョン: #{describe([newest_live(found)].compact)}"
+    puts "進行中のバージョン: #{describe(in_progress(found))}"
   end
 
   def text_problems(app)
@@ -87,12 +99,16 @@ module StoreStatus
     end
   end
 
+  # Apple のエラー文には Team ID が入ることがある。実行の記録は公開されるので、そのまま出さない。
+  def with_safe_errors
+    yield
+  rescue *CONNECTION_ERRORS => e
+    abort(failure_reason(e))
+  end
+
   def run
     AppStore.connect!
-    show(AppStore.find_app)
-  rescue *CONNECTION_ERRORS => e
-    # Apple のエラー文には Team ID が入ることがある。実行の記録は公開されるので、そのまま出さない。
-    abort(failure_reason(e))
+    with_safe_errors { show(AppStore.find_app) }
   end
 end
 

@@ -1,6 +1,8 @@
-# App Store の掲載文の直し方
+# App Store のバージョンの作り方と掲載文の直し方
 
 掲載文は `frontend/ios/fastlane/metadata/` の `ja/`（日本語）と `en-US/`（英語）のファイルが正。App Store Connect の画面では直さず、ファイルを直して登録する。画像は [SCREENSHOTS.md](SCREENSHOTS.md)。
+
+新しい版を出すときは、「バージョンを作る」→「掲載文」→（画像を変えるなら）「画像」の順に進める。公開が終わった直後は、登録先になる公開前のバージョンが無い。
 
 ## 1. ファイルを直す
 
@@ -21,14 +23,57 @@
 
 URL のページは紹介サイトにある。変えるときは、先にページが開けることを確かめる。プライバシーポリシーは言語ごとにページが違い、サポートは共通。
 
-## 2. App Store Connect に登録する
+## 2. 新しいバージョンを作る
+
+App Store Connect に公開前のバージョンが無いときだけ行う。あるかどうかは、3 の「確認だけ」で調べられる。`pubspec.yaml` と同じ番号のものがあれば 3 に進み、違う番号のものがあれば、状態を見て決める。申請の準備中なら、App Store Connect の画面で番号を直してから 3 に進む。審査待ち・審査中・公開待ちなら、その版の公開が終わるまで待つ。
+
+先に、`frontend/pubspec.yaml` の版を新しい番号に上げて `main` に入れておく。
+
+1. リポジトリの「Actions」→「Store Listing」→「Run workflow」を開く
+2. ブランチは `main` のまま、「行うこと」で「バージョンを作る」を選び、番号の欄に `pubspec.yaml` と同じ番号（例: `1.3.0`。`+` から後ろは入れない）を入れて実行する
+3. 緑になれば、作ったあとに読み直して、番号・状態・公開方法が合っていることまで確かめ終わっている
+
+**確認の画面は出ず、押すとすぐに作られる。** `main` 以外を選ぶと何もしない。コマンドで動かすときは次のとおり。
+
+```bash
+gh workflow run store-listing.yml --ref main -f content=バージョンを作る -f version=<版>
+```
+
+公開方法は「承認されたら自動で公開」になる。ビルドの選択と審査への提出はしない。
+
+次のときは、何も作らずに止まる。すでにあるバージョンの番号を書き換えることもない。
+
+- 番号が空、または `1.2.3` の形でない
+- 番号が `frontend/pubspec.yaml` の版と違う
+- 番号が公開中のバージョン以下、または公開中のバージョンを読み取れない
+- 公開前のバージョンがすでにある（申請の準備中・却下・審査待ち・審査中・公開待ちなど）
+- 鍵が渡っていない
+
+「作られている場合もあります」「バージョンは作りましたが」と出て赤で終わったときは、できていることがある。やり直す前に「確認だけ」で状態を見る。
+
+Mac からは、リポジトリ直下で次のコマンドを使う。先に要るものは、下の「Mac から登録する」と同じ。
+
+```bash
+op run --env-file=frontend/ios/.env.fastlane -- bundle exec ruby tools/appstore/create_version.rb <版>
+```
+
+### 作った直後の掲載文と画像
+
+Apple の説明では、前のバージョンの掲載情報が新しいバージョンに引き継がれる（[Create a new version](https://developer.apple.com/help/app-store-connect/update-your-app/create-a-new-version/)）。「新機能」は 2 つ目以降のバージョンで必須（[Platform version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)）。
+
+次は推測で、まだ確かめていない。
+
+- 画像も引き継がれる。変えないなら登録は要らないはずだが、App Store Connect の画面で入っているかを見る
+- 「新機能」は空になる。前の文が残っていても、3 で掲載文を登録すれば `release_notes.txt` の文になる
+
+## 3. App Store Connect に登録する
 
 公開前のバージョンの日本語と英語の掲載文だけを、確認なしで置き換える。App Store Connect に英語の欄がまだ無ければ、先に作る。画像・ビルド・価格・年齢制限・公開方法には触れず、審査にも出さない。
 
 次のときは、何も登録せずに止まる。
 
 - どちらかの言語で、文字数が上限を超えている、必要なファイルが無い、ファイルが空
-- App Store Connect に編集できるバージョンが無い（先に画面で作る）
+- App Store Connect に編集できるバージョンが無い（先に 2 で作る）
 - 下書きのバージョンが `frontend/pubspec.yaml` と違う
 - 審査待ちなどで変更できない
 - 鍵が渡っていない

@@ -7,7 +7,8 @@ class FakeAppStoreConnect < Faraday::Adapter
   APP_ID = '1'.freeze
 
   class << self
-    attr_accessor :requests, :versions, :locales, :app_info_state, :draft_items, :app_found, :failure
+    attr_accessor :requests, :versions, :locales, :app_info_state, :draft_items, :app_found, :failure,
+                  :list_failure, :creation_failure, :read_back_failure, :created_attributes, :creations
 
     def reset
       self.requests = []
@@ -17,12 +18,21 @@ class FakeAppStoreConnect < Faraday::Adapter
       self.draft_items = []
       self.app_found = true
       self.failure = nil
+      self.list_failure = nil
+      self.creation_failure = nil
+      self.read_back_failure = nil
+      # nil のあいだは、作成の通信も「読み取り以外」として止める。
+      self.created_attributes = nil
+      self.creations = []
     end
 
-    def respond(method, url)
+    def respond(method, url, request_body)
       requests << [method, url.path]
+      return create_version(JSON.parse(request_body)) if created_attributes && [method, url.path] == [:post, '/v1/appStoreVersions']
       raise "読み取り以外の通信です: #{method} #{url.path}" unless method == :get
       return failure if failure
+      return list_failure if list_failure && url.path.end_with?('/appStoreVersions')
+      return read_back_failure if read_back_failure && url.path.match?(%r{/appStoreVersions/})
 
       [200, body(url.path, URI.decode_www_form(url.query.to_s).to_h)]
     end
@@ -31,12 +41,23 @@ class FakeAppStoreConnect < Faraday::Adapter
       case path
       when %r{/apps\z} then { data: app_found ? [resource('apps', APP_ID, bundleId: AppStore::APP_IDENTIFIER)] : [] }
       when %r{/appStoreVersions\z} then { data: version_resources(query['filter[appVersionState]']) }
+      when %r{/appStoreVersions/new\z} then { data: created_version }
       when %r{/appStoreVersionLocalizations\z}
         { data: locales.map { |locale| resource('appStoreVersionLocalizations', locale, locale: locale) } }
       when %r{/appInfos\z} then { data: [resource('appInfos', '1', state: app_info_state)] }
       when %r{/reviewSubmissions\z} then draft_body
       else raise "用意していない通信です: #{path}"
       end
+    end
+
+    def create_version(request)
+      creations << request.fetch('data')
+      creation_failure || [201, { data: created_version }]
+    end
+
+    def created_version
+      sent = creations.last.fetch('attributes')
+      resource('appStoreVersions', 'new', { 'appVersionState' => 'PREPARE_FOR_SUBMISSION' }.merge(sent, created_attributes))
     end
 
     def version_resources(states)
@@ -60,7 +81,7 @@ class FakeAppStoreConnect < Faraday::Adapter
 
   def call(env)
     super
-    status, body = self.class.respond(env.method, env.url)
+    status, body = self.class.respond(env.method, env.url, env.body)
     save_response(env, status, JSON.generate(body), { 'Content-Type' => 'application/json' })
     @app.call(env)
   end

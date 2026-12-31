@@ -14,7 +14,7 @@ SubsLife は、サブスク管理と手入力の家計簿を 1 つにした Flut
 - `docs/`: 構成のルールと App Store 提出の手順。`00_基本設計書.md` は当初の構想で、AI 機能や課金など今のアプリに無いものを含む
 - `design/`: アイコンと起動画面の元データ。作り直す手順は [design/README.md](design/README.md)
 - `scripts/`: 構成と機密情報の検査、iOS のビルドが要る変更かの判定
-- `tools/appstore/`: App Store の掲載画像・掲載文・審査申請の道具
+- `tools/appstore/`: App Store のバージョン作成・掲載画像・掲載文・審査申請の道具
 
 層の分け方、依存のルール、画面を足す手順、変えてはいけない保存名は [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) が正です。コードを変える前に読んでください。
 
@@ -41,7 +41,7 @@ fvm flutter test
 - CI（`.github/workflows/ci.yml`）が `flutter analyze` と `flutter test` を、Guards（`guards.yml`）が上の 2 つの検査と `tools/appstore/` のテストを、PR と `main` への push で実行します。
 - iOS のビルドに関わる変更がある PR では、CI が署名なしのリリースビルド（「iOS Build」）も試します。対象のファイルは `scripts/needs-ios-build.sh` にあり、ビルドに効くファイルを足したらここにも足します。`main` への push では動きません。手で試すときは `gh workflow run ci.yml --ref <ブランチ>` を実行します。
 - TestFlight への配信は手動です。`main` に入れただけでは配信しません。上げたいときに、GitHub の Actions で「CD」（`cd.yml`）の「Run workflow」を `main` で押すか、`gh workflow run cd.yml --ref main` を実行します。`main` 以外のブランチを選んでも配信しません。
-- App Store の掲載文と画像も、手動の「Store Listing」（`store-listing.yml`）で登録できます（[docs/STORE_TEXT.md](docs/STORE_TEXT.md)・[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)）。「掲載文」と「画像」は押すとすぐにストアの下書きが変わるので、頼まれたときだけにします。「確認だけ」は何も変えず、つながるかと状態だけを調べます。審査への提出と価格の変更は入れません。
+- 新しいバージョンの作成と、App Store の掲載文・画像の登録も、手動の「Store Listing」（`store-listing.yml`）でできます（[docs/STORE_TEXT.md](docs/STORE_TEXT.md)・[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)）。「バージョンを作る」「掲載文」「画像」は押すとすぐに App Store Connect が変わるので、頼まれたときだけにします。「確認だけ」は何も変えず、つながるかと状態だけを調べます。審査への提出と価格の変更は入れません。
 
 ## コーディング規約
 

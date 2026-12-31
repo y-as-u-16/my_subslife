@@ -5,11 +5,6 @@ require_relative 'app_store'
 require_relative 'age_rating'
 
 module ReviewSubmission
-  RELEASE_TYPES = {
-    'AFTER_APPROVAL' => '承認されたら自動で公開',
-    'MANUAL' => '承認されたあと手動で公開',
-    'SCHEDULED' => '指定した日時以降に自動で公開'
-  }.freeze
   TARGET_PATTERN = /\A(?<version>[0-9.]+) \((?<build>[0-9]+)\)\z/.freeze
   SUBMITTED_STATES = [
     AppStore::VERSION_STATE::WAITING_FOR_REVIEW,
@@ -46,7 +41,7 @@ module ReviewSubmission
     [
       ("年齢制限に未回答の質問があります: #{unanswered.join(', ')}" if unanswered.any?),
       ("年齢制限がファイルと違います: #{different.join(', ')}" if different.any?),
-      ("公開方法が分かりません: #{version.release_type.inspect}" unless RELEASE_TYPES.key?(version.release_type)),
+      ("公開方法が分かりません: #{version.release_type.inspect}" unless AppStore::RELEASE_TYPES.key?(version.release_type)),
       in_progress_problem(in_progress),
       ('審査用の下書きに、先に入っているものがあります。App Store Connect の画面で確かめてください。' if draft&.items&.any?)
     ].compact
@@ -56,7 +51,7 @@ module ReviewSubmission
     numbers = builds.map(&:version).sort_by(&:to_i).reverse
     puts "バージョン: #{version.version_string}（#{version.app_version_state}）"
     puts "選択中のビルド: #{version.build&.version || 'なし'}（使えるビルド: #{numbers.first(5).join(', ')}）"
-    puts "公開方法: #{RELEASE_TYPES.fetch(version.release_type, version.release_type.inspect)}"
+    puts "公開方法: #{AppStore.describe_release_type(version.release_type)}"
     puts "指定日時: #{version.earliest_release_date}" if version.release_type == 'SCHEDULED'
     problems.each { |problem| puts "✗ #{problem}" }
   end

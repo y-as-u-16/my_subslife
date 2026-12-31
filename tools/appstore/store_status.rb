@@ -41,7 +41,9 @@ module StoreStatus
   def show_versions(app)
     versions = app.get_app_store_versions(filter: { platform: AppStore::PLATFORM }, includes: nil)
     live, others = versions.partition { |version| LIVE_STATES.include?(version.app_version_state) }
-    puts "公開中のバージョン: #{describe(live)}"
+    # App Store Connect は、新しい版に置き換わった過去の版にも READY_FOR_DISTRIBUTION を返す。
+    newest_live = live.max_by { |version| Gem::Version.new(version.version_string) }
+    puts "公開中のバージョン: #{describe([newest_live].compact)}"
     puts "進行中のバージョン: #{describe(others.reject { |version| PAST_STATES.include?(version.app_version_state) })}"
   end
 

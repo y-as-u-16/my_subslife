@@ -26,12 +26,15 @@ module Screenshots
     Device.new(**spec.except(:folder), locale: locale, directory: File.join(ROOT, locale, *spec[:folder]))
   end
 
+  def all_devices
+    DEVICES.keys.product(AppStore::LOCALES).map { |name, locale| device(name, locale) }
+  end
+
   def parse(arguments)
     options, targets = arguments.partition { |argument| argument.start_with?('--') }
     return unless (options - [CONFIRMED_OPTION]).empty?
 
-    pairs = targets == ['all'] ? DEVICES.keys.product(AppStore::LOCALES) : [targets]
-    devices = pairs.map { |pair| pair.size == 2 ? device(*pair) : nil }
+    devices = targets == ['all'] ? all_devices : [targets.size == 2 ? device(*targets) : nil]
     [devices, options.any?] if devices.all?
   end
 
@@ -40,14 +43,23 @@ module Screenshots
     header.start_with?(PNG_SIGNATURE) && header.bytesize == 24 ? header.byteslice(16, 8).unpack('N2') : nil
   end
 
-  def local_files(device)
-    files = Dir.glob(File.join(device.directory, '*.png')).sort
-    abort("#{device.directory} に画像がありません。先に docs/SCREENSHOTS.md の手順で作ってください。") if files.empty?
+  def image_paths(device)
+    Dir.glob(File.join(device.directory, '*.png')).sort
+  end
+
+  def files_problem(device)
+    files = image_paths(device)
+    return "#{device.directory} に画像がありません。先に docs/SCREENSHOTS.md の手順で作ってください。" if files.empty?
 
     wrong = files.reject { |path| png_size(path) == device.size }
-    return files if wrong.empty?
+    return if wrong.empty?
 
-    abort("#{device.label}の大きさ（#{device.size.join('×')}）でない画像があります: #{wrong.map { |path| File.basename(path) }.join(', ')}")
+    "#{device.label}の大きさ（#{device.size.join('×')}）でない画像があります: #{wrong.map { |path| File.basename(path) }.join(', ')}"
+  end
+
+  def local_files(device)
+    problem = files_problem(device)
+    problem ? abort(problem) : image_paths(device)
   end
 
   def localization(version, device)

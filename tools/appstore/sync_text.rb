@@ -22,6 +22,8 @@ module StoreText
     Field.new(file: 'privacy_url.txt', attribute: 'privacy_policy_url', limit: nil, required: true)
   ].freeze
 
+  NO_APP_INFO = 'アプリ名とサブタイトルを編集できる状態ではありません。'.freeze
+
   module_function
 
   def read_text(directory, field)
@@ -85,7 +87,7 @@ module StoreText
     AppStore.connect!
     app = AppStore.find_app
     version = AppStore.editable_version(app)
-    app_info = app.fetch_edit_app_info || abort('アプリ名とサブタイトルを編集できる状態ではありません。')
+    app_info = app.fetch_edit_app_info || abort(NO_APP_INFO)
     fetch_version = -> { version.get_app_store_version_localizations }
     fetch_app = -> { app_info.get_app_info_localizations }
 

@@ -52,6 +52,8 @@ swift tools/appstore/compose-screenshots.swift /tmp/subslife-shots/en-US fronten
 - App Store Connect に、登録する言語の欄が無い。英語の画像は、英語の掲載文を登録したあとに登録する（[STORE_TEXT.md](STORE_TEXT.md)）
 - 鍵が渡っていない
 
+いま登録できる状態かは、何も変えずに調べられる（[STORE_TEXT.md](STORE_TEXT.md) の「先に、登録できる状態かを確かめる」）。
+
 登録の途中で止まると、画像が足りないまま残ることがある。原因を直してから、同じ操作をもう一度行えば入れ直せる。
 
 ### GitHub から登録する
@@ -59,7 +61,7 @@ swift tools/appstore/compose-screenshots.swift /tmp/subslife-shots/en-US fronten
 Mac が無くても登録できる。日本語と英語の、iPhone と iPad の 4 組をまとめて置き換える。
 
 1. リポジトリの「Actions」→「Store Listing」→「Run workflow」を開く
-2. ブランチは `main` のまま、「登録するもの」で「画像」を選んで実行する
+2. ブランチは `main` のまま、「行うこと」で「画像」を選んで実行する
 3. 緑になったら、App Store Connect の画面で画像を確かめる
 
 **確認の画面は出ず、押すとすぐに置き換わる。** `main` 以外を選ぶと何もしない。コマンドで動かすときは次のとおり。

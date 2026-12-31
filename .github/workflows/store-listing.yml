@@ -1,15 +1,17 @@
 name: Store Listing
 
-# App Store の公開前のバージョンに、main の掲載文か画像を登録する。
+# App Store Connect の状態を確かめる。または、公開前のバージョンに main の掲載文か画像を登録する。
 # 審査への提出と価格の変更は、確認を取ってから手元で行うため、ここに足さない。
 on:
   workflow_dispatch:
     inputs:
       content:
-        description: 登録するもの
+        description: 行うこと（掲載文と画像は、押すとすぐに置き換わる）
         type: choice
         required: true
+        default: 確認だけ
         options:
+          - 確認だけ
           - 掲載文
           - 画像
 
@@ -23,7 +25,7 @@ concurrency:
 
 jobs:
   register:
-    name: App Store Connect に登録
+    name: App Store Connect の確認・登録
     # 手動実行は任意のブランチを選べ、そこで書き換えたスクリプトから Secrets を読めてしまう。
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -44,7 +46,7 @@ jobs:
           bundler-cache: true
 
       # ここに set -x を足さない。複数行の鍵は、展開されるとマスクが効かないことがある。
-      - name: 公開前のバージョンに登録
+      - name: 選んだ内容を実行
         env:
           CONTENT: ${{ inputs.content }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -54,10 +56,11 @@ jobs:
           DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
         run: |
           case "$CONTENT" in
+            確認だけ) bundle exec ruby tools/appstore/store_status.rb ;;
             掲載文) bundle exec ruby tools/appstore/sync_text.rb ;;
             画像) bundle exec ruby tools/appstore/sync_screenshots.rb all --yes ;;
             *)
-              echo '::error::登録するものは「掲載文」か「画像」を選んでください'
+              echo '::error::「確認だけ」「掲載文」「画像」のどれかを選んでください'
               exit 1
               ;;
           esac

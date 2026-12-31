@@ -28,3 +28,27 @@ jobs:
 
       - name: 構成のルールを検査
         run: ./scripts/check-architecture.sh
+
+  # Store Listing は手動でしか動かず、壊れていても登録するまで気づけない。同じ環境で毎回試す。
+  store-tools:
+    name: Store Tools Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          bundler-cache: true
+
+      - name: App Store の道具のテスト
+        run: |
+          for test in tools/appstore/test/*_test.rb; do
+            bundle exec ruby "$test"
+          done

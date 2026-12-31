@@ -2,7 +2,9 @@
 
 掲載文は [STORE_TEXT.md](STORE_TEXT.md)、画像は [SCREENSHOTS.md](SCREENSHOTS.md)。ここでは、そのあとの年齢制限・プライバシーの申告・審査への申請を扱う。
 
-コマンドはリポジトリ直下で実行する。先に要るものは [SCREENSHOTS.md](SCREENSHOTS.md) の 3 と同じ。
+コマンドはリポジトリ直下で実行する。先に要るものは [SCREENSHOTS.md](SCREENSHOTS.md) の「Mac から登録する」と同じ。
+
+審査への申請と価格の変更は、GitHub Actions からは行わない。
 
 ## 1. 年齢制限
 

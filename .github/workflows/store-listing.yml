@@ -1,0 +1,63 @@
+name: Store Listing
+
+# App Store の公開前のバージョンに、main の掲載文か画像を登録する。
+# 審査への提出と価格の変更は、確認を取ってから手元で行うため、ここに足さない。
+on:
+  workflow_dispatch:
+    inputs:
+      content:
+        description: 登録するもの
+        type: choice
+        required: true
+        options:
+          - 掲載文
+          - 画像
+
+permissions:
+  contents: read
+
+# 画像は消してから入れ直すため、途中で打ち切ると画像が無いまま残る。
+concurrency:
+  group: store-listing
+  cancel-in-progress: false
+
+jobs:
+  register:
+    name: App Store Connect に登録
+    # 手動実行は任意のブランチを選べ、そこで書き換えたスクリプトから Secrets を読めてしまう。
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+
+    steps:
+      # 失敗した実行の「Re-run」は当時のコミットを使い、直す前の内容を登録してしまう。常に最新を取る。
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          bundler-cache: true
+
+      # ここに set -x を足さない。複数行の鍵は、展開されるとマスクが効かないことがある。
+      - name: 公開前のバージョンに登録
+        env:
+          CONTENT: ${{ inputs.content }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          # スクリプトは使わない。Apple のエラー文に入ることがある Team ID を、公開ログで伏せるため。
+          DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
+        run: |
+          case "$CONTENT" in
+            掲載文) bundle exec ruby tools/appstore/sync_text.rb ;;
+            画像) bundle exec ruby tools/appstore/sync_screenshots.rb all --yes ;;
+            *)
+              echo '::error::登録するものは「掲載文」か「画像」を選んでください'
+              exit 1
+              ;;
+          esac

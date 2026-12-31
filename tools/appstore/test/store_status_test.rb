@@ -35,6 +35,14 @@ class StoreStatusTest < Minitest::Test
     refute_match(/1\.0\.8/, output)
   end
 
+  def test_shows_only_the_newest_of_the_versions_that_apple_reports_as_live
+    output = check do |store|
+      store.versions = %w[1.9.0 1.10.0 1.2.0 1.0].map { |number| [number, 'READY_FOR_DISTRIBUTION'] }
+    end
+    assert_match(/^公開中のバージョン: 1\.10\.0（配信中: READY_FOR_DISTRIBUTION）$/, output)
+    assert_match(/^進行中のバージョン: なし$/, output)
+  end
+
   def test_says_that_the_permission_to_write_is_not_checked
     assert_match(/書き込みの権限.*確かめていません/, check)
   end

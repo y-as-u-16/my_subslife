@@ -1,6 +1,6 @@
 # App Store の審査に出す手順
 
-掲載文は [STORE_TEXT.md](STORE_TEXT.md)、画像は [SCREENSHOTS.md](SCREENSHOTS.md)。ここでは、そのあとの年齢制限・プライバシーの申告・審査への申請を扱う。
+新しいバージョンの作成と掲載文は [STORE_TEXT.md](STORE_TEXT.md)、画像は [SCREENSHOTS.md](SCREENSHOTS.md)。ここでは、そのあとの年齢制限・プライバシーの申告・審査への申請を扱う。
 
 コマンドはリポジトリ直下で実行する。先に要るものは [SCREENSHOTS.md](SCREENSHOTS.md) の「Mac から登録する」と同じ。
 

@@ -46,7 +46,7 @@ swift tools/appstore/compose-screenshots.swift /tmp/subslife-shots/en-US fronten
 次のときは、何も消さずに止まる。
 
 - 登録する画像が 1 組でも無い、大きさの違う画像が混ざっている
-- App Store Connect に編集できるバージョンが無い（先に画面で作る）
+- App Store Connect に編集できるバージョンが無い（先に作る。[STORE_TEXT.md](STORE_TEXT.md) の「新しいバージョンを作る」）
 - 下書きのバージョンが `frontend/pubspec.yaml` と違う
 - 審査待ちなどで変更できない
 - App Store Connect に、登録する言語の欄が無い。英語の画像は、英語の掲載文を登録したあとに登録する（[STORE_TEXT.md](STORE_TEXT.md)）

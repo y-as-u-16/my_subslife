@@ -81,6 +81,11 @@ module AppStore
     RELEASE_TYPES.fetch(release_type, release_type.inspect)
   end
 
+  def show_release(version)
+    puts "公開方法: #{describe_release_type(version.release_type)}"
+    puts "指定日時: #{version.earliest_release_date}" if version.release_type == 'SCHEDULED'
+  end
+
   def missing_locale_problem(locale)
     "掲載情報に #{locale} がありません。"
   end

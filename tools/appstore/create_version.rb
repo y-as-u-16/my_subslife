@@ -9,7 +9,6 @@ module VersionCreation
   NUMBER_PATTERN = /\A(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}\z/.freeze
   STATE = AppStore::VERSION_STATE::PREPARE_FOR_SUBMISSION
   RELEASE_TYPE = Spaceship::ConnectAPI::AppStoreVersion::ReleaseType::AFTER_APPROVAL
-  CHECK_FIRST = 'やり直す前に「確認だけ」で状態を確かめてください。'.freeze
 
   module_function
 
@@ -51,14 +50,14 @@ module VersionCreation
       StoreStatus.failure_reason(error)
     else
       # fastlane は、作れたのに応答が届かなかったときも送り直す。失敗に見えても、できていることがある。
-      "バージョンを作る途中で失敗しました（#{error.class}）。作られている場合もあります。#{CHECK_FIRST}"
+      "バージョンを作る途中で失敗しました（#{error.class}）。作られている場合もあります。#{StoreStatus::CHECK_FIRST}"
     end
   end
 
   def read_back(version)
     Spaceship::ConnectAPI::AppStoreVersion.get(app_store_version_id: version.id) || raise('応答が空です')
   rescue StandardError => e
-    abort("バージョンは作りましたが、読み直せませんでした（#{e.class}）。#{CHECK_FIRST}")
+    abort("バージョンは作りましたが、読み直せませんでした（#{e.class}）。#{StoreStatus::CHECK_FIRST}")
   end
 
   def show(version)

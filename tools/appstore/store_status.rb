@@ -2,6 +2,7 @@
 #
 # 使い方は docs/STORE_TEXT.md。
 require_relative 'app_store'
+require_relative 'store_errors'
 require_relative 'sync_text'
 require_relative 'sync_screenshots'
 
@@ -25,8 +26,6 @@ module StoreStatus
     STATE::WAITING_FOR_EXPORT_COMPLIANCE => '暗号化の申告の確認待ち',
     STATE::WAITING_FOR_REVIEW => '審査待ち'
   }.freeze
-  CHECK_FIRST = 'やり直す前に「確認だけ」で状態を確かめてください。'.freeze
-  CONNECTION_ERRORS = [Spaceship::BasicPreferredInfoError, Spaceship::UnexpectedResponse, Faraday::Error].freeze
 
   module_function
 
@@ -96,29 +95,9 @@ module StoreStatus
     puts '何も変えていません。書き込みの権限があるかは、登録するまで分からないため、確かめていません。'
   end
 
-  def failure_reason(error)
-    case error
-    when Spaceship::UnauthorizedAccessError
-      '鍵が受け付けられませんでした。キー ID・Issuer ID・秘密鍵の組み合わせと、鍵が無効になっていないかを確かめてください。'
-    when Spaceship::ProgramLicenseAgreementUpdated
-      'Apple との契約に、同意が要るものがあります。App Store Connect の画面で確かめてください。'
-    when Spaceship::AccessForbiddenError
-      '鍵に、読み取る権限がありません。App Store Connect の画面で、鍵の役割と Apple Developer の契約を確かめてください。'
-    else
-      "App Store Connect から読み取れませんでした（#{error.class}）。時間をおいてやり直してください。"
-    end
-  end
-
-  # Apple のエラー文には Team ID が入ることがある。実行の記録は公開されるので、そのまま出さない。
-  def with_safe_errors
-    yield
-  rescue *CONNECTION_ERRORS => e
-    abort(failure_reason(e))
-  end
-
   def run
     AppStore.connect!
-    with_safe_errors { show(AppStore.find_app) }
+    StoreErrors.with_safe_errors { show(AppStore.find_app) }
   end
 end
 

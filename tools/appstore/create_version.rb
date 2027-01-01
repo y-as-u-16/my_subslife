@@ -3,6 +3,7 @@
 # fastlane の ensure_version! は、下書きがあるとその番号を書き換えるため使わない。
 # 使い方は docs/STORE_TEXT.md。
 require_relative 'app_store'
+require_relative 'store_errors'
 require_relative 'store_status'
 
 module VersionCreation
@@ -47,17 +48,17 @@ module VersionCreation
     when Spaceship::AccessForbiddenError
       '鍵に、バージョンを作る権限がありません。App Store Connect の画面で、鍵の役割を確かめてください。'
     when Spaceship::ProgramLicenseAgreementUpdated
-      StoreStatus.failure_reason(error)
+      StoreErrors.failure_reason(error)
     else
       # fastlane は、作れたのに応答が届かなかったときも送り直す。失敗に見えても、できていることがある。
-      "バージョンを作る途中で失敗しました（#{error.class}）。作られている場合もあります。#{StoreStatus::CHECK_FIRST}"
+      "バージョンを作る途中で失敗しました（#{error.class}）。作られている場合もあります。#{StoreErrors::CHECK_FIRST}"
     end
   end
 
   def read_back(version)
     Spaceship::ConnectAPI::AppStoreVersion.get(app_store_version_id: version.id) || raise('応答が空です')
   rescue StandardError => e
-    abort("バージョンは作りましたが、読み直せませんでした（#{e.class}）。#{StoreStatus::CHECK_FIRST}")
+    abort("バージョンは作りましたが、読み直せませんでした（#{e.class}）。#{StoreErrors::CHECK_FIRST}")
   end
 
   def show(version)
@@ -79,7 +80,7 @@ module VersionCreation
     stop(problem) if problem
 
     AppStore.connect!
-    app, versions = StoreStatus.with_safe_errors do
+    app, versions = StoreErrors.with_safe_errors do
       found = AppStore.find_app
       [found, StoreStatus.versions(found)]
     end

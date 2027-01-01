@@ -2,6 +2,7 @@
 #
 # 使い方は docs/STORE_SUBMISSION.md。
 require_relative 'app_store'
+require_relative 'store_errors'
 require_relative 'store_status'
 
 module BuildSelection
@@ -53,19 +54,19 @@ module BuildSelection
     abort('鍵に、ビルドを選ぶ権限がありません。App Store Connect の画面で、鍵の役割を確かめてください。')
   rescue StandardError => e
     # fastlane は応答が届かないと送り直すため、失敗に見えても差し替わっていることがある。
-    abort("ビルドを差し替える途中で失敗しました（#{e.class}）。差し替わっている場合もあります。#{StoreStatus::CHECK_FIRST}")
+    abort("ビルドを差し替える途中で失敗しました（#{e.class}）。差し替わっている場合もあります。#{StoreErrors::CHECK_FIRST}")
   end
 
   def read_back(version)
     current(version) || raise('応答が空です')
   rescue StandardError => e
-    abort("ビルドを差し替えましたが、読み直せませんでした（#{e.class}）。#{StoreStatus::CHECK_FIRST}")
+    abort("ビルドを差し替えましたが、読み直せませんでした（#{e.class}）。#{StoreErrors::CHECK_FIRST}")
   end
 
   def verify!(version, build)
     return if version.build&.id == build.id
 
-    abort("差し替えを送りましたが、ビルド #{build.version} が選ばれていません。#{StoreStatus::CHECK_FIRST}")
+    abort("差し替えを送りましたが、ビルド #{build.version} が選ばれていません。#{StoreErrors::CHECK_FIRST}")
   end
 
   def run(number)
@@ -73,7 +74,7 @@ module BuildSelection
     stop(problem) if problem
 
     AppStore.connect!
-    version, build = StoreStatus.with_safe_errors { find_target(number) }
+    version, build = StoreErrors.with_safe_errors { find_target(number) }
     puts "いまのビルド: #{StoreStatus.describe_build(version)}"
     if version.build&.id == build.id
       return puts("✓ ビルド #{number} は、すでに選ばれています。何も変えていません。")

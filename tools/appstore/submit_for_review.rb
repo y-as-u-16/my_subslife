@@ -5,6 +5,7 @@
 require_relative 'app_store'
 require_relative 'age_rating'
 require_relative 'select_build'
+require_relative 'store_errors'
 require_relative 'store_status'
 
 module ReviewSubmission
@@ -104,16 +105,16 @@ module ReviewSubmission
     abort('鍵に、審査へ申請する権限がありません。まだ申請していません。App Store Connect の画面で、鍵の役割を確かめてください。')
   rescue StandardError => e
     abort("申請の準備の途中で失敗しました（#{e.class}）。まだ申請していませんが、審査用の下書きに入っている場合があります。" \
-          "#{StoreStatus::CHECK_FIRST}足りない項目があるときは、App Store Connect の画面に理由が出ます。")
+          "#{StoreErrors::CHECK_FIRST}足りない項目があるときは、App Store Connect の画面に理由が出ます。")
   end
 
   def send_submission(submission, version, interval)
     submission.submit_for_review
     return if wait_for_state(version, SUBMITTED_STATES, interval)
 
-    abort("申請を送りましたが、審査待ちになったことを確かめられません。#{StoreStatus::CHECK_FIRST}")
+    abort("申請を送りましたが、審査待ちになったことを確かめられません。#{StoreErrors::CHECK_FIRST}")
   rescue StandardError => e
-    abort("申請を送る途中で失敗しました（#{e.class}）。申請が届いている場合もあります。#{StoreStatus::CHECK_FIRST}")
+    abort("申請を送る途中で失敗しました（#{e.class}）。申請が届いている場合もあります。#{StoreErrors::CHECK_FIRST}")
   end
 
   def submit(app, version, build, interval: STATE_INTERVAL_SECONDS, keep_build: false)
@@ -135,7 +136,7 @@ module ReviewSubmission
   def run(target, keep_build: false)
     parse_target(target) if target
     AppStore.connect!
-    app, version, builds, found = StoreStatus.with_safe_errors { inspect_draft }
+    app, version, builds, found = StoreErrors.with_safe_errors { inspect_draft }
     return puts('申請していません。申請するには --submit "<版> (<ビルド>)" を付けてください。') if target.nil?
 
     build = chosen_build(version, builds, target)

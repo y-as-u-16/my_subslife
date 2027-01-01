@@ -35,6 +35,27 @@ class StoreStatusTest < Minitest::Test
     refute_match(/1\.0\.8/, output)
   end
 
+  def test_shows_the_build_selected_for_the_upcoming_version
+    upcoming = [%w[1.2.0 READY_FOR_REVIEW], %w[1.1.0 READY_FOR_DISTRIBUTION]]
+    output = check do |store|
+      store.versions = upcoming
+      store.builds = [{ id: 'b20', number: '20', app_version: '1.2.0' }]
+      store.selected_build = 'b20'
+    end
+    assert_match(/^選択中のビルド: 1\.2\.0 \(20\)$/, output)
+    assert_equal 1, output.scan('選択中のビルド').size
+    assert_match(/^公開方法: 承認されたら自動で公開$/, output)
+    assert_match(/^選択中のビルド: 1\.2\.0（ビルドなし）$/, check { |store| store.versions = upcoming })
+  end
+
+  def test_shows_the_date_when_the_release_is_scheduled
+    output = check do |store|
+      store.versions = [%w[1.2.0 PREPARE_FOR_SUBMISSION]]
+      store.release_type = 'SCHEDULED'
+    end
+    assert_match(/^公開方法: 指定した日時以降に自動で公開\n指定日時: 2027-02-01T00:00:00Z$/, output)
+  end
+
   def test_shows_only_the_newest_of_the_versions_that_apple_reports_as_live
     output = check do |store|
       store.versions = %w[1.9.0 1.10.0 1.2.0 1.0].map { |number| [number, 'READY_FOR_DISTRIBUTION'] }

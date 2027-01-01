@@ -43,7 +43,7 @@ my_subslife/
 ├── docs/               構成のルールと、App Store の掲載・提出の手順
 ├── design/             アイコンと起動画面の元データ
 ├── scripts/            構成と機密情報の検査、iOS のビルドが要る変更かの判定
-└── tools/appstore/     App Store のバージョン作成・掲載画像・掲載文・審査申請の道具
+└── tools/appstore/     App Store のバージョン作成・掲載画像・掲載文・ビルドの選択・審査申請の道具
 ```
 
 配信しているのは iOS 版だけです。`frontend/` にある `android/`・`web/`・`macos/`・`linux/`・`windows/` は配信に使っていません。

@@ -1,8 +1,11 @@
-# 公開前のバージョンを審査に申請する。--submit "<版> (<ビルド>)" が下書きと合うときだけ申請する。
+# 公開前のバージョンを審査に申請する。書いた "<版> (<ビルド>)" が下書きと合うときだけ申請する。
 #
+# GitHub Actions は --submit-selected を使う。違うビルドが選ばれていても、選び直さずに止める。
 # 使い方は docs/STORE_SUBMISSION.md。
 require_relative 'app_store'
 require_relative 'age_rating'
+require_relative 'select_build'
+require_relative 'store_status'
 
 module ReviewSubmission
   TARGET_PATTERN = /\A(?<version>[0-9.]+) \((?<build>[0-9]+)\)\z/.freeze
@@ -16,13 +19,9 @@ module ReviewSubmission
   module_function
 
   def parse_target(text)
-    match = TARGET_PATTERN.match(text) || abort('申請するバージョンとビルドは "1.0.8 (15)" の形で指定してください。')
+    match = TARGET_PATTERN.match(text) ||
+            abort('申請するバージョンとビルドは "1.0.8 (15)" の形で指定してください。申請していません。')
     [match[:version], match[:build]]
-  end
-
-  def usable_builds(app, version)
-    Spaceship::ConnectAPI::Build.all(app_id: app.id, version: version.version_string, platform: AppStore::PLATFORM)
-                                .select { |build| build.processing_state == 'VALID' && !build.expired }
   end
 
   def in_progress_problem(submissions)
@@ -51,8 +50,7 @@ module ReviewSubmission
     numbers = builds.map(&:version).sort_by(&:to_i).reverse
     puts "バージョン: #{version.version_string}（#{version.app_version_state}）"
     puts "選択中のビルド: #{version.build&.version || 'なし'}（使えるビルド: #{numbers.first(5).join(', ')}）"
-    puts "公開方法: #{AppStore.describe_release_type(version.release_type)}"
-    puts "指定日時: #{version.earliest_release_date}" if version.release_type == 'SCHEDULED'
+    AppStore.show_release(version)
     problems.each { |problem| puts "✗ #{problem}" }
   end
 
@@ -61,29 +59,29 @@ module ReviewSubmission
     unless version_string == version.version_string
       abort("下書きは #{version.version_string} です。#{version_string} は申請できません。")
     end
-    build = builds.find { |item| item.version == build_number } ||
-            abort("ビルド #{build_number} は使えません（無い・処理中・期限切れ）。")
-    abort("ビルド #{build_number} は暗号化の申告が済んでいません。") if build.uses_non_exempt_encryption.nil?
-    build
+    build = builds.find { |item| item.version == build_number }
+    problem = BuildSelection.build_problem(build, build_number)
+    problem ? abort("#{problem}申請していません。") : build
   end
 
-  def current(version)
-    Spaceship::ConnectAPI::AppStoreVersion.get(
-      app_store_version_id: version.id, includes: Spaceship::ConnectAPI::AppStoreVersion::ESSENTIAL_INCLUDES
-    )
+  def require_selected!(version, build)
+    return if version&.build&.id == build.id
+
+    abort("選ばれているビルドは #{version&.build&.version || 'なし'} で、#{build.version} ではありません。" \
+          '申請していません。先に「ビルドの差し替え」で選んでください。')
   end
 
   def wait_for_state(version, states, interval)
     STATE_ATTEMPTS.times do |attempt|
       sleep(interval) if attempt.positive?
-      return true if states.include?(current(version).app_version_state)
+      return true if states.include?(BuildSelection.current(version).app_version_state)
     end
     false
   end
 
   def select_build(version, build)
     version.select_build(build_id: build.id) unless version.build&.id == build.id
-    abort("ビルド #{build.version} を選べませんでした。") unless current(version).build&.id == build.id
+    abort("ビルド #{build.version} を選べませんでした。") unless BuildSelection.current(version).build&.id == build.id
   end
 
   def add_to_draft(app, version, interval)
@@ -95,35 +93,64 @@ module ReviewSubmission
     abort('審査用の下書きに入れましたが、申請できる状態になりません。まだ申請していません。App Store Connect の画面で確かめてください。')
   end
 
-  def submit(app, version, build, interval: STATE_INTERVAL_SECONDS)
-    select_build(version, build)
+  def prepare(app, version, build, interval, keep_build)
+    keep_build ? require_selected!(BuildSelection.current(version), build) : select_build(version, build)
     submission = add_to_draft(app, version, interval)
-    submission.submit_for_review
-    unless wait_for_state(version, SUBMITTED_STATES, interval)
-      abort('申請を送りましたが、審査待ちになったことを確かめられません。やり直さず、App Store Connect の画面で確かめてください。')
-    end
-    puts "✓ #{version.version_string} (#{build.version}) を審査に申請しました。"
+    return submission if BuildSelection.current(version).build&.id == build.id
+
+    abort("審査用の下書きに入れるまでの間に、ビルドが #{build.version} から変わりました。まだ申請していません。" \
+          'App Store Connect の画面で下書きから外して、やり直してください。')
+  rescue Spaceship::AccessForbiddenError
+    abort('鍵に、審査へ申請する権限がありません。まだ申請していません。App Store Connect の画面で、鍵の役割を確かめてください。')
   rescue StandardError => e
-    abort("途中で失敗しました（#{e.class}: #{e.message}）。申請が届いている場合もあります。やり直す前に、App Store Connect の画面で状態を確かめてください。")
+    abort("申請の準備の途中で失敗しました（#{e.class}）。まだ申請していませんが、審査用の下書きに入っている場合があります。" \
+          "#{StoreStatus::CHECK_FIRST}足りない項目があるときは、App Store Connect の画面に理由が出ます。")
   end
 
-  def run(target)
-    AppStore.connect!
+  def send_submission(submission, version, interval)
+    submission.submit_for_review
+    return if wait_for_state(version, SUBMITTED_STATES, interval)
+
+    abort("申請を送りましたが、審査待ちになったことを確かめられません。#{StoreStatus::CHECK_FIRST}")
+  rescue StandardError => e
+    abort("申請を送る途中で失敗しました（#{e.class}）。申請が届いている場合もあります。#{StoreStatus::CHECK_FIRST}")
+  end
+
+  def submit(app, version, build, interval: STATE_INTERVAL_SECONDS, keep_build: false)
+    submission = prepare(app, version, build, interval, keep_build)
+    send_submission(submission, version, interval)
+    puts "✓ #{version.version_string} (#{build.version}) を審査に申請しました。" \
+         "公開方法: #{AppStore.describe_release_type(version.release_type)}"
+  end
+
+  def inspect_draft
     app = AppStore.find_app
     version = AppStore.editable_version(app)
-    builds = usable_builds(app, version)
+    builds = BuildSelection.usable_builds(app, version)
     found = problems(app, version)
     show(version, builds, found)
+    [app, version, builds, found]
+  end
+
+  def run(target, keep_build: false)
+    parse_target(target) if target
+    AppStore.connect!
+    app, version, builds, found = StoreStatus.with_safe_errors { inspect_draft }
     return puts('申請していません。申請するには --submit "<版> (<ビルド>)" を付けてください。') if target.nil?
 
     build = chosen_build(version, builds, target)
+    require_selected!(version, build) if keep_build
     abort('上の問題が残っているため、申請していません。') if found.any?
-    submit(app, version, build)
+    submit(app, version, build, keep_build: keep_build)
+  end
+
+  def run_command(arguments)
+    option, target = arguments
+    unless arguments.empty? || (arguments.size == 2 && %w[--submit --submit-selected].include?(option))
+      abort("使い方: #{$PROGRAM_NAME} [--submit \"<版> (<ビルド>)\" | --submit-selected \"<版> (<ビルド>)\"]")
+    end
+    run(target, keep_build: option == '--submit-selected')
   end
 end
 
-if $PROGRAM_NAME == __FILE__
-  usage = "使い方: #{$PROGRAM_NAME} [--submit \"<版> (<ビルド>)\"]"
-  abort(usage) unless ARGV.empty? || (ARGV.size == 2 && ARGV.first == '--submit')
-  ReviewSubmission.run(ARGV[1])
-end
+ReviewSubmission.run_command(ARGV) if $PROGRAM_NAME == __FILE__

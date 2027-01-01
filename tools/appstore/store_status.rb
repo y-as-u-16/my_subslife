@@ -1,4 +1,4 @@
-# App Store Connect につながるかと、掲載文と画像をいま登録できるかを調べる。読み取るだけで、何も変えない。
+# App Store Connect につながるかと、版・ビルドの状態、掲載文と画像をいま登録できるかを調べる。読み取るだけで、何も変えない。
 #
 # 使い方は docs/STORE_TEXT.md。
 require_relative 'app_store'
@@ -25,6 +25,7 @@ module StoreStatus
     STATE::WAITING_FOR_EXPORT_COMPLIANCE => '暗号化の申告の確認待ち',
     STATE::WAITING_FOR_REVIEW => '審査待ち'
   }.freeze
+  CHECK_FIRST = 'やり直す前に「確認だけ」で状態を確かめてください。'.freeze
   CONNECTION_ERRORS = [Spaceship::BasicPreferredInfoError, Spaceship::UnexpectedResponse, Faraday::Error].freeze
 
   module_function
@@ -38,8 +39,12 @@ module StoreStatus
     end.join('、')
   end
 
+  def describe_build(version)
+    version.build ? "#{version.version_string} (#{version.build.version})" : "#{version.version_string}（ビルドなし）"
+  end
+
   def versions(app)
-    app.get_app_store_versions(filter: { platform: AppStore::PLATFORM }, includes: nil)
+    app.get_app_store_versions(filter: { platform: AppStore::PLATFORM }, includes: 'build')
   end
 
   # App Store Connect は、新しい版に置き換わった過去の版にも READY_FOR_DISTRIBUTION を返す。
@@ -56,7 +61,12 @@ module StoreStatus
   def show_versions(app)
     found = versions(app)
     puts "公開中のバージョン: #{describe([newest_live(found)].compact)}"
-    puts "進行中のバージョン: #{describe(in_progress(found))}"
+    upcoming = in_progress(found)
+    puts "進行中のバージョン: #{describe(upcoming)}"
+    upcoming.each do |version|
+      puts "選択中のビルド: #{describe_build(version)}"
+      AppStore.show_release(version)
+    end
   end
 
   def text_problems(app)

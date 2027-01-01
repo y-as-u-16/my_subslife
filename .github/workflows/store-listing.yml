@@ -1,7 +1,7 @@
 name: Store Listing
 
-# App Store Connect の状態を確かめる。または、新しいバージョンを作るか、公開前のバージョンに main の掲載文か画像を登録する。
-# 審査への提出と価格の変更は、確認を取ってから手元で行うため、ここに足さない。
+# App Store Connect の状態を確かめる。または、バージョンの作成・掲載文と画像の登録・ビルドの差し替え・審査への提出をする。
+# 提出は承認されると自動で公開されるため、毎回、利用者の確認を取ってから動かす。価格の変更は、ここに足さない。
 on:
   workflow_dispatch:
     inputs:
@@ -15,8 +15,18 @@ on:
           - バージョンを作る
           - 掲載文
           - 画像
+          - ビルドの差し替え
+          - 審査に提出
       version:
         description: 作るバージョンの番号（「バージョンを作る」のときだけ使う。pubspec.yaml と同じ番号。例 1.3.0）
+        type: string
+        required: false
+      build:
+        description: 付けるビルドの番号（「ビルドの差し替え」のときだけ使う。例 20）
+        type: string
+        required: false
+      submission:
+        description: 提出する版とビルド（「審査に提出」のときだけ使う。下書きと同じものを書く。例 1.3.0 (20)）
         type: string
         required: false
 
@@ -55,19 +65,33 @@ jobs:
         env:
           CONTENT: ${{ inputs.content }}
           VERSION: ${{ inputs.version }}
+          BUILD: ${{ inputs.build }}
+          SUBMISSION: ${{ inputs.submission }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
           # スクリプトは使わない。Apple のエラー文に入ることがある Team ID を、公開ログで伏せるため。
           DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
         run: |
+          # Re-run は前回の入力のまま動くので、確認を取らずに提出やビルドの巻き戻しができてしまう。
+          case "$CONTENT" in
+            ビルドの差し替え | 審査に提出)
+              if [ "$RUN_ATTEMPT" != 1 ]; then
+                echo '::error::「ビルドの差し替え」と「審査に提出」は Re-run できません。この Re-run では何も変えていません。「確認だけ」で前回の結果を確かめてから、「Run workflow」で入れ直してください'
+                exit 1
+              fi
+              ;;
+          esac
           case "$CONTENT" in
             確認だけ) bundle exec ruby tools/appstore/store_status.rb ;;
             バージョンを作る) bundle exec ruby tools/appstore/create_version.rb "$VERSION" ;;
             掲載文) bundle exec ruby tools/appstore/sync_text.rb ;;
             画像) bundle exec ruby tools/appstore/sync_screenshots.rb all --yes ;;
+            ビルドの差し替え) bundle exec ruby tools/appstore/select_build.rb "$BUILD" ;;
+            審査に提出) bundle exec ruby tools/appstore/submit_for_review.rb --submit-selected "$SUBMISSION" ;;
             *)
-              echo '::error::「確認だけ」「バージョンを作る」「掲載文」「画像」のどれかを選んでください'
+              echo '::error::「確認だけ」「バージョンを作る」「掲載文」「画像」「ビルドの差し替え」「審査に提出」のどれかを選んでください'
               exit 1
               ;;
           esac

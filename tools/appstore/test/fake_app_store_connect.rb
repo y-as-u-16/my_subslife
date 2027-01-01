@@ -11,7 +11,7 @@ class FakeAppStoreConnect < Faraday::Adapter
     attr_accessor :requests, :versions, :locales, :app_info_state, :draft_items, :app_found, :failure,
                   :list_failure, :creation_failure, :read_back_failure, :created_attributes, :creations,
                   :builds, :selected_build, :release_type, :age_rating, :submissions, :allowed_writes, :writes,
-                  :write_responses, :ignored_writes, :on_write
+                  :write_responses, :ignored_writes, :on_write, :listing
 
     def reset
       self.requests = []
@@ -27,6 +27,7 @@ class FakeAppStoreConnect < Faraday::Adapter
       # nil のあいだは、作成の通信も「読み取り以外」として止める。
       self.created_attributes = nil
       self.creations = []
+      self.listing = nil
       reset_review
     end
 
@@ -46,6 +47,8 @@ class FakeAppStoreConnect < Faraday::Adapter
 
     def respond(method, url, request_body)
       requests << [method, url.path]
+      answer = listing&.respond(method, url, request_body)
+      return answer if answer
       return create_version(JSON.parse(request_body)) if created_attributes && [method, url.path] == [:post, '/v1/appStoreVersions']
 
       operation = operation_for(method, url.path)

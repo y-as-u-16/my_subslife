@@ -77,6 +77,7 @@ class FakeListing
       store_text(data.fetch('type'), data.dig('attributes', 'locale'), data.fetch('attributes'))
     in [:patch, %r{/(appInfoLocalizations|appStoreVersionLocalizations)/}]
       store_text(data.fetch('type'), data.fetch('id'), data.fetch('attributes'))
+    in [:post, %r{/appScreenshotSets\z}] then add_set(data)
     in [:post, %r{/appScreenshots\z}] then reserve(data)
     in [:patch, %r{/appScreenshots/([^/]+)\z}] then [200, { data: image_resource(find_image($1).merge!('assetDeliveryState' => image_state)) }]
     in [:delete, %r{/appScreenshots/([^/]+)\z}] then delete($1)
@@ -86,6 +87,13 @@ class FakeListing
   def store_text(type, locale, attributes)
     texts.fetch(type)[locale] = { 'locale' => locale }.merge(texts.fetch(type).fetch(locale, {}), attributes)
     [200, { data: resource(type, locale, texts.fetch(type).fetch(locale)) }]
+  end
+
+  def add_set(data)
+    locale = data.dig('relationships', 'appStoreVersionLocalization', 'data', 'id')
+    key = "#{locale}:#{data.dig('attributes', 'screenshotDisplayType')}"
+    images[key] = []
+    [201, { data: set_resource(key) }]
   end
 
   def reserve(data)

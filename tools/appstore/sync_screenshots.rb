@@ -21,7 +21,9 @@ module Screenshots
   CONFIRMED_OPTION = '--yes'.freeze
   PNG_SIGNATURE = "\x89PNG\r\n\x1A\n".b.freeze
 
-  REFUSED = '画像の大きさや形式が受け付けられなかったか、画像を送る途中で失敗しました。App Store Connect の画面で、画像とバージョンの状態を確かめてください。'.freeze
+  REFUSED = '画像の入れ替えを断られたか、送る途中で失敗しました。時間をおいてやり直し、続くときは、' \
+            'App Store Connect の画面で、画像の大きさ・形式とバージョンの状態を確かめてください。'.freeze
+  TOO_SLOW = '画像 1 枚の登録が、時間内に終わりませんでした。通信か Apple の処理が止まっています。時間をおいてやり直してください。'.freeze
 
   module_function
 
@@ -143,6 +145,8 @@ module Screenshots
 
   # fastlane は、画像の送信と Apple での処理の失敗を、RuntimeError で知らせる。
   def refusal_hint(error)
+    return TOO_SLOW if error.is_a?(Timeout::Error)
+
     REFUSED if error.is_a?(Spaceship::UnexpectedResponse) || error.is_a?(RuntimeError)
   end
 

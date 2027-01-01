@@ -34,8 +34,15 @@ module StoreErrors
   def other_reason(error, refused)
     return "App Store Connect から読み取れませんでした（#{error.class}）。時間をおいてやり直してください。" if refused.nil?
 
-    hint = refused.call(error)
+    hint = safe_hint(error, refused)
     "App Store Connect に登録できませんでした（#{error.class}）。#{hint || '時間をおいてやり直してください。'}"
+  end
+
+  # ここで例外が出ると、Ruby が元の Apple のエラー文まで表示する。
+  def safe_hint(error, refused)
+    refused.call(error)
+  rescue StandardError
+    nil
   end
 
   # state には、失敗したときにどこまで変わっているかと、やり直し方を渡す。
@@ -47,7 +54,8 @@ module StoreErrors
   rescue SignalException
     # 捕まえないと、Ruby が、待っていたあいだの Apple のエラー文まで表示する。
     abort(['途中で止められました。', state].compact.join("\n"))
-  rescue StandardError => e
+  rescue Exception => e
+    # StandardError だけでは、素通りした例外の文が公開される。
     abort([failure_reason(original(e), refused: refused), state].compact.join("\n"))
   end
 end

@@ -13,9 +13,10 @@ class SafeListingTest < Minitest::Test
   AGREEMENT = { errors: [{ code: 'FORBIDDEN.REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED', detail: MARKER }] }.freeze
   FAILURES = {
     'key' => [[401, APPLE_ERROR], /鍵が受け付けられませんでした/],
-    'permission' => [[403, APPLE_ERROR], /鍵に、(読み取る|書き込む)権限がありません/],
+    'permission' => [[403, APPLE_ERROR], { get: /鍵に、読み取る権限がありません/, write: /鍵に、書き込む権限がありません/ }],
     'agreement' => [[403, AGREEMENT], /契約に、同意が要るもの/],
-    'refused' => [[409, APPLE_ERROR], /（Spaceship::UnexpectedResponse）/],
+    'refused' => [[409, APPLE_ERROR], { get: /読み取れませんでした（Spaceship::UnexpectedResponse）/,
+                                        write: /登録できませんでした（Spaceship::UnexpectedResponse）/ }],
     'server' => [[500, APPLE_ERROR], /（Spaceship::InternalServerError）/],
     'network' => [-> { raise Faraday::ConnectionFailed, MARKER }, /通信できませんでした（Faraday::ConnectionFailed）/],
     'unexpected' => [-> { raise MARKER }, /（RuntimeError）/]
@@ -45,9 +46,25 @@ class SafeListingTest < Minitest::Test
     'old images' => [:get, %r{/appScreenshotSets\z}, 0, NOTHING],
     'delete' => [:delete, %r{/appScreenshots/}, 0, /入れ替えが済んだもの: なし\n途中のもの: iPhone 6\.9 インチ（ja）/],
     'reserve' => [:post, %r{/appScreenshots\z}, 0, /途中のもの: iPhone 6\.9 インチ（ja）.*画像が無いか、足りない/],
+    'finish' => [:patch, %r{/appScreenshots/}, 0, /途中のもの: iPhone 6\.9 インチ（ja）/],
     'second set' => [:delete, %r{/appScreenshots/}, 1,
                      /済んだもの: iPhone 6\.9 インチ（ja）\n途中のもの: iPhone 6\.9 インチ（en-US）.*\nまだ変えていないもの: iPad 13 インチ（ja）、iPad 13 インチ（en-US）/]
   }.freeze
+
+  # 無限に送り直す形に壊れると、失敗にならずに止まり続ける。
+  def setup
+    @watchdog = Thread.new do
+      sleep 60
+      STDERR.puts "#{name} が終わりません。"
+      exit!(1)
+    end
+  end
+
+  def teardown = @watchdog.kill
+
+  def expected(reason, method)
+    reason.is_a?(Hash) ? reason.fetch(method == :get ? :get : :write) : reason
+  end
 
   def connect(listing)
     FakeAppStoreConnect.connect do
@@ -96,7 +113,7 @@ class SafeListingTest < Minitest::Test
         listing = FakeListing.new(locales: %w[ja])
         listing.fail_on(method, pattern, response, skip: skip)
         message = failed_message { register_text(listing) }
-        assert_match(reason, message, "#{stage}: #{name}")
+        assert_match(expected(reason, method), message, "#{stage}: #{name}")
         assert_match(state, message, "#{stage}: #{name}")
         assert_match(/もう一度|やり直し/, message, "#{stage}: #{name}")
         assert_empty listing.log, stage if state == NOTHING
@@ -110,7 +127,7 @@ class SafeListingTest < Minitest::Test
         listing = FakeListing.new
         listing.fail_on(method, pattern, response, skip: skip)
         message = failed_message { register_images(listing) }
-        assert_match(reason, message, "#{stage}: #{name}")
+        assert_match(expected(reason, method), message, "#{stage}: #{name}")
         assert_match(state, message, "#{stage}: #{name}")
         assert_match(/もう一度|やり直し/, message, "#{stage}: #{name}")
         assert_empty listing.log, stage if state == NOTHING
@@ -122,8 +139,64 @@ class SafeListingTest < Minitest::Test
     listing = FakeListing.new
     listing.image_state = { 'state' => 'FAILED', 'errors' => [{ 'code' => MARKER, 'description' => MARKER }] }
     message = failed_message { register_images(listing) }
-    assert_match(/画像の大きさや形式/, message)
+    assert_match(/画像の大きさ・形式/, message)
     assert_match(/画像が無いか、足りない/, message)
+  end
+
+  def test_creates_a_missing_place_for_the_images
+    listing = FakeListing.new
+    listing.images.delete('ja:APP_IPHONE_67')
+    capture_io { register_images(listing) }
+    assert_equal 5, listing.file_names('ja', 'APP_IPHONE_67').size
+
+    listing = FakeListing.new
+    listing.images.delete('ja:APP_IPHONE_67')
+    listing.fail_on(:post, %r{/appScreenshotSets\z}, [403, APPLE_ERROR])
+    assert_match(/書き込む権限がありません.*画像が無いか、足りない/m, failed_message { register_images(listing) })
+  end
+
+  def test_keeps_the_state_when_a_deletion_is_not_reflected
+    listing = FakeListing.new
+    listing.fail_on(:delete, %r{/appScreenshots/}, [200, {}])
+    message = failed_message { register_images(listing) }
+    assert_match(/削除がまだ反映されていません.*途中のもの: iPhone 6\.9 インチ（ja）/m, message)
+    refute_match(/SystemExit/, message)
+  end
+
+  def test_keeps_the_state_when_the_texts_read_back_differently
+    listing = FakeListing.new
+    listing.fail_on(:patch, VERSION_TEXTS, [200, { data: { type: 'appStoreVersionLocalizations', id: 'ja', attributes: {} } }])
+    message = failed_message { register_text(listing) }
+    assert_match(/登録後の内容がファイルと違います.*確かめられていません/m, message)
+    refute_match(/SystemExit/, message)
+  end
+
+  def test_suggests_checking_the_contents_only_when_apple_refused_them
+    { 409 => true, 500 => false }.each do |status, refused|
+      listing = FakeListing.new
+      listing.fail_on(:patch, VERSION_TEXTS, [status, APPLE_ERROR])
+      assert_equal refused, failed_message { register_text(listing) }.include?(StoreText::CHECK_CONTENTS)
+
+      listing = FakeListing.new
+      listing.fail_on(:post, %r{/appScreenshots\z}, [status, APPLE_ERROR])
+      assert_equal refused, failed_message { register_images(listing) }.include?(Screenshots::REFUSED)
+    end
+  end
+
+  def test_hides_the_message_from_apple_even_when_the_hint_fails
+    message = failed_message do
+      StoreErrors.with_safe_errors(refused: ->(_) { raise 'hint' }) { raise Spaceship::UnexpectedResponse, MARKER }
+    end
+    assert_match(/登録できませんでした（Spaceship::UnexpectedResponse）/, message)
+  end
+
+  def test_hides_the_message_of_errors_that_are_not_standard
+    message = failed_message { StoreErrors.with_safe_errors { raise NotImplementedError, MARKER } }
+    assert_match(/（NotImplementedError）/, message)
+  end
+
+  def test_waits_longer_than_fastlane_but_shorter_than_the_job
+    assert_includes (20 * 60 + 1)...(45 * 60), Screenshots::UPLOAD_TIMEOUT_SECONDS
   end
 
   def test_running_again_after_a_failure_replaces_every_image
@@ -154,11 +227,11 @@ class SafeListingTest < Minitest::Test
   end
 
   def test_hides_the_details_when_sending_an_image_fails
-    { [500, APPLE_ERROR] => /（RuntimeError）.*画像を送る途中で失敗/,
-      FAILURES.dig('network', 0) => /（Timeout::Error）/ }.each do |response, reason|
+    { [500, APPLE_ERROR] => /（RuntimeError）.*送る途中で失敗/,
+      FAILURES.dig('network', 0) => /（Timeout::Error）。画像 1 枚の登録が、時間内に/ }.each do |response, reason|
       listing = FakeListing.new
       listing.fail_on(:put, %r{/file\z}, response)
-      message = failed_message { register_images(listing, upload_timeout: 0.5) }
+      message = failed_message { register_images(listing, upload_timeout: response.is_a?(Array) ? 30 : 0.5) }
       assert_match(reason, message)
       assert_match(/途中のもの: iPhone 6\.9 インチ（ja）.*画像が無いか、足りない/, message)
     end

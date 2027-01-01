@@ -84,7 +84,7 @@ jobs:
     # 確認が失敗すると値が空になる。見逃さないよう、false と分かったときだけ飛ばす。
     if: ${{ !cancelled() && github.event_name != 'push' && needs.ios-changes.outputs.needs-build != 'false' }}
     # 配信（cd.yml）と同じ環境にそろえる。
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     env:
       LANG: en_US.UTF-8

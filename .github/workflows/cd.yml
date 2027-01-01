@@ -17,8 +17,8 @@ jobs:
     name: iOS → TestFlight
     # 手動実行は任意のブランチを選べ、そこで書き換えた Fastfile から Secrets を読めてしまう。
     if: github.ref == 'refs/heads/main'
-    # macos-15 の既定の Xcode は SDK が古く、App Store Connect が 409 で弾く。
-    runs-on: macos-26
+    # 2027 年 4 月から iOS 27 SDK 以降が必須になるという Apple の予告（ITMS-90725）に合わせる。27.x の版は環境の既定に任せる。
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       LANG: en_US.UTF-8
